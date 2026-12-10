@@ -4,15 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test",
-    "start": "python3 -m http.server 8080 --directory public",
-    "build:ai": "node scripts/build-ai.mjs",
-    "build:rust": "wasm-pack build core --target web --release --out-dir ../public/wasm",
-    "build": "npm run build:ai && npm run build:rust",
-    "dev": "node scripts/dev.mjs"
-  },
-  "dependencies": {
-    "@huggingface/transformers": "3.8.1",
-    "exceljs": "4.4.0"
+    "test": "node scripts/build.mjs && node --test test/*.test.mjs",
+    "build": "node scripts/build-cloudflare.mjs",
+    "build:sites": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "start": "python3 -m http.server 8080 --directory public"
   }
 }
