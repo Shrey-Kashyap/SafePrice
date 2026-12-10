@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseCSV,toCSV,scan,apply,cents} from '../public/engine.js';
+const cat=()=>parseCSV('Handle,Title,Option1 Value,Variant SKU,Variant Price,Barcode\na,"A, B",S,001,10.00,000123\na,,M,002,20.00,000124\na,,,,,\n');
+test('quoted multiline, BOM and escaped quotes round trip',()=>{const x=parseCSV('\uFEFFa,b\r\n"hello\nworld","a""b"\r\n');assert.deepEqual(parseCSV(toCSV(x)),x)});
+test('reject malformed rows, headers and quotes',()=>{for(const x of ['a,b\n1','a,A\n1,2','a,b\n"abc,def','a,b\n"a"x,b'])assert.throws(()=>parseCSV(x))});
+test('price formats fail closed',()=>{for(const v of ['','$10','1,000','1e3','-1','12.345','NaN'])assert.equal(cents(v),null);assert.equal(cents('001.20'),120)});
+test('exact SKU matching, threshold, blocked missing and duplicate',()=>{const r=scan(cat(),parseCSV('SKU,Price\n001,11\n002,0\n1,12\n999,10\n999,20\n'),0,1);assert.deepEqual(r.results.map(x=>x.status),['ready','review','blocked','blocked','blocked'])});
+test('preserve all cells except approved price',()=>{const original=cat(),r=scan(original,parseCSV('SKU,Price\n001,11\n002,0\n'),0,1);const out=apply(original,r,new Set([0]));const expected=cat();expected.rows[0][4]='11.00';assert.deepEqual(out,expected);assert.equal(original.rows[0][4],'10.00')});
+test('duplicate catalogue SKUs never update',()=>{const c=parseCSV('Handle,Variant SKU,Variant Price\na,001,10\nb,001,20');const r=scan(c,parseCSV('SKU,Price\n001,11'),0,1);assert.equal(r.results[0].status,'blocked');assert.throws(()=>apply(c,r,new Set([0])))});
+test('new Shopify column names supported',()=>{const c=parseCSV('URL handle,SKU,Price\na,ABC,10');assert.equal(scan(c,parseCSV('SKU,Price\nABC,11'),0,1).results[0].status,'ready')});

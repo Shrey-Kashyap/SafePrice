@@ -1,0 +1,17 @@
+{
+  "name": "safeprice",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8080 --directory public",
+    "build:ai": "node scripts/build-ai.mjs",
+    "build:rust": "wasm-pack build core --target web --release --out-dir ../public/wasm",
+    "build": "npm run build:ai && npm run build:rust"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "3.8.1",
+    "exceljs": "4.4.0"
+  }
+}

@@ -1,0 +1,4 @@
+import http from 'node:http';
+import app from '../dist/server/index.js';
+const claims=new Map(),env={DB:{prepare(){return{bind(user,id){return{async first(){return claims.has(user)?{request_id:claims.get(user)}:null},async run(){if(!claims.has(user))claims.set(user,id)}}}}}}};
+http.createServer(async(req,res)=>{try{const origin='http://'+req.headers.host,headers=new Headers(req.headers);headers.set('oai-authenticated-user-id','local-preview');const body=req.method==='GET'||req.method==='HEAD'?undefined:Buffer.concat(await Array.fromAsync(req));const request=new Request(origin+req.url,{method:req.method,headers,body});const result=await app.fetch(request,env);res.writeHead(result.status,Object.fromEntries(result.headers));res.end(Buffer.from(await result.arrayBuffer()));}catch{res.writeHead(500);res.end('preview error')}}).listen(Number(process.env.PORT||3000),'0.0.0.0');
