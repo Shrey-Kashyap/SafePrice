@@ -6,5 +6,5 @@ await walk('public');
 await rm('dist',{recursive:true,force:true});await mkdir('dist/server',{recursive:true});await mkdir('dist/.openai',{recursive:true});await mkdir('dist/drizzle',{recursive:true});
 const source=await readFile('worker/index.js','utf8');
 await writeFile('dist/server/index.js','const assets='+JSON.stringify(assets)+';\n'+source.replace("import { assets } from './assets.js';",''));
-await copyFile('.openai/hosting.json','dist/.openai/hosting.json');
+await copyFile('.openai/hosting.json','dist/.openai/hosting.json').catch(e=>{if(e.code!=='ENOENT')throw e});
 for(const name of await readdir('drizzle'))await copyFile('drizzle/'+name,'dist/drizzle/'+name);
