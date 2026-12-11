@@ -28,10 +28,10 @@ export function cents(raw){
   return Number(whole)*100+Number(frac.padEnd(2,'0'));
 }
 const money=n=>(n/100).toFixed(2);
-export function scan(catalog,supplier,skuColumn,priceColumn,threshold=30){
-  const cs=column(catalog.header,['variant sku','sku']), cp=column(catalog.header,['variant price','price']);
+export function scan(catalog,supplier,skuColumn,priceColumn,threshold=30,target='price'){
+  const cs=column(catalog.header,['variant sku','sku']), cp=column(catalog.header,target==='cost'?['cost per item','variant cost','cost']:['variant price','price']);
   const handle=column(catalog.header,['handle','url handle']);
-  if(cs<0||cp<0||handle<0)throw Error('Shopify export requires Handle, SKU and Price columns.');
+  if(cs<0||cp<0||handle<0)throw Error('Shopify export requires Handle, SKU and the selected Price or Cost column.');
   if(skuColumn<0||priceColumn<0||skuColumn===priceColumn||skuColumn>=supplier.header.length||priceColumn>=supplier.header.length)throw Error('Select distinct supplier SKU and price columns.');
   if(!Number.isFinite(threshold)||threshold<=0)throw Error('Threshold must be positive.');
   const group=(rows,index)=>{const m=new Map();rows.forEach((r,i)=>{const k=r[index];if(k.trim()){if(!m.has(k))m.set(k,[]);m.get(k).push(i);}});return m;};
