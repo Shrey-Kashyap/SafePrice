@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import app from '../worker/cloudflare.js';
-const origin='https://safeprice.kashyapshrey92.workers.dev';
+const origin='https://safeprice.retailops.workers.dev';
 const env={DB:{},GOOGLE_CLIENT_ID:'test-client',GOOGLE_CLIENT_SECRET:'test-secret'};
 test('unconfigured account is anonymous',async()=>{const r=await app.fetch(new Request(origin+'/api/account'),{});assert.deepEqual(await r.json(),{signedIn:false,freeExport:false,checkoutEnabled:false,authEnabled:false});});
 test('spoofed platform header never authenticates',async()=>{const r=await app.fetch(new Request(origin+'/api/account',{headers:{'oai-authenticated-user-id':'fake'}}),env);assert.equal((await r.json()).signedIn,false);});
