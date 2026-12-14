@@ -1,11 +1,11 @@
 import {betaOne,isAdmin,insightRoute,purge} from './insights.js';
-const ORIGIN='https://safeprice.retailops.workers.dev';
-const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff'}});
+import {PUBLIC_ORIGIN as ORIGIN,verificationResponse} from './seo.js';
+const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow'}});
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
 const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('');
 const cookie=(name,value,age)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age;
 const getCookie=(request,name)=>request.headers.get('cookie')?.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1);
-const redirect=(url,cookies=[])=>{const headers=new Headers({location:url,'cache-control':'no-store','referrer-policy':'no-referrer'});for(const c of cookies)headers.append('set-cookie',c);return new Response(null,{status:303,headers});};
+const redirect=(url,cookies=[])=>{const headers=new Headers({location:url,'cache-control':'no-store','referrer-policy':'no-referrer','x-robots-tag':'noindex, nofollow'});for(const c of cookies)headers.append('set-cookie',c);return new Response(null,{status:303,headers});};
 const ready=env=>Boolean(env.DB&&env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET);
 const safeToken=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 async function identity(request,env){const token=getCookie(request,'__Host-sp_session');if(!ready(env)||!safeToken(token))return null;const row=await env.DB.prepare('SELECT user_id FROM sessions WHERE token_hash=? AND expires_at > ?').bind(await hash(token),Date.now()).first();return row?.user_id??null;}
@@ -43,6 +43,7 @@ async function auth(request,env,url){
 }
 export async function handle(request,env){
  const url=new URL(request.url),path=url.pathname;
+ const verification=verificationResponse(request,env.GOOGLE_SITE_VERIFICATION_FILE);if(verification)return verification;
  if(path.startsWith('/auth/'))return auth(request,env,url);
  if(path.startsWith('/api/insights/')||path.startsWith('/api/admin/'))return insightRoute(request,env,path.startsWith('/api/admin/')?await identity(request,env):null,ORIGIN);
  if(['/admin','/admin/','/admin.html'].includes(path)){
@@ -71,7 +72,7 @@ export async function handle(request,env){
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});
  const assetPath=path==='/'?'/index.html':(['/admin','/admin/'].includes(path)?'/admin.html':path);
  const response=await env.ASSETS.fetch(assetPath!==path?new Request(new URL(assetPath,url),{method:request.method,headers:request.headers}):request);const headers=new Headers(response.headers);
- headers.set('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");headers.set('x-content-type-options','nosniff');headers.set('referrer-policy','no-referrer');if(assetPath==='/admin.html')headers.set('cache-control','no-store');
+ headers.set('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");headers.set('x-content-type-options','nosniff');headers.set('referrer-policy','no-referrer');if(assetPath==='/admin.html'){headers.set('cache-control','no-store');headers.set('x-robots-tag','noindex, nofollow');}
  return new Response(response.body,{status:response.status,headers});
 }
 export default {async scheduled(_controller,env,ctx){ctx.waitUntil(purge(env.DB));},async fetch(request,env){try{return await handle(request,env);}catch{return json({error:'Service temporarily unavailable'},503);}}};

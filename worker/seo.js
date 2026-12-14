@@ -1,0 +1,46 @@
+// One public origin for OAuth, campaign URL consolidation, and the sitemap.
+export const PUBLIC_ORIGIN='https://safeprice.retailops.workers.dev';
+const home=PUBLIC_ORIGIN+'/';
+const title='Shopify CSV Price & Cost Checker | SafePrice';
+const description='Preview Shopify CSV and Excel supplier price or cost updates. Flag risky changes and missing SKUs, check stale exports, and generate rollback CSVs.';
+const attr=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+export function seoHead(){
+ const schema={'@context':'https://schema.org','@type':'WebApplication',name:'SafePrice',url:home,description,applicationCategory:'BusinessApplication',operatingSystem:'Web browser',browserRequirements:'Requires JavaScript'};
+ return [
+  '<link rel="canonical" href="'+home+'">',
+  '<meta name="robots" content="index,follow">',
+  '<meta property="og:type" content="website">',
+  '<meta property="og:site_name" content="SafePrice">',
+  '<meta property="og:title" content="'+attr(title)+'">',
+  '<meta property="og:description" content="'+attr(description)+'">',
+  '<meta property="og:url" content="'+home+'">',
+  '<meta name="twitter:card" content="summary">',
+  '<meta name="twitter:title" content="'+attr(title)+'">',
+  '<meta name="twitter:description" content="'+attr(description)+'">',
+  '<script type="application/ld+json">'+JSON.stringify(schema).replaceAll('<','\\u003c')+'</script>'
+ ].join('');
+}
+export const robotsTxt=()=>[
+ 'User-agent: *',
+ 'Allow: /',
+ 'Disallow: /api/',
+ 'Disallow: /auth/',
+ 'Sitemap: '+PUBLIC_ORIGIN+'/sitemap.xml',''
+].join('\n');
+// Only list real public content URLs (not hash tabs, UTM variants, or admin).
+export const sitemapXml=()=>`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${home}</loc></url>
+</urlset>
+`;
+
+// Google Search Console FILE verification. The owner sets the exact downloaded
+// google*.html filename as a Cloudflare runtime variable; never accept a token
+// from the request or write it into a public commit.
+export function verificationResponse(request,configuredFile){
+ const url=new URL(request.url);
+ if(url.origin!==PUBLIC_ORIGIN||typeof configuredFile!=='string'||!/^google[A-Za-z0-9_-]{8,128}\.html$/.test(configuredFile)||url.pathname!=='/'+configuredFile)return null;
+ const headers={'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex, nofollow','x-content-type-options':'nosniff'};
+ if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{...headers,allow:'GET, HEAD'}});
+ return new Response(request.method==='HEAD'?null:'google-site-verification: '+configuredFile,{headers});
+}
