@@ -6,7 +6,7 @@ const count = x => Number.isSafeInteger(x) && x >= 0 && x <= 10_000_000;
 const mode = enumOf('sample','real','unknown');
 const stages = enumOf('upload','map','review','export');
 const errors = enumOf('parse','size','mapping','engine','freshness','download','network','unsupported','unknown');
-const sources = enumOf('direct','reddit','x','google','linkedin','shopify','other');
+const sources = enumOf('direct','reddit','x','google','linkedin','shopify','chatgpt','perplexity','guide','other');
 const campaigns = enumOf('none','x_safety','x_productivity','x_margin','x_free_service','reddit','linkedin','other');
 const devices = enumOf('mobile','desktop','tablet','other');
 const schemas = {
@@ -15,6 +15,9 @@ const schemas = {
  upload_error:{kind:enumOf('catalog','supplier','fresh'),code:errors},
  mapping_changed:{field:enumOf('sku','price','locale','currency','priceMode','markup','target','threshold','sheet','headerRow')},
  template_saved:{}, template_used:{}, template_error:{}, ai_interest:{},
+ challenge_start:{}, challenge_reveal:{check:enumOf('price','sku','snapshot')}, challenge_complete:{}, challenge_real_click:{},
+ sample_template_click:{template:enumOf('risks','selling','cost','markup')},
+ sample_template_download:{template:enumOf('risks','selling','cost','markup'),kind:enumOf('catalogue','supplier'),format:enumOf('csv','xlsx')}, sample_exit:{},
  scan_complete:{target:enumOf('price','cost'),ready:count,review:count,blocked:count,same:count,matched:count,unmatched:count,duplicates:count,ms:count},
  scan_error:{code:errors}, freshness_ok:{}, freshness_error:{code:errors},
  selection_changed:{selected:count}, confirmation_changed:{confirmed:x=>typeof x==='boolean'},

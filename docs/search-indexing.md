@@ -23,3 +23,10 @@ Official references:
 
 ### Owner's existing verification file
 The exact Google-provided verification file `google043bf5d045fbf82d.html` is now included in public assets as a fallback, so the URL also works without the runtime filename variable. Keep this file in place to preserve verified ownership. The variable remains supported for future verification files.
+
+### AI-search discovery (GEO)
+The sitemap now includes three static, individually canonical pages under /guides/. They contain direct answers, real synthetic examples using the app's supported concepts, links to official Shopify guidance and practical sample/workspace CTAs. No extra AI-specific schema or crawling directives are required for the public content: the existing wildcard allow (with API/auth exclusions) includes OAI-SearchBot. Do not change the independent training-crawler preference implicitly. Indexing and AI citations are never guaranteed. After deployment, inspect the three actual URLs in Search Console and request indexing if necessary; the same sitemap URL now contains all four canonical content pages.
+
+References:
+- https://developers.openai.com/api/docs/bots
+- https://developers.google.com/search/docs/fundamentals/ai-optimization-guide

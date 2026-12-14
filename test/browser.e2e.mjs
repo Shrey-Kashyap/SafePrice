@@ -157,3 +157,71 @@ test('landing flag off: no promise of unlimited free exports; declined analytics
  await page.locator('#analyticsDecline').click();await page.locator('#demo').click();await visible(page.locator('#report'));
  assert.equal(events.length,0);
 }));
+
+test('mobile risk challenge: skip, reveal, back, completion, sample-only events, and return to real upload',async()=>withPage(320,820,async page=>{
+ const events=[];page.on('request',r=>{if(r.url().endsWith('/api/insights/events'))events.push(r.postDataJSON());});
+ await page.goto(base+'/?utm_source=chatgpt.com');await visible(page.locator('#analyticsChoice'));
+ await page.locator('#analyticsAccept').click();await page.locator('#challengeOpen').click();
+ await visible(page.locator('#challengeDialog'));await checkWidth(page);
+ assert.equal(await page.locator('#challengeProgress').textContent(),'Check 1 of 3');
+ await page.locator('#challengeChoices button').nth(1).click();assert.match(await page.locator('#challengeExplanation').textContent(),/90%/);
+ await page.locator('#challengeNext').click();await page.locator('#challengeBack').click();
+ await page.locator('#challengeShow').click();await page.locator('#challengeNext').click();
+ await page.locator('#challengeChoices button').first().click();assert.match(await page.locator('#challengeExplanation').textContent(),/blocked/);
+ await page.locator('#challengeNext').click();await page.locator('#challengeShow').click();await visible(page.locator('#challengeDone'));
+ assert.match(await page.locator('#challengeExplanation').textContent(),/49.00.*45.00/);
+ if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/challenge-mobile.png'});
+ await page.locator('#challengeReal').click();await hidden(page.locator('#challengeDialog'));await visible(page.locator('#uploadStage'));
+ assert.equal(await page.locator('#toMap').isEnabled(),false);assert.equal(await page.locator('#catalog').evaluate(el=>el.files.length),0);
+ await page.waitForFunction(()=>document.getElementById('analyticsConsent').checked);
+ assert.ok(events.some(e=>e.event==='challenge_complete'&&e.mode==='sample'&&e.source==='chatgpt'));
+ assert.ok(events.some(e=>e.event==='challenge_real_click'&&e.mode==='sample'));
+ await checkWidth(page);
+}));
+
+test('gallery: three supported workflows, safely switch to real files, no analytics after opting out',async()=>withPage(390,844,async page=>{
+ const events=[];page.on('request',r=>{if(r.url().endsWith('/api/insights/events'))events.push(r.postDataJSON());});
+ await page.goto(base+'/#templates');await visible(page.locator('#view-templates'));await visible(page.locator('#headerSignIn'));
+ await checkWidth(page);
+ if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/templates-mobile.png'});
+ await page.locator('[data-try-sample="cost"]').click();await visible(page.locator('#report'));await visible(page.locator('#sampleContext'));
+ assert.match(await page.locator('#sampleName').textContent(),/Supplier cost/);
+ assert.deepEqual(await page.locator('#stats strong').allTextContents(),['4','0','0','0']);
+ await page.locator('#toExport').click();await visible(page.locator('#exportStage'));assert.match(await page.locator('#selection').textContent(),/4 cost/);
+ await page.locator('#confirm').check();await enabled(page.locator('#download'));
+ const download=page.waitForEvent('download');await page.locator('#download').click();assert.equal((await download).suggestedFilename(),'SAMPLE-safeprice.csv');
+ const path=await (await download).path();assert.match(await readFile(path,'utf8'),/Cost per item/);
+ await page.getByRole('tab',{name:'Sample files'}).click();
+ await page.locator('[data-try-sample="markup"]').click();await visible(page.locator('#report'));assert.match(await page.locator('#rows tr').first().textContent(),/129.00.*135.00/);
+ await page.locator('#exitSample').click();await hidden(page.locator('#sampleContext'));await visible(page.locator('#uploadStage'));assert.equal(await page.locator('#toMap').isEnabled(),false);
+ assert.equal(await page.locator('#target').inputValue(),'price');
+ await page.locator('#analyticsDecline').click();assert.equal(events.length,0);await checkWidth(page);
+}));
+
+test('gallery: downloading CSV/XLSX is non-destructive and actual file upload parses, replacement requires consent',async()=>withPage(1280,850,async page=>{
+ const {sample}=await import('../public/samples.js');const fixture=sample('selling');
+ await page.goto(base+'/#templates');await visible(page.locator('#view-templates'));await page.locator('[data-sample-file="selling:supplier:xlsx"]').locator('..').locator('..').locator('summary').click();
+ const xlsx=page.waitForEvent('download');await page.locator('[data-sample-file="selling:supplier:xlsx"]').click();
+ const workbook=await xlsx;assert.equal(workbook.suggestedFilename(),'SAMPLE-selling-supplier.xlsx');const workbookPath=await workbook.path();
+ assert.ok((await readFile(workbookPath)).subarray(0,2).equals(Buffer.from('PK')));
+ const csv=page.waitForEvent('download');await page.locator('[data-sample-file="selling:catalogue:csv"]').click();assert.equal((await csv).suggestedFilename(),'SAMPLE-selling-catalogue.csv');
+ if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/templates-desktop.png'});
+ await page.getByRole('tab',{name:'Workspace'}).click();await page.locator('#startCheck').click();
+ await page.locator('#catalog').setInputFiles({name:'merchant.csv',mimeType:'text/csv',buffer:Buffer.from(fixture.catalogue)});
+ await page.locator('#supplier').setInputFiles({name:'supplier.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:await readFile(workbookPath)});
+ await page.waitForFunction(()=>!document.getElementById('toMap').disabled);
+ await page.locator('#toMap').click();await page.locator('#scan').click();await visible(page.locator('#report'));assert.deepEqual(await page.locator('#stats strong').allTextContents(),['4','0','0','0']);
+ await page.getByRole('tab',{name:'Sample files'}).click();await page.locator('[data-try-sample="risks"]').click();await visible(page.locator('#confirmDialog'));
+ await page.locator('#confirmDialog [data-close]').filter({hasText:'Cancel'}).click();await hidden(page.locator('#confirmDialog'));await visible(page.locator('#view-templates'));
+ await page.getByRole('tab',{name:'Workspace'}).click();await visible(page.locator('#report'));await hidden(page.locator('#sampleContext'));
+ assert.match(await page.locator('#rows tr').first().textContent(),/135.00/);
+ await page.getByRole('tab',{name:'Sample files'}).click();await page.locator('[data-try-sample="risks"]').click();await page.locator('#confirmAction').click();await visible(page.locator('#sampleBadge'));assert.deepEqual(await page.locator('#stats strong').allTextContents(),['2','2','1','0']);await checkWidth(page);
+}));
+
+test('static GEO article is mobile readable and routes to a relevant sample without login',async()=>withPage(320,844,async page=>{
+ await page.goto(base+'/guides/supplier-sku-matching.html');
+ await visible(page.getByRole('heading',{level:1}));await checkWidth(page);
+ assert.match(await page.locator('.guide-answer').textContent(),/exactly|unique match/);
+ if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/guide-mobile.png'});
+ await page.getByRole('link',{name:'Explore sample files'}).click();await visible(page.locator('#view-templates'));await checkWidth(page);
+}));

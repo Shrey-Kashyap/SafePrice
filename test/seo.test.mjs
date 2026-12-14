@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import app from '../worker/cloudflare.js';
-import {PUBLIC_ORIGIN} from '../worker/seo.js';
+import {PUBLIC_ORIGIN,GUIDE_PATHS} from '../worker/seo.js';
 const home=PUBLIC_ORIGIN+'/';
 const read=file=>readFileSync('dist/cloudflare/'+file,'utf8');
 
@@ -19,13 +19,13 @@ test('public homepage has static meaningful content and a single canonical witho
  for(const key of ['aggregateRating','review','offers'])assert.equal(schema[key],undefined);
 });
 
-test('robots allows the public landing page and its rendering assets; sitemap lists only the canonical page',()=>{
+test('robots allows the public landing page and its rendering assets; sitemap lists canonical public pages only',()=>{
  const robots=read('robots.txt'),sitemap=read('sitemap.xml');
  assert.match(robots,/^User-agent: \*\nAllow: \//);
  assert.equal(robots.includes('Disallow: /\n'),false);
  assert.match(robots,/Disallow: \/api\//);assert.match(robots,/Disallow: \/auth\//);
  assert.ok(robots.includes('Sitemap: '+home+'sitemap.xml'));
- assert.deepEqual(Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]),[home]);
+ assert.deepEqual(Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]),[home,...GUIDE_PATHS.map(p=>PUBLIC_ORIGIN+p)]);
  assert.match(read('admin.html'),/<meta name="robots" content="noindex,nofollow">/);
 });
 
@@ -34,7 +34,7 @@ test('public crawler receives homepage and discovery files without auth; admin r
   const file=new URL(req.url).pathname.slice(1);
   return new Response(req.method==='HEAD'?null:read(file),{headers:{'content-type':file.endsWith('.xml')?'application/xml':file.endsWith('.txt')?'text/plain':'text/html'}});
  }}};
- for(const path of ['','?utm_source=x&utm_campaign=x_safety','robots.txt','sitemap.xml']){
+ for(const path of ['','?utm_source=x&utm_campaign=x_safety','robots.txt','sitemap.xml',...GUIDE_PATHS.map(p=>p.slice(1))]){
   const r=await app.fetch(new Request(home+path),env);
   assert.equal(r.status,200,path);assert.equal(r.headers.has('x-robots-tag'),false,path);
  }
@@ -73,5 +73,20 @@ test('owner-provided verification file is built and served even when runtime var
   assert.equal(await response.text(),expected);
   assert.match(response.headers.get('x-robots-tag'),/noindex/);
   assert.equal(response.headers.get('cache-control'),'no-store');
+ }
+});
+
+test('GEO guide pages are static, individually canonical, linked and actionable without scripts',()=>{
+ const html=read('index.html');
+ for(const path of GUIDE_PATHS){
+  const guide=read(path.slice(1));
+  assert.ok(html.includes('href="'+path+'"'));
+  assert.ok(guide.includes('rel="canonical" href="'+PUBLIC_ORIGIN+path+'"'));
+  assert.match(guide,/<h1>[^<]+<\/h1>/);
+  assert.match(guide,/<meta name="robots" content="index,follow">/);
+  assert.match(guide,/help\.shopify\.com/);
+  assert.match(guide,/href="\/\?utm_source=guide#templates"/);
+  assert.doesNotMatch(guide,/<script\b/);
+  for(const other of GUIDE_PATHS.filter(p=>p!==path))assert.ok(guide.includes('href="'+other+'"'));
  }
 });

@@ -4,7 +4,7 @@ export function sourceFor(referrer,query){
  const source=query.get('utm_source')?.toLowerCase()||'';
  let host='';try{host=new URL(referrer).hostname.toLowerCase();}catch{}
  const match=s=>source===s||host===s+'.com'||host.endsWith('.'+s+'.com');
- return match('reddit')?'reddit':match('x')||match('twitter')?'x':match('linkedin')?'linkedin':match('google')?'google':match('shopify')?'shopify':source||host?'other':'direct';
+ return match('chatgpt')||source==='chatgpt.com'||host==='chat.openai.com'?'chatgpt':source==='perplexity'||host==='perplexity.ai'||host.endsWith('.perplexity.ai')?'perplexity':source==='guide'?'guide':match('reddit')?'reddit':match('x')||match('twitter')?'x':match('linkedin')?'linkedin':match('google')?'google':match('shopify')?'shopify':source||host?'other':'direct';
 }
 export function campaignFor(q){const c=q.get('utm_campaign');return ['x_safety','x_productivity','x_margin','x_free_service','reddit','linkedin'].includes(c)?c:c?'other':'none';}
 let enabled=false, consent=false,visitor=null,session=null,last=0,attribution;

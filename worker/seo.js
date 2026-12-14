@@ -28,9 +28,12 @@ export const robotsTxt=()=>[
  'Sitemap: '+PUBLIC_ORIGIN+'/sitemap.xml',''
 ].join('\n');
 // Only list real public content URLs (not hash tabs, UTM variants, or admin).
+// The wildcard robots group permits OAI-SearchBot and other search crawlers on public pages.
+export const GUIDE_PATHS=['/guides/shopify-price-update.html','/guides/supplier-sku-matching.html','/guides/stale-export-rollback.html'];
 export const sitemapXml=()=>`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${home}</loc></url>
+${GUIDE_PATHS.map(path=>'  <url><loc>'+PUBLIC_ORIGIN+path+'</loc></url>').join('\n')}
 </urlset>
 `;
 
