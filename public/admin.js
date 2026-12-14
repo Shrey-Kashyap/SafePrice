@@ -38,10 +38,10 @@ function renderFeedback(){
 function render(){
  metrics('metrics',{'Opt-in visitors':report.overview.visitors,'Sessions':report.overview.sessions,'Returning browsers':report.returning,'Active sign-ins':report.activeSignedInAccounts});
  metrics('qualityMetrics',{'Average observed session (sec)':report.overview.avg_observed_seconds,'Unmatched supplier rows':report.volume.unmatched,'Duplicate rows':report.volume.duplicates,'Avg real scan (ms)':report.volume.avg_ms});
- const steps=[['page_view','Visited'],['workspace_open','Opened workspace'],['upload_ok','Loaded file'],['scan_complete','Scanned'],['freshness_ok','Freshness verified'],['export_update','Update downloaded'],['export_rollback','Rollback downloaded']];
+ const steps=[['page_view','Visited'],['landing_upload_click','Check my price update clicked'],['workspace_open','Opened workspace'],['upload_ok','Loaded file'],['scan_complete','Scanned'],['freshness_ok','Freshness verified'],['export_update','Update downloaded'],['export_rollback','Rollback downloaded']];
  bars('funnel',steps.map(([k,label])=>[label,report.funnel.find(x=>x.event===k)?.sessions||0]));
- bars('usageMix',[['Real scans',count('scan_complete','real')],['Real update downloads',count('export_update','real')],['Sample downloads',count('export_update','sample')],['Real rollback downloads',count('export_rollback','real')]]);
- table('acquisition',['Source','Campaign','Device','Sessions'],report.acquisition.map(x=>[readable(x.source),readable(x.campaign),readable(x.device),x.sessions]));
+ bars('usageMix',[['Landing: check update clicks',count('landing_upload_click')],['Landing: sample clicks',count('landing_demo_click')],['Real scans',count('scan_complete','real')],['Real update downloads',count('export_update','real')],['Sample downloads',count('export_update','sample')],['Real rollback downloads',count('export_rollback','real')]]);
+ table('acquisition',['Source','Campaign','Device','Sessions','Check clicks','Sample clicks','Real scans','Real downloads'],report.acquisition.map(x=>[readable(x.source),readable(x.campaign),readable(x.device),x.sessions,x.upload_intent??0,x.demo_intent??0,x.real_scans??0,x.real_downloads??0]));
  table('issues',['Event','Category','Count'],report.issues.map(x=>[readable(x.event),readable(x.code),x.total]));
  bars('abandonment',report.abandonment.map(x=>[readable(x.stage),x.sessions]));
  table('events',['Event','Mode','Count','Sessions'],report.events.map(x=>[readable(x.event),readable(x.mode),x.total,x.sessions]));

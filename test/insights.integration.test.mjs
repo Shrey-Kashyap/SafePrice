@@ -42,3 +42,12 @@ test('browser telemetry opt-in through actual Worker + SQLite, revocation stops 
  }finally{for(const [k,d] of Object.entries(descriptors))if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k];}
 });
 test('asset routes explicitly serve index and protected admin HTML without redirect; private admin shell is no-store',async()=>{const {request,login}=fixture();const home=await request('/');assert.equal(await home.text(),'/index.html');assert.equal((await request('/admin/')).status,403);const r=await request('/admin',undefined,await login('admin'));assert.equal(await r.text(),'/admin.html');assert.equal(r.headers.get('cache-control'),'no-store');assert.match(r.headers.get('content-security-policy'),/frame-ancestors 'none'/);});
+test('acquisition shows distinct consented sessions by CTA, channel and real outcomes; sample downloads excluded',async()=>{
+ const {request,login}=fixture();
+ const a=evt({source:'x',campaign:'x_safety',mode:'unknown',event:'landing_upload_click'});
+ const b=evt({source:'reddit',campaign:'reddit',mode:'unknown',event:'landing_demo_click'});
+ for(const e of [a,{...a,id:uuid()},b,{...a,id:uuid(),mode:'real',event:'export_update',details:{rows:2}},{...b,id:uuid(),mode:'sample',event:'export_update',details:{rows:2}}])assert.equal((await request('/api/insights/events',e)).status,200);
+ const s=await(await request('/api/admin/summary',undefined,await login('admin'))).json();
+ assert.deepEqual(s.acquisition.find(x=>x.source==='x'),{source:'x',campaign:'x_safety',device:'mobile',sessions:1,upload_intent:1,demo_intent:0,real_scans:0,real_downloads:1});
+ assert.deepEqual(s.acquisition.find(x=>x.source==='reddit'),{source:'reddit',campaign:'reddit',device:'mobile',sessions:1,upload_intent:0,demo_intent:1,real_scans:0,real_downloads:0});
+});

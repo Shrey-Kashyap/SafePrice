@@ -12,9 +12,9 @@ let analyticsInitialized=false;
 let tabs;
 wireDialogs();
 let coreReady=false;
-let currentStep=1;
+let currentStep=1, landingStarted=false;
 const stages=['uploadStage','mapStage','report','exportStage'];
-function showStep(step,{scroll=true}={}){const state={hasFiles:!!(catalog&&supplier),hasReport:!!report,selectedCount:approved.size};const max=maxStep(state);if(resolveStep(step,state)===null)return;if(currentStep!==step)event('step_view',{stage:['upload','map','review','export'][step-1]});currentStep=step;stages.forEach((id,i)=>$(id).hidden=i!==step-1);document.querySelectorAll('[data-step]').forEach(b=>{const n=Number(b.dataset.step);b.disabled=n>max;if(n===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.classList.toggle('complete',n<step);});$('progressLabel').textContent='Step '+step+' of 4';if(step===4){$('freshCard').hidden=demo;checkFresh();}if(scroll){tabs?.select('workspace');const heading=$(stages[step-1]).querySelector('h2');heading.tabIndex=-1;heading.focus({preventScroll:true});$('workspace').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}}
+function showStep(step,{scroll=true}={}){const state={hasFiles:!!(catalog&&supplier),hasReport:!!report,selectedCount:approved.size};const max=maxStep(state);if(resolveStep(step,state)===null)return;if(currentStep!==step)event('step_view',{stage:['upload','map','review','export'][step-1]});currentStep=step;$('landing').hidden=landingStarted||step!==1;$('workspaceDemo').hidden=!$('landing').hidden;stages.forEach((id,i)=>$(id).hidden=i!==step-1);document.querySelectorAll('[data-step]').forEach(b=>{const n=Number(b.dataset.step);b.disabled=n>max;if(n===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.classList.toggle('complete',n<step);});$('progressLabel').textContent='Step '+step+' of 4';if(step===4){$('freshCard').hidden=demo;checkFresh();}if(scroll){tabs?.select('workspace');const heading=$(stages[step-1]).querySelector('h2');heading.tabIndex=-1;heading.focus({preventScroll:true});$('workbench').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}}
 function updateFileStates(){for(const [id,data] of [['catalog',catalog],['supplier',supplier]]){const el=$(id+'State');el.textContent=data?(demo?'Sample file':$(id).files[0]?.name||'File loaded')+' · '+data.rows.length+' rows':'Not selected';el.classList.toggle('loaded',!!data);}}
 
 initializeCore().then(s=>{coreReady=!s.startsWith('Rust core unavailable');$('coreStatus').textContent=coreReady?'Browser processing ready':s;update();});
@@ -25,19 +25,20 @@ function checkFresh(){exportPair=null;try{if(!report||!approved.size||(!demo&&!f
 
 let account=null,claimId=null,claimReport=null,busy=false;
 async function refreshAccount(){try{const r=await fetch('/api/account',{cache:'no-store'});if(!r.ok)throw Error();account=await r.json();$('accountStatus').textContent=account.betaOne?'FREE BETA':account.signedIn?'SIGNED IN':'PREVIEW';
+ $('landingAccess').textContent=account.betaOne?'Free public beta · No sign-up needed':'Free preview · No Shopify credentials needed';
  $('freeTitle').textContent=account.betaOne?'Free public beta':'Free';
  $('freeDescription').textContent=account.betaOne?'Unlimited previews and exports':'Unlimited previews · One real export after sign-in';
  $('pricingIntro').textContent=account.betaOne?'All current features are free during Beta One. No export quota or trial timer.':'Scan and preview as often as you need. Sample exports are always free.';
  $('adminLink').hidden=!account.admin;
  if(account.adminSetupId){$('adminSetup').textContent='Your admin setup ID: '+account.adminSetupId;$('adminSetup').hidden=false;}
- $('feedbackNav').hidden=$('analyticsPreference').hidden=$('exportFeedback').hidden=!account.insightsAvailable;if(account.insightsAvailable&&location.hash==='#feedback')openDialog($('feedback'));
+ $('feedbackNav').hidden=$('analyticsPreference').hidden=$('exportFeedback').hidden=$('pilotFeedback').hidden=!account.insightsAvailable;if(account.insightsAvailable&&location.hash==='#feedback')openDialog($('feedback'));
  if(!analyticsInitialized){analyticsInitialized=true;$('analyticsConsent').checked=initAnalytics(!!account.insightsAvailable);$('analyticsChoice').hidden=!account.insightsAvailable||hasAnalyticsPreference();}}catch{account=null;}sync();}
 
 const loadVersion={catalog:0,supplier:0};
 const demoCat='Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price,Variant Barcode\nshirt,Cotton shirt,Size,S,001,129.00,001234567890\nshirt,,Size,M,002,89.00,001234567891\nmug,Ceramic mug,Title,Default Title,003,45.00,001234567892\nhat,Cap,Title,Default Title,004,25.00,001234567893\n';
 const demoSup='SKU,Price\n001,12.90\n002,0\n003,49.00\n004,27.00\n005,30.00\n';
 function invalidate(){clearFresh();report=null;approved.clear();claimId=null;claimReport=null;$('report').hidden=true;$('exportStage').hidden=true;showStep(Math.min(currentStep,catalog&&supplier?2:1),{scroll:false});$('confirm').checked=false;$('download').disabled=true;$('message').textContent='';}
-function update(){const both=!!(catalog&&supplier);$('scan').disabled=!(both&&coreReady);$('toMap').disabled=!both;$('mappingPanel').hidden=!supplier;updateFileStates();showStep(Math.min(currentStep,maxStep({hasFiles:both,hasReport:!!report,selectedCount:approved.size})),{scroll:false});}
+function update(){$('demo').disabled=$('workspaceDemo').disabled=!coreReady;const both=!!(catalog&&supplier);$('scan').disabled=!(both&&coreReady);$('toMap').disabled=!both;$('mappingPanel').hidden=!supplier;updateFileStates();showStep(Math.min(currentStep,maxStep({hasFiles:both,hasReport:!!report,selectedCount:approved.size})),{scroll:false});}
 function preview(){const root=$('preview');root.replaceChildren();if(!supplier)return;const table=document.createElement('table');for(const values of [supplier.header,...supplier.rows.slice(0,5)]){const tr=document.createElement('tr');for(const v of values){const td=document.createElement('td');td.textContent=v;tr.append(td);}table.append(tr);}root.append(table);}
 function mapping(){preview();$('mappingPanel').hidden=false;for(const id of ['sku','price']){const el=$(id);el.replaceChildren(new Option('Choose column',''));supplier.header.forEach((h,i)=>el.add(new Option(h,i)));el.disabled=false;const found=column(supplier.header,id==='sku'?['sku','variant sku','item code','product code']:['price','new price','selling price','variant price']);el.value=found>=0?String(found):'';}}
 async function load(id){
@@ -52,7 +53,10 @@ for(const id of ['catalog','supplier'])$(id).addEventListener('change',()=>load(
 function readSheet(){if(!workbook)return;invalidate();supplier=null;try{supplier=extractSheet(workbook.getWorksheet(Number($('sheet').value)),Number($('headerRow').value));mapping();}catch(e){event('upload_error',{kind:'supplier',code:'parse'});$('message').textContent=e.message;preview();}update();}
 $('extract').onclick=readSheet;for(const id of ['sheet','headerRow'])$(id).onchange=()=>{invalidate();supplier=null;preview();update();};
 for(const id of ['sku','price','threshold','locale','currency','priceMode','markup','target'])$(id).addEventListener('change',()=>{event('mapping_changed',{field:id});invalidate();});
-$('demo').onclick=async()=>{tabs?.select('workspace');if(!coreReady){$('message').textContent='Please wait for the processing engine.';return;}if((catalog||supplier)&&!demo&&!await confirmDialog($('confirmDialog'),'Your current files and review will be replaced with sample data.','Load sample data'))return;invalidate();loadVersion.catalog++;loadVersion.supplier++;demo=true;event('demo_start');event('workspace_open');workbook=null;$('excel').hidden=true;$('locale').value='plain';$('currency').value='';$('priceMode').value='retail';$('target').value='price';$('catalog').value='';$('supplier').value='';catalog=parseCSV(demoCat);supplier=parseCSV(demoSup);mapping();update();run();};
+async function loadDemo(){tabs?.select('workspace');if(!coreReady){$('message').textContent='Please wait for the processing engine.';return;}if((catalog||supplier)&&!demo&&!await confirmDialog($('confirmDialog'),'Your current files and review will be replaced with sample data.','Load sample data'))return;landingStarted=true;invalidate();loadVersion.catalog++;loadVersion.supplier++;demo=true;event('demo_start');event('workspace_open');workbook=null;$('excel').hidden=true;$('locale').value='plain';$('currency').value='';$('priceMode').value='retail';$('target').value='price';$('catalog').value='';$('supplier').value='';catalog=parseCSV(demoCat);supplier=parseCSV(demoSup);mapping();update();run();}
+$('startCheck').onclick=()=>{event('landing_upload_click');landingStarted=true;showStep(1);};
+$('demo').onclick=()=>{event('landing_demo_click');void loadDemo();};
+$('workspaceDemo').onclick=()=>void loadDemo();
 $('scan').onclick=run;
 function run(){const started=performance.now();invalidate();try{if(!coreReady)throw Error('Processing core not ready.');if($('sku').value===''||$('price').value===''||$('sku').value===$('price').value)throw Error('Select different SKU and price columns.');if($('target').value==='cost'&&$('priceMode').value==='cost')throw Error('For cost updates, use the final price input type without markup.');const pc=Number($('price').value);const normalized={...supplier,rows:supplier.rows.map((r,j)=>r.map((v,i)=>{if(i!==pc)return v;const price=supplier.numeric?.[j]?.includes(i)?v:normalizePrice(v,$('locale').value,$('currency').value);return $('priceMode').value==='cost'?withMarkup(price,$('markup').value):price;}))};report=scan(catalog,normalized,Number($('sku').value),pc,Number($('threshold').value),$('target').value);approved=new Set(report.results.filter(r=>r.status==='ready').map(r=>r.id));event('scan_complete',scanMetrics(report,$('target').value,performance.now()-started));page=0;$('filter').value='all';$('sampleBadge').hidden=!demo;render();showStep(3);if(!approved.size)$('feedbackPrompt').textContent='No changes ready? Tell us what you expected to happen.';}catch(e){event('scan_error',{code:'mapping'});$('message').textContent=e.message;}}
 function render(){
@@ -87,6 +91,8 @@ $('analyticsDecline').onclick=()=>chooseAnalytics(false);
 function openFeedback(e){e?.preventDefault();if(account?.insightsAvailable){event('feedback_open');openDialog($('feedback'));}}
 $('analyticsDetails').onclick=e=>{e.preventDefault();tabs.select('privacy');$('privacy').querySelector('details').open=true;};
 $('exportFeedback').onclick=openFeedback;
+$('pilotFeedbackButton').onclick=openFeedback;
+$('landingPrivacy').onclick=e=>{e.preventDefault();tabs.select('privacy');};
 $('feedbackNav').addEventListener('click',openFeedback);
 $('feedback').addEventListener('close',()=>{if(location.hash==='#feedback')history.replaceState(null,'','#'+tabs.active);});
 $('mappingDialog').addEventListener('close',()=>{$('mappingStatus').textContent='';});
@@ -117,7 +123,7 @@ function showTutorial(){
 }
 $('tutorialPrev').onclick=()=>{tutorialStep=Math.max(0,tutorialStep-1);showTutorial();};
 $('tutorialNext').onclick=()=>{if(tutorialStep===tutorialSlides.length-1){tabs.select('workspace');showStep(1);return;}tutorialStep++;showTutorial();};
-$('tutorialDemo').onclick=()=>{$('demo').click();};
+$('tutorialDemo').onclick=()=>void loadDemo();
 tabs=initTabs(document.querySelector('.app-nav'),{aliases:{terms:'privacy',refunds:'privacy'},onChange:key=>{
  if(key==='tutorial'){ $('tutorial').querySelector('details').open=true;event('tutorial_open'); }
  if(key==='pricing'){ $('pricing').querySelector('details').open=true;event('pricing_view'); }

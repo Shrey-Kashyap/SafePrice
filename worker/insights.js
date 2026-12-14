@@ -10,7 +10,7 @@ const sources = enumOf('direct','reddit','x','google','linkedin','shopify','othe
 const campaigns = enumOf('none','x_safety','x_productivity','x_margin','x_free_service','reddit','linkedin','other');
 const devices = enumOf('mobile','desktop','tablet','other');
 const schemas = {
- page_view:{}, workspace_open:{}, demo_start:{}, pricing_view:{}, tutorial_open:{},
+ page_view:{}, landing_upload_click:{}, landing_demo_click:{}, workspace_open:{}, demo_start:{}, pricing_view:{}, tutorial_open:{},
  step_view:{stage:stages}, upload_ok:{kind:enumOf('catalog','supplier','fresh'),format:enumOf('csv','xlsx'),bytes:count,rows:count,columns:count},
  upload_error:{kind:enumOf('catalog','supplier','fresh'),code:errors},
  mapping_changed:{field:enumOf('sku','price','locale','currency','priceMode','markup','target','threshold','sheet','headerRow')},
@@ -75,11 +75,17 @@ export async function summary(db,days,now=Date.now()){
  const events=await rows(db,'SELECT event,mode,count(*) AS total,count(DISTINCT session_id) AS sessions FROM analytics_events WHERE occurred_at>=? GROUP BY event,mode ORDER BY event,mode',since);
  const overview=await db.prepare(`SELECT count(*) AS sessions,count(DISTINCT visitor_id) AS visitors,coalesce(round(avg(last_seen-started_at)/1000),0) AS avg_observed_seconds FROM analytics_sessions WHERE started_at>=?`).bind(since).first();
  const returning=await db.prepare('SELECT count(*) AS total FROM (SELECT visitor_id FROM analytics_sessions GROUP BY visitor_id HAVING count(*)>1 AND max(last_seen)>=?)').bind(since).first();
- const acquisition=await rows(db,'SELECT source,campaign,device,count(*) AS sessions FROM analytics_sessions WHERE started_at>=? GROUP BY source,campaign,device ORDER BY sessions DESC LIMIT 100',since);
+ const acquisition=await rows(db,`SELECT s.source,s.campaign,s.device,count(DISTINCT s.id) AS sessions,
+  count(DISTINCT CASE WHEN e.event='landing_upload_click' THEN s.id END) AS upload_intent,
+  count(DISTINCT CASE WHEN e.event='landing_demo_click' THEN s.id END) AS demo_intent,
+  count(DISTINCT CASE WHEN e.event='scan_complete' AND e.mode='real' THEN s.id END) AS real_scans,
+  count(DISTINCT CASE WHEN e.event='export_update' AND e.mode='real' THEN s.id END) AS real_downloads
+  FROM analytics_sessions s LEFT JOIN analytics_events e ON e.session_id=s.id
+  WHERE s.started_at>=? GROUP BY s.source,s.campaign,s.device ORDER BY sessions DESC LIMIT 100`,since);
  const activity=await rows(db,'SELECT s.id,s.started_at,s.last_seen,s.source,s.campaign,s.device,(SELECT count(*) FROM analytics_events e WHERE e.session_id=s.id) AS events FROM analytics_sessions s WHERE started_at>=? ORDER BY last_seen DESC LIMIT 100',since);
  const feedback=await rows(db,'SELECT f.id,f.created_at,f.category,f.message,f.reply_email,d.status,d.attempts FROM feedback f JOIN feedback_delivery d ON f.id=d.feedback_id WHERE f.created_at>=? ORDER BY f.created_at DESC LIMIT 100',since);
  const issues=await rows(db,"SELECT event,json_extract(details,'$.code') AS code,count(*) AS total FROM analytics_events WHERE occurred_at>=? AND event IN ('upload_error','scan_error','freshness_error','export_error') GROUP BY event,code ORDER BY total DESC",since);
- const funnel=await rows(db,"SELECT event,count(DISTINCT session_id) AS sessions FROM analytics_events WHERE occurred_at>=? AND mode!='sample' AND event IN ('page_view','workspace_open','upload_ok','scan_complete','freshness_ok','export_update','export_rollback') GROUP BY event",since);
+ const funnel=await rows(db,"SELECT event,count(DISTINCT session_id) AS sessions FROM analytics_events WHERE occurred_at>=? AND mode!='sample' AND event IN ('page_view','landing_upload_click','workspace_open','upload_ok','scan_complete','freshness_ok','export_update','export_rollback') GROUP BY event",since);
  const abandonment=await rows(db,"SELECT stage,count(*) AS sessions FROM (SELECT (SELECT json_extract(e.details,'$.stage') FROM analytics_events e WHERE e.session_id=s.id AND e.event='step_view' AND e.mode!='sample' ORDER BY e.occurred_at DESC,e.rowid DESC LIMIT 1) AS stage FROM analytics_sessions s WHERE s.started_at>=? AND s.last_seen<? AND NOT EXISTS (SELECT 1 FROM analytics_events e WHERE e.session_id=s.id AND e.event='export_update' AND e.mode='real')) WHERE stage IS NOT NULL GROUP BY stage",since,now-30*60000);
  const volume=await db.prepare("SELECT count(*) AS scans,coalesce(sum(json_extract(details,'$.matched')),0) AS matched,coalesce(sum(json_extract(details,'$.unmatched')),0) AS unmatched,coalesce(sum(json_extract(details,'$.duplicates')),0) AS duplicates,coalesce(round(avg(json_extract(details,'$.ms'))),0) AS avg_ms FROM analytics_events WHERE occurred_at>=? AND event='scan_complete' AND mode='real'").bind(since).first();
  const registrations=await db.prepare('SELECT count(DISTINCT user_id) AS total FROM sessions WHERE expires_at>?').bind(now).first();

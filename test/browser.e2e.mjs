@@ -122,3 +122,38 @@ test('uploaded catalogue: real workflow cannot export until the fresh catalogue 
  await page.locator('#confirm').check();await enabled(page.locator('#download'));
  const download=page.waitForEvent('download');await page.locator('#download').click();assert.equal((await download).suggestedFilename(),'safeprice-updated.csv');
 }));
+test('landing: deep link shows honest proof, sample report matches the preview, focused workbench and feedback',async()=>withPage(1366,900,async page=>{
+ await page.goto(base+'/?utm_source=x&utm_campaign=x_safety#workspace');
+ await visible(page.locator('#landing'));await visible(page.locator('#headerSignIn'));
+ assert.match(await page.locator('#landingAccess').textContent(),/No sign-up needed/);
+ assert.ok(await page.locator('#landingTitle').evaluate(el=>el.getBoundingClientRect().top>=0));
+ if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/landing-desktop.png'});
+ await page.locator('#analyticsDecline').click();
+ await page.locator('#startCheck').click();await hidden(page.locator('#landing'));await visible(page.locator('#uploadStage'));
+ assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Upload your files');
+ await page.locator('#workspaceDemo').click();await visible(page.locator('#report'));await visible(page.locator('#sampleBadge'));
+ assert.deepEqual(await page.locator('#stats strong').allTextContents(),['2','2','1','0']);
+ assert.match(await page.locator('#rows tr').filter({hasText:'001'}).textContent(),/129.*12.9.*Zero price or change beyond threshold/);
+ await page.locator('#pilotFeedbackButton').click();await visible(page.locator('#feedback'));await page.keyboard.press('Escape');
+ await checkWidth(page);
+}));
+test('mobile landing: primary and sample actions visible, consent gates CTA analytics, sample remains sample',async()=>withPage(360,800,async page=>{
+ const events=[];page.on('request',r=>{if(r.url().endsWith('/api/insights/events'))events.push(r.postDataJSON());});
+ await page.goto(base+'/?utm_source=x&utm_campaign=x_safety');
+ await visible(page.locator('#landing'));await visible(page.locator('#analyticsChoice'));await checkWidth(page);
+ if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/landing-mobile.png'});
+ await page.locator('#analyticsAccept').click();
+ await page.locator('#demo').click();await visible(page.locator('#sampleBadge'));
+ await page.waitForFunction(()=>document.querySelector('#stats strong')?.textContent==='2');
+ assert.ok(events.some(e=>e.event==='landing_demo_click'&&e.source==='x'&&e.campaign==='x_safety'&&e.mode==='unknown'));
+ assert.ok(events.some(e=>e.event==='demo_start'&&e.mode==='sample'));
+ assert.ok(!events.some(e=>e.event==='landing_upload_click'));
+ await checkWidth(page);
+}));
+test('landing flag off: no promise of unlimited free exports; declined analytics never tracks CTA',async()=>withPage(390,844,async page=>{
+ const events=[];page.on('request',r=>{if(r.url().endsWith('/api/insights/events'))events.push(r.postDataJSON());});
+ await page.route('**/api/account',r=>r.fulfill({json:{signedIn:false,freeExport:false,checkoutEnabled:false,authEnabled:true,betaOne:false,admin:false,insightsAvailable:true}}));
+ await page.goto(base);await visible(page.locator('#analyticsChoice'));assert.match(await page.locator('#landingAccess').textContent(),/Free preview/);
+ await page.locator('#analyticsDecline').click();await page.locator('#demo').click();await visible(page.locator('#report'));
+ assert.equal(events.length,0);
+}));
