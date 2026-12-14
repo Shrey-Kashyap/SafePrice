@@ -72,7 +72,7 @@ export async function handle(request,env){
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});
  const assetPath=path==='/'?'/index.html':(['/admin','/admin/'].includes(path)?'/admin.html':path);
  const response=await env.ASSETS.fetch(assetPath!==path?new Request(new URL(assetPath,url),{method:request.method,headers:request.headers}):request);const headers=new Headers(response.headers);
- headers.set('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");headers.set('x-content-type-options','nosniff');headers.set('referrer-policy','no-referrer');if(assetPath==='/admin.html'){headers.set('cache-control','no-store');headers.set('x-robots-tag','noindex, nofollow');}
+ headers.set('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");headers.set('x-content-type-options','nosniff');headers.set('referrer-policy','no-referrer');if(assetPath==='/admin.html'||/^\/google[A-Za-z0-9_-]{8,128}\.html$/.test(assetPath)){headers.set('cache-control','no-store');headers.set('x-robots-tag','noindex, nofollow');}
  return new Response(response.body,{status:response.status,headers});
 }
 export default {async scheduled(_controller,env,ctx){ctx.waitUntil(purge(env.DB));},async fetch(request,env){try{return await handle(request,env);}catch{return json({error:'Service temporarily unavailable'},503);}}};

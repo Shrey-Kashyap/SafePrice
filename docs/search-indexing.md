@@ -20,3 +20,6 @@ Official references:
 - https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl
 - https://support.google.com/webmasters/answer/9008080
 - https://developers.google.com/site-verification/v1/getting_started
+
+### Owner's existing verification file
+The exact Google-provided verification file `google043bf5d045fbf82d.html` is now included in public assets as a fallback, so the URL also works without the runtime filename variable. Keep this file in place to preserve verified ownership. The variable remains supported for future verification files.
