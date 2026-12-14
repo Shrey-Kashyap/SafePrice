@@ -1,0 +1,124 @@
+// Test the built Cloudflare UI in a real headless Chromium against a local fixture server.
+// API behavior and authorization are independently exercised by SQLite-backed integration tests.
+import test,{before,after} from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {resolve,extname} from 'node:path';
+import {chromium} from 'playwright';
+const root=resolve('dist/cloudflare'), now=Date.now();
+let server,browser,base;
+const result={
+ overview:{visitors:8,sessions:10,avg_observed_seconds:54},returning:2,activeSignedInAccounts:1,
+ volume:{unmatched:3,duplicates:1,avg_ms:17},events:[{event:'scan_complete',mode:'real',total:4,sessions:3},{event:'export_update',mode:'sample',total:2,sessions:2}],
+ funnel:[{event:'page_view',sessions:10},{event:'scan_complete',sessions:3}],
+ acquisition:[{source:'reddit',campaign:'reddit',device:'mobile',sessions:3}],
+ issues:[{event:'upload_error',code:'parse',total:2}],abandonment:[{stage:'map',sessions:2}],
+ activity:[{id:'test-session',started_at:now,last_seen:now,source:'reddit',events:2}],
+ feedback:[{id:'test-feedback',category:'feature',message:'Please support additional supplier formats.',reply_email:'fixture@example.test',created_at:now,status:'pending',attempts:0}]
+};
+const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
+const json=(res,data)=>{res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify(data));};
+before(async()=>{
+ server=createServer(async(req,res)=>{
+  const url=new URL(req.url,'http://localhost');
+  if(url.pathname==='/api/account')return json(res,{signedIn:false,freeExport:true,checkoutEnabled:false,authEnabled:true,betaOne:true,admin:false,insightsAvailable:true});
+  if(url.pathname==='/api/admin/summary')return json(res,result);
+  if(url.pathname==='/api/admin/session')return json(res,{events:[{occurred_at:now,event:'scan_complete',mode:'sample',details:'{}'}]});
+  if(url.pathname==='/api/insights/feedback')return json(res,{saved:true,delivery:'sent'});
+  if(url.pathname==='/api/admin/retry-feedback')return json(res,{ok:true});
+  if(url.pathname==='/api/export/claim')return json(res,{granted:true,betaOne:true});
+  if(url.pathname.startsWith('/api/'))return json(res,{ok:true});
+  const pathname=url.pathname==='/'?'/index.html':url.pathname==='/admin'?'/admin.html':url.pathname;
+  const file=resolve(root,'.'+pathname);
+  if(!file.startsWith(root+'/')){res.writeHead(403);return res.end();}
+  try{const data=await readFile(file);res.writeHead(200,{'content-type':mime[extname(file)]??'application/octet-stream'});res.end(data);}catch{res.writeHead(404);res.end('Not found');}
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base='http://127.0.0.1:'+server.address().port;
+ const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||['/usr/bin/chromium','/usr/bin/google-chrome','/usr/bin/google-chrome-stable'].find(path=>existsSync(path)&&spawnSync(path,['--version'],{stdio:'ignore'}).status===0);
+ browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox']});
+});
+after(async()=>{await browser?.close();await new Promise(resolve=>server?.close(resolve));});
+const visible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible());};
+const hidden=async locator=>{await locator.waitFor({state:'hidden'});assert.equal(await locator.isVisible(),false);};
+const enabled=async locator=>{assert.equal(await locator.isEnabled(),true);};
+async function withPage(width,height,fn){
+ const context=await browser.newContext({viewport:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
+ try{await fn(page);assert.deepEqual(errors,[]);}finally{await context.close();}
+}
+async function checkWidth(page){const sizes=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));assert.ok(sizes.content<=sizes.viewport+1,JSON.stringify(sizes));}
+test('desktop: focused workspace tabs, keyboard navigation, dialogs and feedback',async()=>withPage(1366,900,async page=>{
+ await page.goto(base);await visible(page.locator('#headerSignIn'));await visible(page.locator('#uploadStage'));
+ await hidden(page.locator('#view-pricing'));await hidden(page.locator('#view-privacy'));
+ await page.locator('#analyticsDecline').click();await hidden(page.locator('#analyticsChoice'));
+ await page.getByRole('tab',{name:'Pricing'}).click();await visible(page.locator('#view-pricing'));await hidden(page.locator('#view-workspace'));assert.equal(await page.locator('#freeTitle').textContent(),'Free public beta');
+ await page.getByRole('tab',{name:'Pricing'}).press('ArrowRight');await visible(page.locator('#view-privacy'));
+ await page.getByRole('tab',{name:'Trust & privacy'}).press('Home');await visible(page.locator('#view-workspace'));
+ await page.locator('#feedbackNav').click();await visible(page.locator('#feedback'));await page.locator('#feedbackMessage').fill('A synthetic beta test suggestion.');
+ await page.locator('#feedbackSubmit').click();
+ await page.waitForFunction(()=>document.getElementById('feedbackStatus').textContent.includes('Feedback saved'));
+ await page.keyboard.press('Escape');await hidden(page.locator('#feedback'));assert.equal(await page.evaluate(()=>document.activeElement.id),'feedbackNav');await checkWidth(page);
+ if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/workspace-desktop.png'});
+}));
+test('sample review, mapping dialogs, safety acknowledgement, update and rollback downloads',async()=>withPage(1366,900,async page=>{
+ await page.goto(base);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsDecline').click();
+ await page.locator('#demo').click();await visible(page.locator('#report'));await visible(page.locator('#sampleBadge'));
+ await page.locator('[data-back="2"]').click();await visible(page.locator('#mapStage'));
+ await page.locator('[data-dialog="advancedDialog"]').click();await visible(page.locator('#advancedDialog'));await page.locator('#advancedDialog [data-close]').click();
+ await page.locator('[data-dialog="mappingDialog"]').click();await visible(page.locator('#mappingDialog'));await page.locator('#templateName').fill('Synthetic supplier');await page.locator('#saveTemplate').click();await page.waitForFunction(()=>document.getElementById('mappingStatus').textContent.includes('Mapping saved'));await page.keyboard.press('Escape');
+ await page.locator('[data-dialog="previewDialog"]').click();await visible(page.locator('#previewDialog table'));await page.keyboard.press('Escape');
+ await page.locator('#scan').click();await visible(page.locator('#report'));
+ const noOverlap=await page.evaluate(()=>document.querySelector('.app-nav').getBoundingClientRect().bottom<=document.querySelector('.sidebar-note').getBoundingClientRect().top);assert.ok(noOverlap);
+ if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/review-desktop.png'});
+ await page.locator('#toExport').click();await visible(page.locator('#exportStage'));assert.equal(await page.locator('#download').isEnabled(),false);
+ await page.locator('#confirm').check();await enabled(page.locator('#download'));
+ const download=page.waitForEvent('download');await page.locator('#download').click();assert.match((await download).suggestedFilename(),/^SAMPLE-safeprice\.csv$/);
+ const rollback=page.waitForEvent('download');await page.locator('#rollback').click();assert.match((await rollback).suggestedFilename(),/^SAMPLE-rollback\.csv$/);
+ await page.locator('#clear').click();await visible(page.locator('#confirmDialog'));await page.locator('#confirmDialog [data-close]').filter({hasText:'Cancel'}).click();await hidden(page.locator('#confirmDialog'));await visible(page.locator('#exportStage'));
+}));
+test('mobile: tabs reachable, independent dialog, no document overflow, workspace stays intact',async()=>withPage(390,844,async page=>{
+ await page.goto(base+'/#tutorial');await visible(page.locator('#view-tutorial'));await checkWidth(page);
+ await page.locator('#tutorialNext').click();assert.equal(await page.locator('#tutorialProgress').textContent(),'Step 2 of 4');
+ await page.locator('#tutorialDemo').click();await visible(page.locator('#report'));await checkWidth(page);
+ await page.getByRole('tab',{name:'Pricing'}).click();await visible(page.locator('#view-pricing'));await checkWidth(page);
+ await page.getByRole('tab',{name:'Workspace'}).click();await visible(page.locator('#report'));await checkWidth(page);
+ if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/review-mobile.png'});
+ await page.locator('#feedbackNav').click();await visible(page.locator('#feedback'));await checkWidth(page);await page.locator('#feedback [data-close]').click();
+}));
+test('admin: separate overview, traffic, workflow, timeline modal and feedback filter',async()=>withPage(1366,900,async page=>{
+ await page.goto(base+'/admin');await page.waitForFunction(()=>document.getElementById('status').textContent.startsWith('Updated'));
+ await visible(page.locator('#metrics'));await hidden(page.locator('#view-inbox'));assert.match(await page.locator('#metrics').textContent(),/Opt-in visitors/);
+ await visible(page.locator('#funnel progress').first());await checkWidth(page);
+ if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/admin-desktop.png'});
+ await page.getByRole('tab',{name:'Traffic'}).click();await visible(page.locator('#acquisition table'));await hidden(page.locator('#view-overview'));
+ await page.getByRole('tab',{name:'Workflow'}).click();await visible(page.locator('#issues table'));
+ await page.getByRole('tab',{name:'Sessions'}).click();await page.getByRole('button',{name:'View timeline'}).click();await visible(page.locator('#timelineDialog table'));await page.keyboard.press('Escape');await hidden(page.locator('#timelineDialog'));
+ await page.getByRole('tab',{name:/Feedback/}).click();await visible(page.locator('#feedbackList .feedback-item'));await page.locator('#feedbackFilter').selectOption('bug');await visible(page.locator('#feedbackList .empty-state'));await page.locator('#feedbackFilter').selectOption('feature');await visible(page.locator('#feedbackList .feedback-item'));
+}));
+test('admin mobile: all tabs, scrollable table, filter and modal fit',async()=>withPage(360,800,async page=>{
+ await page.goto(base+'/admin#sessions');await visible(page.locator('#activity table'));await checkWidth(page);
+ await page.getByRole('button',{name:'View timeline'}).click();await visible(page.locator('#timelineDialog table'));await checkWidth(page);await page.keyboard.press('Escape');
+ await page.getByRole('tab',{name:'Overview'}).click();await visible(page.locator('#metrics'));await checkWidth(page);
+ if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/admin-mobile.png'});
+}));
+
+test('uploaded catalogue: real workflow cannot export until the fresh catalogue matches',async()=>withPage(1280,850,async page=>{
+ const catalogue='Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Shirt,Size,S,001,20.00\n';
+ const supplier='SKU,Price\n001,21.00\n';
+ const file=(name,contents)=>({name,mimeType:'text/csv',buffer:Buffer.from(contents)});
+ await page.goto(base);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsDecline').click();
+ await page.locator('#catalog').setInputFiles(file('catalogue.csv',catalogue));await page.locator('#supplier').setInputFiles(file('supplier.csv',supplier));
+ await page.waitForFunction(()=>!document.getElementById('toMap').disabled);
+ await page.locator('#toMap').click();await visible(page.locator('#mapStage'));await page.locator('#scan').click();await visible(page.locator('#report'));await page.locator('#toExport').click();await visible(page.locator('#freshCard'));
+ await page.locator('#confirm').check();assert.equal(await page.locator('#download').isEnabled(),false);
+ await page.locator('#freshFile').setInputFiles(file('stale.csv',catalogue.replace('20.00','19.00')));
+ await page.waitForFunction(()=>document.getElementById('freshStatus').textContent!=='Awaiting fresh export');
+ assert.equal(await page.locator('#download').isEnabled(),false);
+ await page.locator('#freshFile').setInputFiles(file('fresh.csv',catalogue));
+ await page.waitForFunction(()=>document.getElementById('freshStatus').textContent.includes('Snapshot matches'));
+ await page.locator('#confirm').check();await enabled(page.locator('#download'));
+ const download=page.waitForEvent('download');await page.locator('#download').click();assert.equal((await download).suggestedFilename(),'safeprice-updated.csv');
+}));

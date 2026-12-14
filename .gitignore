@@ -6,3 +6,5 @@ dist/
 .dev.vars.*
 .wrangler/
 target/
+playwright-report/
+test-results/

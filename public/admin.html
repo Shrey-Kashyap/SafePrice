@@ -1,11 +1,46 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>SafePrice · Beta insights</title><link rel="stylesheet" href="/style.css"><script type="module" src="/admin.js"></script></head><body>
-<header><a class="brand" href="/">SafePrice</a><span class="tag">Admin only</span><form method="POST" action="/auth/logout"><button class="secondary" type="submit">Sign out</button></form></header>
-<main><section class="intro"><div><p class="eyebrow">CUSTOMER DISCOVERY</p><h1>Beta insights</h1><p>Opt-in usage data and voluntarily submitted feedback. Samples are separated from real workflows.</p></div><label>Date range<select id="days"><option value="1">Last 24 hours</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></label></section><p id="status" role="status">Loading…</p><button id="refresh" class="secondary">Refresh</button> <button id="downloadReport" class="secondary" disabled>Download aggregate report</button>
-<section class="admin-grid" id="metrics"></section>
-<section class="panel feedback-panel"><h2>Workflow funnel</h2><p class="muted">Distinct sessions reaching each event; not necessarily sequential. Client-reported downloads are not confirmed Shopify imports.</p><div id="funnel"></div></section>
-<section class="panel feedback-panel"><h2>Traffic sources</h2><div id="acquisition" class="table-wrap"></div></section>
-<section class="panel feedback-panel"><h2>Where users get stuck</h2><div id="issues" class="table-wrap"></div><h3>Last stage of inactive non-exporting sessions</h3><div id="abandonment"></div></section>
-<section class="panel feedback-panel"><h2>Feature usage</h2><div id="events" class="table-wrap"></div></section>
-<section class="panel feedback-panel"><h2>Recent session activity</h2><p class="muted">Pseudonymous sessions; up to 100 recent sessions, up to 300 events per timeline.</p><div id="activity" class="table-wrap"></div><h3>Selected session timeline</h3><div id="timeline" class="table-wrap"></div></section>
-<section class="panel feedback-panel"><h2>Feedback inbox</h2><p class="muted">Most recent 100 submissions in this period. Optional reply addresses are private. Retries use a fixed recipient and idempotency key.</p><div id="feedbackList"></div></section>
-</main></body></html>
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>SafePrice · Beta insights</title><link rel="stylesheet" href="/style.css"><script type="module" src="/admin.js"></script></head>
+<body class="admin-page">
+<header class="app-header"><a class="brand" href="/"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11"/><path d="m9 12 2 2 4-4"/></svg><span>SafePrice</span></a><div class="header-actions"><span class="tag">Admin</span><a class="secondary" href="/">Workspace</a><form method="POST" action="/auth/logout"><button class="secondary" type="submit">Sign out</button></form></div></header>
+<main class="app-shell">
+ <aside class="sidebar"><div class="sidebar-inner">
+  <nav class="app-nav" role="tablist" aria-label="Analytics navigation" aria-orientation="vertical">
+   <a role="tab" id="nav-overview" data-tab="overview" aria-controls="view-overview" href="#overview"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></a>
+   <a role="tab" id="nav-workflow" data-tab="workflow" aria-controls="view-workflow" href="#workflow"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8Z"/></svg><span>Workflow</span></a>
+   <a role="tab" id="nav-traffic" data-tab="traffic" aria-controls="view-traffic" href="#traffic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 18V6m0 12h16M8 14l4-4 4 2 4-6"/></svg><span>Traffic</span></a>
+   <a role="tab" id="nav-sessions" data-tab="sessions" aria-controls="view-sessions" href="#sessions"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span>Sessions</span></a>
+   <a role="tab" id="nav-inbox" data-tab="inbox" aria-controls="view-inbox" href="#inbox"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-4.1A8.5 8.5 0 1 1 21 11.5Z"/><path d="M9 10h7M9 14h4"/></svg><span>Feedback</span><span id="inboxCount" class="nav-count" hidden></span></a>
+  </nav>
+  <div class="sidebar-note"><div><strong>Private insights</strong><small>Opt-in usage only. No spreadsheet contents.</small></div></div>
+ </div></aside>
+ <div class="content-area">
+  <div class="view-heading admin-heading"><div><h1>Beta insights</h1><p>Understand adoption, workflow friction and customer feedback.</p></div><div class="intro-actions"><button id="downloadReport" class="secondary" disabled>Export report</button></div></div>
+  <div class="filter-bar"><label for="days">Date range<select id="days"><option value="1">Last 24 hours</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></label><button id="refresh" class="secondary">Refresh</button><p id="status" role="status">Loading…</p></div>
+  <section id="view-overview" role="tabpanel" aria-labelledby="nav-overview" class="view-panel">
+   <div id="metrics" class="admin-grid" aria-label="Key metrics"></div>
+   <div class="admin-columns">
+    <section class="panel"><div class="section-title"><div><h2>Workflow funnel</h2><p class="muted">Distinct sessions reaching each step, not necessarily sequential.</p></div></div><div id="funnel"></div></section>
+    <section class="panel"><div class="section-title"><div><h2>Real vs sample usage</h2><p class="muted">Downloads are client-reported, not confirmed imports.</p></div></div><div id="usageMix"></div></section>
+   </div>
+   <section class="panel"><div class="section-title"><div><h2>Workflow health</h2><p class="muted">Indicators of data quality and processing time.</p></div></div><div id="qualityMetrics" class="admin-grid secondary-metrics"></div></section>
+  </section>
+  <section id="view-workflow" role="tabpanel" aria-labelledby="nav-workflow" class="view-panel" hidden>
+   <section class="panel"><div class="section-title"><div><h2>Where users get stuck</h2><p class="muted">Reported validation and workflow error categories.</p></div></div><div id="issues" class="table-wrap"></div></section>
+   <section class="panel"><div class="section-title"><div><h2>Abandonment</h2><p class="muted">Last stage of inactive, non-exporting sessions.</p></div></div><div id="abandonment"></div></section>
+   <section class="panel"><h2>Feature usage</h2><div id="events" class="table-wrap"></div></section>
+  </section>
+  <section id="view-traffic" role="tabpanel" aria-labelledby="nav-traffic" class="view-panel" hidden>
+   <section class="panel"><div class="section-title"><div><h2>Traffic sources</h2><p class="muted">Coarse referral, campaign and device categories.</p></div></div><div id="acquisition" class="table-wrap"></div></section>
+  </section>
+  <section id="view-sessions" role="tabpanel" aria-labelledby="nav-sessions" class="view-panel" hidden>
+   <section class="panel"><div class="section-title"><div><h2>Recent session activity</h2><p class="muted">Up to 100 pseudonymous sessions. Open a timeline to explore individual events.</p></div></div><div id="activity" class="table-wrap"></div></section>
+  </section>
+  <section id="view-inbox" role="tabpanel" aria-labelledby="nav-inbox" class="view-panel" hidden>
+   <section class="panel"><div class="section-title"><div><h2>Customer feedback</h2><p class="muted">Most recent 100 submissions in this period. Reply addresses are confidential.</p></div><label>Category<select id="feedbackFilter"><option value="all">All categories</option><option value="workflow">Workflow</option><option value="feature">Feature request</option><option value="bug">Problem</option><option value="general">General</option></select></label></div><div id="feedbackList"></div></section>
+  </section>
+ </div>
+</main>
+<footer><span>SafePrice · Admin workspace</span></footer>
+<dialog id="timelineDialog" class="modal modal-wide" aria-labelledby="timelineTitle"><div class="modal-inner"><div class="modal-head"><h2 id="timelineTitle">Session timeline</h2><button type="button" class="icon-button" data-close aria-label="Close timeline">×</button></div><div class="modal-body"><p class="muted">Up to 300 events for the selected pseudonymous session.</p><div id="timeline" class="table-wrap" aria-live="polite"></div></div></div></dialog>
+</body></html>

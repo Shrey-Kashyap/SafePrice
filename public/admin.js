@@ -1,26 +1,60 @@
+import {initTabs,openDialog,wireDialogs} from './ui.js';
 const $=id=>document.getElementById(id);
-let report;
+let report, loadVersion=0, timelineVersion=0;
 const make=(tag,value)=>{const el=document.createElement(tag);if(value!==undefined)el.textContent=String(value);return el;};
 const date=ms=>new Date(ms).toLocaleString();
-function table(id,head,data){const area=$(id);area.replaceChildren();if(!data.length){area.append(make('p','No data yet.'));return;}const t=make('table'),thead=make('thead'),tr=make('tr');head.forEach(h=>tr.append(make('th',h)));thead.append(tr);t.append(thead);const body=make('tbody');for(const row of data){const r=make('tr');for(const value of row){const c=make('td');if(value instanceof Node)c.append(value);else c.textContent=String(value??'—');r.append(c);}body.append(r);}t.append(body);area.append(t);}
+const categoryLabels={workflow:'Workflow',feature:'Feature request',bug:'Problem',general:'General feedback'};
+function empty(area,message='No data yet for this date range.'){const el=make('div',message);el.className='empty-state';area.append(el);}
+const readable=s=>String(s??'—').replaceAll('_',' ').replace(/^(.)/,c=>c.toUpperCase());
+function table(id,head,data){const area=$(id);area.replaceChildren();if(!data.length){empty(area);return;}const t=make('table'),thead=make('thead'),tr=make('tr');head.forEach(h=>{const th=make('th',h);th.scope='col';tr.append(th);});thead.append(tr);t.append(thead);const body=make('tbody');for(const row of data){const r=make('tr');for(const value of row){const c=make('td');if(value instanceof Node)c.append(value);else c.textContent=String(value??'—');r.append(c);}body.append(r);}t.append(body);area.append(t);}
 async function get(path){const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error(r.status===403?'Admin access required.':'Unable to load data. Check D1 migrations.');return r.json();}
-function count(event,mode){return report.events.filter(x=>x.event===event&&(!mode||x.mode===mode)).reduce((a,b)=>a+b.total,0);}
-async function timeline(id){try{const data=await get('/api/admin/session?id='+encodeURIComponent(id));table('timeline',['Time','Event','Mode','Metadata'],data.events.map(e=>[date(e.occurred_at),e.event,e.mode,e.details]));}catch(e){$('timeline').textContent=e.message;}}
-function render(){
- $('metrics').replaceChildren();
- const values={'Opt-in visitors':report.overview.visitors,'Sessions':report.overview.sessions,'Returning browsers':report.returning,'Current signed-in accounts':report.activeSignedInAccounts,'Real scans':count('scan_complete','real'),'Real update downloads':count('export_update','real'),'Sample downloads':count('export_update','sample'),'Rollback downloads (real)':count('export_rollback','real'),'Observed session span (sec)':report.overview.avg_observed_seconds,'Unmatched supplier rows':report.volume.unmatched,'Duplicate rows':report.volume.duplicates,'Avg real scan (ms)':report.volume.avg_ms};
- for(const [k,v] of Object.entries(values)){const el=make('article');el.className='panel metric';el.append(make('small',k),make('strong',v??0));$('metrics').append(el);}
- const steps=[['page_view','Visited'],['workspace_open','Workspace'],['upload_ok','Loaded file'],['scan_complete','Scan'],['freshness_ok','Fresh check'],['export_update','Update download'],['export_rollback','Rollback download']];
- table('funnel',['Stage','Distinct sessions'],steps.map(([k,label])=>[label,report.funnel.find(x=>x.event===k)?.sessions||0]));
- table('acquisition',['Source','Campaign','Device','Sessions'],report.acquisition.map(x=>[x.source,x.campaign,x.device,x.sessions]));
- table('issues',['Event','Category','Count'],report.issues.map(x=>[x.event,x.code,x.total]));
- table('abandonment',['Last stage','Sessions'],report.abandonment.map(x=>[x.stage,x.sessions]));
- table('events',['Event','Mode','Count','Sessions'],report.events.map(x=>[x.event,x.mode,x.total,x.sessions]));
- table('activity',['Started','Last activity','Source','Events','Timeline'],report.activity.map(x=>{const b=make('button','View');b.className='secondary';b.onclick=()=>timeline(x.id);return [date(x.started_at),date(x.last_seen),x.source,x.events,b];}));
- $('feedbackList').replaceChildren();
- if(!report.feedback.length)$('feedbackList').append(make('p','No feedback yet.'));
- for(const f of report.feedback){const a=make('article');a.className='feedback-item';a.append(make('strong',f.category+' · '+date(f.created_at)),make('p',f.message),make('small',f.reply_email?'Reply email: '+f.reply_email:'No reply email'),make('p','Delivery: '+f.status+' · '+f.attempts+' attempts'));
- if(f.status!=='sent'&&f.attempts<5){const b=make('button','Retry delivery');b.className='secondary';b.onclick=async()=>{b.disabled=true;try{const r=await fetch('/api/admin/retry-feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:f.id})});if(!r.ok)throw Error();await load();}catch{$('status').textContent='Retry unavailable';b.disabled=false;}};a.append(b);} $('feedbackList').append(a);}
+function count(event,mode){return report.events.filter(x=>x.event===event&&(!mode||x.mode===mode)).reduce((a,b)=>a+Number(b.total),0);}
+function metrics(id,values){const root=$(id);root.replaceChildren();for(const [label,value] of Object.entries(values)){const el=make('article');el.className='metric';el.append(make('span',label),make('strong',Number.isFinite(Number(value))?Number(value??0).toLocaleString():'—'));root.append(el);}}
+function bars(id,values){
+ const root=$(id);root.replaceChildren();
+ if(!values.length){empty(root);return;}
+ const max=Math.max(1,...values.map(([,value])=>Number(value)||0));
+ for(const [label,value] of values){const item=make('div'),line=make('div'),valueText=make('strong',Number(value||0).toLocaleString()),progress=make('progress');
+ item.className='bar-row';line.className='bar-label';line.append(make('span',label),valueText);progress.max=max;progress.value=Number(value)||0;progress.setAttribute('aria-label',label+': '+(value||0));item.append(line,progress);root.append(item);}
 }
-async function load(){try{$('status').textContent='Loading…';report=await get('/api/admin/summary?days='+$('days').value);render();$('status').textContent='Updated '+new Date().toLocaleTimeString();$('downloadReport').disabled=false;}catch(e){$('status').textContent=e.message;}}
+async function timeline(id){
+ const version=++timelineVersion;$('timeline').textContent='Loading session…';openDialog($('timelineDialog'));
+ try{const data=await get('/api/admin/session?id='+encodeURIComponent(id));if(version!==timelineVersion)return;table('timeline',['Time','Event','Mode','Metadata'],data.events.map(e=>[date(e.occurred_at),readable(e.event),readable(e.mode),e.details]));}catch(e){if(version===timelineVersion)$('timeline').textContent=e.message;}
+}
+function renderFeedback(){
+ if(!report)return;
+ const root=$('feedbackList');root.replaceChildren();const filter=$('feedbackFilter').value;
+ const entries=report.feedback.filter(f=>filter==='all'||f.category===filter);
+ $('inboxCount').textContent=report.feedback.length;$('inboxCount').hidden=!report.feedback.length;
+ if(!entries.length){empty(root,filter==='all'?'No feedback yet. Submissions will appear here.':'No submissions in this category.');return;}
+ for(const f of entries){
+  const a=make('article'),heading=make('div'),status=make('span',readable(f.status)),meta=make('div');
+  a.className='feedback-item';heading.className='feedback-heading';status.className='delivery-status';status.dataset.status=f.status;heading.append(make('strong',categoryLabels[f.category]||readable(f.category)),status);
+  meta.className='feedback-meta';meta.append(make('small',date(f.created_at)),make('small',f.reply_email?'Reply: '+f.reply_email:'No reply email'),make('small',f.attempts+' delivery attempts'));
+  a.append(heading,make('p',f.message),meta);
+  if(f.status!=='sent'&&f.attempts<5){const b=make('button','Retry delivery');b.className='secondary';b.onclick=async()=>{b.disabled=true;try{const r=await fetch('/api/admin/retry-feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:f.id})});if(!r.ok)throw Error();await load();}catch{$('status').textContent='Retry unavailable';b.disabled=false;}};a.append(b);}root.append(a);
+ }
+}
+function render(){
+ metrics('metrics',{'Opt-in visitors':report.overview.visitors,'Sessions':report.overview.sessions,'Returning browsers':report.returning,'Active sign-ins':report.activeSignedInAccounts});
+ metrics('qualityMetrics',{'Average observed session (sec)':report.overview.avg_observed_seconds,'Unmatched supplier rows':report.volume.unmatched,'Duplicate rows':report.volume.duplicates,'Avg real scan (ms)':report.volume.avg_ms});
+ const steps=[['page_view','Visited'],['workspace_open','Opened workspace'],['upload_ok','Loaded file'],['scan_complete','Scanned'],['freshness_ok','Freshness verified'],['export_update','Update downloaded'],['export_rollback','Rollback downloaded']];
+ bars('funnel',steps.map(([k,label])=>[label,report.funnel.find(x=>x.event===k)?.sessions||0]));
+ bars('usageMix',[['Real scans',count('scan_complete','real')],['Real update downloads',count('export_update','real')],['Sample downloads',count('export_update','sample')],['Real rollback downloads',count('export_rollback','real')]]);
+ table('acquisition',['Source','Campaign','Device','Sessions'],report.acquisition.map(x=>[readable(x.source),readable(x.campaign),readable(x.device),x.sessions]));
+ table('issues',['Event','Category','Count'],report.issues.map(x=>[readable(x.event),readable(x.code),x.total]));
+ bars('abandonment',report.abandonment.map(x=>[readable(x.stage),x.sessions]));
+ table('events',['Event','Mode','Count','Sessions'],report.events.map(x=>[readable(x.event),readable(x.mode),x.total,x.sessions]));
+ table('activity',['Started','Last activity','Source','Events','Timeline'],report.activity.map(x=>{const b=make('button','View timeline');b.className='secondary';b.onclick=()=>timeline(x.id);return [date(x.started_at),date(x.last_seen),readable(x.source),x.events,b];}));
+ renderFeedback();
+}
+async function load(){
+ const version=++loadVersion;$('status').textContent='Loading…';$('refresh').disabled=true;$('downloadReport').disabled=true;
+ try{const data=await get('/api/admin/summary?days='+$('days').value);if(version!==loadVersion)return;report=data;render();$('status').textContent='Updated '+new Date().toLocaleTimeString();$('downloadReport').disabled=false;}
+ catch(e){if(version===loadVersion)$('status').textContent=e.message;}
+ finally{if(version===loadVersion)$('refresh').disabled=false;}
+}
+wireDialogs();initTabs(document.querySelector('.app-nav'));
+$('timelineDialog').addEventListener('close',()=>timelineVersion++);
+$('feedbackFilter').onchange=renderFeedback;
 $('refresh').onclick=load;$('days').onchange=load;$('downloadReport').onclick=()=>{if(!report)return;const {activity,feedback,...aggregate}=report;const url=URL.createObjectURL(new Blob([JSON.stringify(aggregate,null,2)],{type:'application/json'}));const a=make('a');a.href=url;a.download='safeprice-aggregate-insights.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};load();

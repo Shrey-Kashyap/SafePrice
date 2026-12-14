@@ -11,6 +11,10 @@
     "start": "python3 -m http.server 8080 --directory public",
     "ci": "npm test && node --check worker/cloudflare.js && node --check dist/cloudflare/app.js && node --check dist/cloudflare/admin.js",
     "db:migrations:apply": "npx wrangler d1 migrations apply DB --remote",
-    "deploy": "npm run ci && npm run db:migrations:apply && npx wrangler deploy"
+    "deploy": "npm run ci && npm run db:migrations:apply && npx wrangler deploy",
+    "test:browser": "node scripts/build-cloudflare.mjs && node --test test/browser.e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
   }
 }

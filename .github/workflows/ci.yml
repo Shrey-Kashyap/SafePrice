@@ -8,4 +8,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - run: npm ci
       - run: npm run ci
+      - name: Prepare Chromium for browser tests
+        run: |
+          for browser in chromium google-chrome google-chrome-stable; do
+            if command -v "$browser" && "$browser" --version; then
+              echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE=$(command -v "$browser")" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          done
+          npx playwright install --with-deps chromium
+      - run: npm run test:browser

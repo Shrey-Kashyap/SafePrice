@@ -1,3 +1,4 @@
+import {initTabs,openDialog,wireDialogs,confirmDialog} from './ui.js';
 import {initAnalytics,setAnalyticsConsent,hasAnalyticsPreference,currentAnalyticsSession,track,scanMetrics} from './telemetry.js';
 import {prepareExports} from './export-safety.js';
 import {maxStep,resolveStep} from './workflow.js';
@@ -8,13 +9,15 @@ import {extractSheet,normalizePrice,detectHeader,withMarkup} from './supplier.js
 const $=id=>document.getElementById(id);
 const event=(name,details={})=>track(name,details,demo?'sample':catalog||supplier?'real':'unknown');
 let analyticsInitialized=false;
+let tabs;
+wireDialogs();
 let coreReady=false;
 let currentStep=1;
 const stages=['uploadStage','mapStage','report','exportStage'];
-function showStep(step,{scroll=true}={}){const state={hasFiles:!!(catalog&&supplier),hasReport:!!report,selectedCount:approved.size};const max=maxStep(state);if(resolveStep(step,state)===null)return;if(currentStep!==step)event('step_view',{stage:['upload','map','review','export'][step-1]});currentStep=step;stages.forEach((id,i)=>$(id).hidden=i!==step-1);document.querySelectorAll('[data-step]').forEach(b=>{const n=Number(b.dataset.step);b.disabled=n>max;if(n===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.classList.toggle('complete',n<step);});$('progressLabel').textContent='Step '+step+' of 4';if(step===4){$('freshCard').hidden=demo;checkFresh();}if(scroll){$('workspace').scrollIntoView({behavior:'smooth',block:'start'});}}
+function showStep(step,{scroll=true}={}){const state={hasFiles:!!(catalog&&supplier),hasReport:!!report,selectedCount:approved.size};const max=maxStep(state);if(resolveStep(step,state)===null)return;if(currentStep!==step)event('step_view',{stage:['upload','map','review','export'][step-1]});currentStep=step;stages.forEach((id,i)=>$(id).hidden=i!==step-1);document.querySelectorAll('[data-step]').forEach(b=>{const n=Number(b.dataset.step);b.disabled=n>max;if(n===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.classList.toggle('complete',n<step);});$('progressLabel').textContent='Step '+step+' of 4';if(step===4){$('freshCard').hidden=demo;checkFresh();}if(scroll){tabs?.select('workspace');const heading=$(stages[step-1]).querySelector('h2');heading.tabIndex=-1;heading.focus({preventScroll:true});$('workspace').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}}
 function updateFileStates(){for(const [id,data] of [['catalog',catalog],['supplier',supplier]]){const el=$(id+'State');el.textContent=data?(demo?'Sample file':$(id).files[0]?.name||'File loaded')+' · '+data.rows.length+' rows':'Not selected';el.classList.toggle('loaded',!!data);}}
 
-initializeCore().then(s=>{$('coreStatus').textContent=s;coreReady=!s.startsWith('Rust core unavailable');update();});
+initializeCore().then(s=>{coreReady=!s.startsWith('Rust core unavailable');$('coreStatus').textContent=coreReady?'Browser processing ready':s;update();});
 let catalog,supplier,report,approved=new Set(),page=0,demo=false;
 let workbook=null,fresh=null,exportPair=null,rollbackCSV=null,freshVersion=0;
 function clearFresh(){fresh=null;exportPair=null;rollbackCSV=null;freshVersion++;$('freshFile').value='';$('freshStatus').textContent='Awaiting fresh export';$('rollback').disabled=true;}
@@ -27,7 +30,7 @@ async function refreshAccount(){try{const r=await fetch('/api/account',{cache:'n
  $('pricingIntro').textContent=account.betaOne?'All current features are free during Beta One. No export quota or trial timer.':'Scan and preview as often as you need. Sample exports are always free.';
  $('adminLink').hidden=!account.admin;
  if(account.adminSetupId){$('adminSetup').textContent='Your admin setup ID: '+account.adminSetupId;$('adminSetup').hidden=false;}
- $('feedback').hidden=$('feedbackNav').hidden=$('analyticsPreference').hidden=$('exportFeedback').hidden=!account.insightsAvailable;
+ $('feedbackNav').hidden=$('analyticsPreference').hidden=$('exportFeedback').hidden=!account.insightsAvailable;if(account.insightsAvailable&&location.hash==='#feedback')openDialog($('feedback'));
  if(!analyticsInitialized){analyticsInitialized=true;$('analyticsConsent').checked=initAnalytics(!!account.insightsAvailable);$('analyticsChoice').hidden=!account.insightsAvailable||hasAnalyticsPreference();}}catch{account=null;}sync();}
 
 const loadVersion={catalog:0,supplier:0};
@@ -49,7 +52,7 @@ for(const id of ['catalog','supplier'])$(id).addEventListener('change',()=>load(
 function readSheet(){if(!workbook)return;invalidate();supplier=null;try{supplier=extractSheet(workbook.getWorksheet(Number($('sheet').value)),Number($('headerRow').value));mapping();}catch(e){event('upload_error',{kind:'supplier',code:'parse'});$('message').textContent=e.message;preview();}update();}
 $('extract').onclick=readSheet;for(const id of ['sheet','headerRow'])$(id).onchange=()=>{invalidate();supplier=null;preview();update();};
 for(const id of ['sku','price','threshold','locale','currency','priceMode','markup','target'])$(id).addEventListener('change',()=>{event('mapping_changed',{field:id});invalidate();});
-$('demo').onclick=()=>{if(!coreReady){$('message').textContent='Please wait for the processing engine.';return;}if((catalog||supplier)&&!demo&&!window.confirm('Replace the current files with sample data?'))return;invalidate();loadVersion.catalog++;loadVersion.supplier++;demo=true;event('demo_start');event('workspace_open');workbook=null;$('excel').hidden=true;$('locale').value='plain';$('currency').value='';$('priceMode').value='retail';$('target').value='price';$('catalog').value='';$('supplier').value='';catalog=parseCSV(demoCat);supplier=parseCSV(demoSup);mapping();update();run();};
+$('demo').onclick=async()=>{tabs?.select('workspace');if(!coreReady){$('message').textContent='Please wait for the processing engine.';return;}if((catalog||supplier)&&!demo&&!await confirmDialog($('confirmDialog'),'Your current files and review will be replaced with sample data.','Load sample data'))return;invalidate();loadVersion.catalog++;loadVersion.supplier++;demo=true;event('demo_start');event('workspace_open');workbook=null;$('excel').hidden=true;$('locale').value='plain';$('currency').value='';$('priceMode').value='retail';$('target').value='price';$('catalog').value='';$('supplier').value='';catalog=parseCSV(demoCat);supplier=parseCSV(demoSup);mapping();update();run();};
 $('scan').onclick=run;
 function run(){const started=performance.now();invalidate();try{if(!coreReady)throw Error('Processing core not ready.');if($('sku').value===''||$('price').value===''||$('sku').value===$('price').value)throw Error('Select different SKU and price columns.');if($('target').value==='cost'&&$('priceMode').value==='cost')throw Error('For cost updates, use the final price input type without markup.');const pc=Number($('price').value);const normalized={...supplier,rows:supplier.rows.map((r,j)=>r.map((v,i)=>{if(i!==pc)return v;const price=supplier.numeric?.[j]?.includes(i)?v:normalizePrice(v,$('locale').value,$('currency').value);return $('priceMode').value==='cost'?withMarkup(price,$('markup').value):price;}))};report=scan(catalog,normalized,Number($('sku').value),pc,Number($('threshold').value),$('target').value);approved=new Set(report.results.filter(r=>r.status==='ready').map(r=>r.id));event('scan_complete',scanMetrics(report,$('target').value,performance.now()-started));page=0;$('filter').value='all';$('sampleBadge').hidden=!demo;render();showStep(3);if(!approved.size)$('feedbackPrompt').textContent='No changes ready? Tell us what you expected to happen.';}catch(e){event('scan_error',{code:'mapping'});$('message').textContent=e.message;}}
 function render(){
@@ -72,7 +75,7 @@ refreshTemplates();
 
 
 $('ai').onclick=()=>{event('ai_interest');$('aiStatus').textContent='Local AI is not enabled in this private beta. Use the suggested or manual mapping.';};
-$('clear').onclick=()=>{if((catalog||supplier)&&!window.confirm('Clear the current files and review? Saved mappings will remain.'))return;event('workflow_reset');location.reload();};
+$('clear').onclick=async()=>{if((catalog||supplier)&&!await confirmDialog($('confirmDialog'),'Clear the current files and review? Saved mappings will remain.','Reset workspace'))return;event('workflow_reset');tabs?.select('workspace');location.reload();};
 
 $('toMap').onclick=()=>showStep(2);$('toExport').onclick=()=>showStep(4);document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>showStep(Number(b.dataset.step)));document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showStep(Number(b.dataset.back)));update();
 $('freshFile').onchange=async()=>{const version=++freshVersion;fresh=null;exportPair=null;rollbackCSV=null;$('confirm').checked=false;$('rollback').disabled=true;sync();try{const file=$('freshFile').files[0];if(!file)throw Error('Select a fresh catalogue.');if(file.size>10*1024*1024)throw Error('Maximum file size: 10 MB.');const data=parseCSV(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));if(version!==freshVersion)return;fresh=data;event('upload_ok',{kind:'fresh',format:'csv',bytes:file.size,rows:data.rows.length,columns:data.header.length});checkFresh();}catch(e){if(version===freshVersion){event('upload_error',{kind:'fresh',code:'parse'});$('freshStatus').textContent=e.message;}}};
@@ -81,11 +84,13 @@ function chooseAnalytics(value){setAnalyticsConsent(value);$('analyticsConsent')
 $('analyticsConsent').onchange=()=>chooseAnalytics($('analyticsConsent').checked);
 $('analyticsAccept').onclick=()=>chooseAnalytics(true);
 $('analyticsDecline').onclick=()=>chooseAnalytics(false);
-$('analyticsDetails').onclick=()=>$('privacy').querySelector('details').open=true;
-$('exportFeedback').onclick=()=>event('feedback_open');
-$('pricing').querySelector('details').addEventListener('toggle',e=>{if(e.target.open)event('pricing_view');});
-$('tutorial').querySelector('details').addEventListener('toggle',e=>{if(e.target.open)event('tutorial_open');});
-$('feedbackNav').addEventListener('click',()=>event('feedback_open'));
+function openFeedback(e){e?.preventDefault();if(account?.insightsAvailable){event('feedback_open');openDialog($('feedback'));}}
+$('analyticsDetails').onclick=e=>{e.preventDefault();tabs.select('privacy');$('privacy').querySelector('details').open=true;};
+$('exportFeedback').onclick=openFeedback;
+$('feedbackNav').addEventListener('click',openFeedback);
+$('feedback').addEventListener('close',()=>{if(location.hash==='#feedback')history.replaceState(null,'','#'+tabs.active);});
+$('mappingDialog').addEventListener('close',()=>{$('mappingStatus').textContent='';});
+new MutationObserver(()=>{if($('mappingDialog').open){$('mappingStatus').textContent=$('message').textContent;}}).observe($('message'),{childList:true,characterData:true,subtree:true});
 $('signIn').addEventListener('click',()=>event('sign_in_clicked'));
 let feedbackId=null,feedbackPayload=null;
 $('feedbackForm').addEventListener('submit',async e=>{
@@ -99,8 +104,6 @@ $('feedbackForm').addEventListener('submit',async e=>{
  $('feedbackForm').reset();feedbackId=null;feedbackPayload=null;event('feedback_sent');
  }catch{$('feedbackStatus').textContent='Unable to confirm feedback was saved. Please retry.';}finally{$('feedbackSubmit').disabled=false;}
 });
-refreshAccount();
-
 $('buy').onclick=()=>{$('creditStatus').textContent='PayPal checkout is not activated for this beta.';};
 
 const tutorialSlides=[...document.querySelectorAll('.tutorial-slide')];
@@ -113,9 +116,14 @@ function showTutorial(){
   $('tutorialNext').textContent=tutorialStep===tutorialSlides.length-1?'Start my scan':'Next step';
 }
 $('tutorialPrev').onclick=()=>{tutorialStep=Math.max(0,tutorialStep-1);showTutorial();};
-$('tutorialNext').onclick=()=>{if(tutorialStep===tutorialSlides.length-1){showStep(1);return;}tutorialStep++;showTutorial();};
+$('tutorialNext').onclick=()=>{if(tutorialStep===tutorialSlides.length-1){tabs.select('workspace');showStep(1);return;}tutorialStep++;showTutorial();};
 $('tutorialDemo').onclick=()=>{$('demo').click();};
-document.querySelectorAll('a[href="#tutorial"]').forEach(a=>a.addEventListener('click',()=>{$('tutorial').querySelector('details').open=true;}));
-if(location.hash==='#tutorial')$('tutorial').querySelector('details').open=true;
+tabs=initTabs(document.querySelector('.app-nav'),{aliases:{terms:'privacy',refunds:'privacy'},onChange:key=>{
+ if(key==='tutorial'){ $('tutorial').querySelector('details').open=true;event('tutorial_open'); }
+ if(key==='pricing'){ $('pricing').querySelector('details').open=true;event('pricing_view'); }
+ if(key==='privacy'&&['#terms','#refunds'].includes(location.hash))document.querySelector(location.hash+' details').open=true;
+}});
+document.querySelectorAll('a[href="#tutorial"]:not([data-tab])').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();tabs.select('tutorial');}));
+document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();tabs.select('workspace');});
 showTutorial();
-
+refreshAccount();
