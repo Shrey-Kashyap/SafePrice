@@ -6,10 +6,11 @@
   "assets": {
     "directory": "./dist/cloudflare",
     "binding": "ASSETS",
-    "run_worker_first": true
+    "run_worker_first": true,
+    "html_handling": "none"
   },
   "build": {
-    "command": "node scripts/build-cloudflare.mjs"
+    "command": "node scripts/worker-build.mjs"
   },
   "d1_databases": [
     {
@@ -18,5 +19,32 @@
       "database_id": "a1c58f10-ed11-4fab-960e-9e0b28669049",
       "migrations_dir": "drizzle"
     }
-  ]
+  ],
+  "vars": {
+    "BETA_ONE": "true"
+  },
+  "ratelimits": [
+    {
+      "name": "ANALYTICS_LIMIT",
+      "namespace_id": "61821",
+      "simple": {
+        "limit": 90,
+        "period": 60
+      }
+    },
+    {
+      "name": "FEEDBACK_LIMIT",
+      "namespace_id": "61822",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "0 3 * * *"
+    ]
+  },
+  "keep_vars": true
 }

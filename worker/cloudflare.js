@@ -1,3 +1,4 @@
+import {betaOne,isAdmin,insightRoute,purge} from './insights.js';
 const ORIGIN='https://safeprice.retailops.workers.dev';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff'}});
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
@@ -43,27 +44,35 @@ async function auth(request,env,url){
 export async function handle(request,env){
  const url=new URL(request.url),path=url.pathname;
  if(path.startsWith('/auth/'))return auth(request,env,url);
+ if(path.startsWith('/api/insights/')||path.startsWith('/api/admin/'))return insightRoute(request,env,path.startsWith('/api/admin/')?await identity(request,env):null,ORIGIN);
+ if(['/admin','/admin/','/admin.html'].includes(path)){
+  if(!isAdmin(await identity(request,env),env))return json({error:'Forbidden'},403);
+ }
  if(path==='/api/account'){
   if(request.method!=='GET')return json({error:'Method not allowed'},405);
   const user=await identity(request,env);
-  const row=user?await env.DB.prepare('SELECT request_id FROM export_claims WHERE user_id=?').bind(user).first():null;
-  return json({signedIn:!!user,freeExport:!!user&&!row,checkoutEnabled:false,authEnabled:ready(env)});
+  const beta=betaOne(env);
+  const row=user&&!beta?await env.DB.prepare('SELECT request_id FROM export_claims WHERE user_id=?').bind(user).first():null;
+  return json({signedIn:!!user,freeExport:beta||!!user&&!row,checkoutEnabled:false,authEnabled:ready(env),betaOne:beta,admin:isAdmin(user,env),insightsAvailable:!!env.DB,adminSetupId:user&&!env.ADMIN_GOOGLE_SUBS?user.slice(7):undefined});
  }
  if(path==='/api/export/claim'){
   if(request.method!=='POST')return json({error:'Method not allowed'},405);
-  const user=await identity(request,env);if(!user)return json({error:'Sign in first'},401);
+  const user=await identity(request,env);if(!user&&!betaOne(env))return json({error:'Sign in first'},401);
   if(request.headers.get('origin')!==ORIGIN||url.origin!==ORIGIN||!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'Invalid origin or content type'},403);
   if(Number(request.headers.get('content-length'))>256)return json({error:'Invalid request'},400);
   let body;try{const text=await request.text();if(text.length>256)throw Error();body=JSON.parse(text);}catch{return json({error:'Invalid request'},400);}
   if(!body||Object.keys(body).length!==1||typeof body.requestId!=='string'||!/^[-a-f0-9]{36}$/.test(body.requestId))return json({error:'Invalid request'},400);
+  if(betaOne(env))return json({granted:true,betaOne:true});
   await env.DB.prepare('INSERT OR IGNORE INTO export_claims(user_id,request_id) VALUES (?,?)').bind(user,body.requestId).run();
   const row=await env.DB.prepare('SELECT request_id FROM export_claims WHERE user_id=?').bind(user).first();
   return row?.request_id===body.requestId?json({granted:true}):json({error:'Free export already claimed.'},409);
  }
  if(path.startsWith('/api/'))return json({error:'Checkout is not enabled.'},503);
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});
- const response=await env.ASSETS.fetch(request);const headers=new Headers(response.headers);
- headers.set('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");headers.set('x-content-type-options','nosniff');headers.set('referrer-policy','no-referrer');
+ const assetPath=path==='/'?'/index.html':(['/admin','/admin/'].includes(path)?'/admin.html':path);
+ const response=await env.ASSETS.fetch(assetPath!==path?new Request(new URL(assetPath,url),{method:request.method,headers:request.headers}):request);const headers=new Headers(response.headers);
+ headers.set('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");headers.set('x-content-type-options','nosniff');headers.set('referrer-policy','no-referrer');if(assetPath==='/admin.html')headers.set('cache-control','no-store');
  return new Response(response.body,{status:response.status,headers});
 }
-export default {async fetch(request,env){try{return await handle(request,env);}catch{return json({error:'Service temporarily unavailable'},503);}}};
+export default {async scheduled(_controller,env,ctx){ctx.waitUntil(purge(env.DB));},async fetch(request,env){try{return await handle(request,env);}catch{return json({error:'Service temporarily unavailable'},503);}}};
+

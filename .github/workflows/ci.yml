@@ -7,6 +7,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - run: node scripts/build.mjs
-      - run: node --test test/*.test.mjs
+          node-version: '24'
+      - run: npm run ci
