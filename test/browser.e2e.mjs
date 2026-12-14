@@ -8,6 +8,7 @@ import {existsSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
+import worker from '../worker/cloudflare.js';
 const root=resolve('dist/cloudflare'), now=Date.now();
 let server,browser,base;
 const result={
@@ -22,6 +23,9 @@ const result={
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
 const json=(res,data)=>{res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify(data));};
 before(async()=>{
+ const productionResponse=await worker.fetch(new Request('https://safeprice.retailops.workers.dev/'),{ASSETS:{fetch:async()=>new Response('fixture')}});
+ const csp=productionResponse.headers.get('content-security-policy');
+ assert.ok(csp);
  server=createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
   if(url.pathname==='/api/account')return json(res,{signedIn:false,freeExport:true,checkoutEnabled:false,authEnabled:true,betaOne:true,admin:false,insightsAvailable:true});
@@ -34,7 +38,7 @@ before(async()=>{
   const pathname=url.pathname==='/'?'/index.html':url.pathname==='/admin'?'/admin.html':url.pathname;
   const file=resolve(root,'.'+pathname);
   if(!file.startsWith(root+'/')){res.writeHead(403);return res.end();}
-  try{const data=await readFile(file);res.writeHead(200,{'content-type':mime[extname(file)]??'application/octet-stream'});res.end(data);}catch{res.writeHead(404);res.end('Not found');}
+  try{const data=await readFile(file);res.writeHead(200,{'content-type':mime[extname(file)]??'application/octet-stream','content-security-policy':csp,'x-content-type-options':'nosniff'});res.end(data);}catch{res.writeHead(404);res.end('Not found');}
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base='http://127.0.0.1:'+server.address().port;
  const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||['/usr/bin/chromium','/usr/bin/google-chrome','/usr/bin/google-chrome-stable'].find(path=>existsSync(path)&&spawnSync(path,['--version'],{stdio:'ignore'}).status===0);

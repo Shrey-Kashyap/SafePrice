@@ -90,3 +90,23 @@ test('GEO guide pages are static, individually canonical, linked and actionable 
   for(const other of GUIDE_PATHS.filter(p=>p!==path))assert.ok(guide.includes('href="'+other+'"'));
  }
 });
+
+test('built pages load one content-addressed asset graph with every local module present',()=>{
+ const html=read('index.html'),version=html.match(/src="\/assets\/([a-f0-9]{20})\/app.js"/)?.[1];
+ assert.ok(version,'versioned app entry point');
+ const root='assets/'+version+'/';
+ for(const file of ['index.html','admin.html',...GUIDE_PATHS.map(p=>p.slice(1))]){
+  const refs=Array.from(read(file).matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g),m=>m[1]);
+  assert.ok(refs.length);
+  for(const ref of refs){assert.ok(ref.startsWith('/'+root),ref);assert.ok(read(ref.slice(1)));}
+ }
+ const seen=new Set();
+ function check(file){
+  if(seen.has(file))return;seen.add(file);
+  const content=read(root+file);
+  assert.equal(content,read(file));
+  for(const dep of content.matchAll(/from ['"]\.\/([^'"]+\.js)['"]/g))check(dep[1]);
+ }
+ check('app.js');check('admin.js');
+ for(const file of ['workflow.js','samples.js','challenge.js','engine.js','ui.js'])assert.ok(seen.has(file));
+});
