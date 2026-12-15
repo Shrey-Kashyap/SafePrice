@@ -1,5 +1,5 @@
 import {betaOne,isAdmin,insightRoute,purge} from './insights.js';
-import {PUBLIC_ORIGIN as ORIGIN,verificationResponse} from './seo.js';
+import {PUBLIC_ORIGIN,verificationResponse} from './seo.js';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow'}});
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
 const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('');
@@ -9,22 +9,22 @@ const redirect=(url,cookies=[])=>{const headers=new Headers({location:url,'cache
 const ready=env=>Boolean(env.DB&&env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET);
 const safeToken=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 async function identity(request,env){const token=getCookie(request,'__Host-sp_session');if(!ready(env)||!safeToken(token))return null;const row=await env.DB.prepare('SELECT user_id FROM sessions WHERE token_hash=? AND expires_at > ?').bind(await hash(token),Date.now()).first();return row?.user_id??null;}
-async function auth(request,env,url){
+async function auth(request,env,url,origin){
  if(!ready(env))return json({error:'Google sign-in is not configured yet.'},503);
- if(url.origin!==ORIGIN)return json({error:'Invalid origin'},403);
+ if(url.origin!==origin)return json({error:'Invalid origin'},403);
  if(url.pathname==='/auth/google'&&request.method==='GET'){
   const state=random(),verifier=random();
   const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
   const challenge=btoa(String.fromCharCode(...digest)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
   const target=new URL('https://accounts.google.com/o/oauth2/v2/auth');
-  target.search=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:ORIGIN+'/auth/google/callback',response_type:'code',scope:'openid',state,code_challenge:challenge,code_challenge_method:'S256'}).toString();
+  target.search=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:origin+'/auth/google/callback',response_type:'code',scope:'openid',state,code_challenge:challenge,code_challenge_method:'S256'}).toString();
   return redirect(target.href,[cookie('__Host-sp_oauth',state+'.'+verifier,600)]);
  }
  if(url.pathname==='/auth/google/callback'&&request.method==='GET'){
   const [state,verifier]=(getCookie(request,'__Host-sp_oauth')||'').split('.');
   const clear=cookie('__Host-sp_oauth','',0);
   if(!safeToken(state)||!safeToken(verifier)||url.searchParams.get('state')!==state||!url.searchParams.get('code'))return redirect('/?auth=failed',[clear]);
-  const response=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code:url.searchParams.get('code'),client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:ORIGIN+'/auth/google/callback',grant_type:'authorization_code',code_verifier:verifier})});
+  const response=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code:url.searchParams.get('code'),client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:origin+'/auth/google/callback',grant_type:'authorization_code',code_verifier:verifier})});
   if(!response.ok)return redirect('/?auth=failed',[clear]);
   const {access_token}=await response.json();if(typeof access_token!=='string')return redirect('/?auth=failed',[clear]);
   const profile=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{authorization:'Bearer '+access_token}});
@@ -35,17 +35,18 @@ async function auth(request,env,url){
   return redirect('/',[clear,cookie('__Host-sp_session',token,604800)]);
  }
  if(url.pathname==='/auth/logout'&&request.method==='POST'){
-  if(request.headers.get('origin')!==ORIGIN)return json({error:'Invalid origin'},403);
+  if(request.headers.get('origin')!==origin)return json({error:'Invalid origin'},403);
   const token=getCookie(request,'__Host-sp_session');if(safeToken(token))await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await hash(token)).run();
   return redirect('/',[cookie('__Host-sp_session','',0)]);
  }
  return json({error:'Not found'},404);
 }
-export async function handle(request,env){
+export async function handle(request,env,{origin=PUBLIC_ORIGIN}={}){
  const url=new URL(request.url),path=url.pathname;
+ if(url.origin!==origin)return json({error:'Invalid origin'},403);
  const verification=verificationResponse(request,env.GOOGLE_SITE_VERIFICATION_FILE);if(verification)return verification;
- if(path.startsWith('/auth/'))return auth(request,env,url);
- if(path.startsWith('/api/insights/')||path.startsWith('/api/admin/'))return insightRoute(request,env,path.startsWith('/api/admin/')?await identity(request,env):null,ORIGIN);
+ if(path.startsWith('/auth/'))return auth(request,env,url,origin);
+ if(path.startsWith('/api/insights/')||path.startsWith('/api/admin/'))return insightRoute(request,env,path.startsWith('/api/admin/')?await identity(request,env):null,origin);
  if(['/admin','/admin/','/admin.html'].includes(path)){
   if(!isAdmin(await identity(request,env),env))return json({error:'Forbidden'},403);
  }
@@ -59,7 +60,7 @@ export async function handle(request,env){
  if(path==='/api/export/claim'){
   if(request.method!=='POST')return json({error:'Method not allowed'},405);
   const user=await identity(request,env);if(!user&&!betaOne(env))return json({error:'Sign in first'},401);
-  if(request.headers.get('origin')!==ORIGIN||url.origin!==ORIGIN||!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'Invalid origin or content type'},403);
+  if(request.headers.get('origin')!==origin||url.origin!==origin||!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'Invalid origin or content type'},403);
   if(Number(request.headers.get('content-length'))>256)return json({error:'Invalid request'},400);
   let body;try{const text=await request.text();if(text.length>256)throw Error();body=JSON.parse(text);}catch{return json({error:'Invalid request'},400);}
   if(!body||Object.keys(body).length!==1||typeof body.requestId!=='string'||!/^[-a-f0-9]{36}$/.test(body.requestId))return json({error:'Invalid request'},400);

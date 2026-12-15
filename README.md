@@ -46,3 +46,7 @@ Analytics is explicit opt-in, pseudonymous, and resets session after 30 minutes 
 
 ## Payments
 PayPal and Paddle sandbox helpers are deliberately not routed. Merchant onboarding, secure fulfillment ledger, refunds, subscription lifecycle, and real sandbox E2E tests remain prerequisites.
+
+## Release environments
+
+Use a short-lived feature branch → `tst` (private validation) → `main` (production). See [the release runbook](docs/release-process.md) for setup, isolated database, Cloudflare Access, tests, release approval, and rollback. The test Worker remains denied until its Access configuration is complete.
