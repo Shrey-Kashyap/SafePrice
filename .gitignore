@@ -8,4 +8,3 @@ dist/
 target/
 playwright-report/
 test-results/
-environments/tst/wrangler.generated.jsonc
