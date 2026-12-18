@@ -1,6 +1,35 @@
 # SafePrice / Beta One
 Public Cloudflare Worker: https://safeprice.retailops.workers.dev
 
+## Quick start (reviewers)
+
+SafePrice is a pre-import safety checker for Shopify price/cost CSV updates. It is not a Shopify API integration. Try the public beta above using the synthetic sample workflows before uploading anything.
+
+Requires Node.js 24 and npm. To inspect and test the source locally:
+
+```sh
+git clone https://github.com/Shrey-Kashyap/SafePrice.git
+cd SafePrice
+npm ci
+npm run ci
+npx playwright install chromium
+npm run test:browser
+```
+
+To run a local Cloudflare Worker with local storage (never add `--remote`):
+
+```sh
+npm run build
+npx wrangler d1 migrations apply DB --local
+npx wrangler dev --local
+```
+
+Open the localhost URL printed by Wrangler. The public beta flag enables the synthetic sample flow without payment or sign-in. OAuth, provider email and admin functionality require separate authorized configuration, not repository secrets. Use only a local or explicitly separate test database; do not execute the production deployment/migration scripts as a reviewer.
+
+Suggested demo: load a synthetic sample from Sample files, map the SKU/price columns, scan, review warnings and complete the freshness/acknowledgement checks; preview the update and rollback CSVs. The application never imports into Shopify. Test imports independently with a development store before relying on live Shopify semantics.
+
+The production browser app is in `public/`, Worker routes in `worker/`, D1 migrations in `drizzle/`, build scripts in `scripts/`, automated tests in `test/`, and design notes in `docs/`. The separate `development/` tree contains earlier experimental Rust/WASM and local mapping work; do not confuse it with enabled production features.
+
 ## Flag and deployment
 `BETA_ONE` defaults to `"true"` in wrangler.jsonc. No expiry, payment, sign-in or commercial export quota while enabled; file size, validation and abuse limits remain. Set to `"false"` and redeploy to restore one real export per signed-in Google account, without consuming credits during Beta One. Checkout stays disabled in both modes until payment fulfillment is implemented and verified. This is not a switch that activates charging.
 
@@ -17,7 +46,3 @@ Analytics is explicit opt-in, pseudonymous, and resets session after 30 minutes 
 
 ## Payments
 PayPal and Paddle sandbox helpers are deliberately not routed. Merchant onboarding, secure fulfillment ledger, refunds, subscription lifecycle, and real sandbox E2E tests remain prerequisites.
-
-## Release environments
-
-Use a short-lived feature branch → `tst` (private validation) → `main` (production). See [the release runbook](docs/release-process.md) for setup, isolated database, Cloudflare Access, tests, release approval, and rollback. The test Worker remains denied until its Access configuration is complete.
