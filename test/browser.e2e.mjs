@@ -229,3 +229,41 @@ test('static GEO article is mobile readable and routes to a relevant sample with
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/guide-mobile.png'});
  await page.getByRole('link',{name:'Explore sample files'}).click();await visible(page.locator('#view-templates'));await checkWidth(page);
 }));
+
+
+test('review filters, SKU search and deltas preserve full-report selection on mobile',async()=>withPage(360,800,async page=>{
+ await page.goto(base);await visible(page.locator('#demo'));await page.locator('#demo').click();await visible(page.locator('#report'));
+ assert.equal(await page.locator('#reviewSelectionCount').textContent(),'2 changes selected');
+ await page.locator('#stats [data-status="review"]').click();assert.equal(await page.locator('#filter').inputValue(),'review');
+ assert.equal(await page.locator('#rows tr').count(),2);
+ await page.locator('#skuSearch').fill('001');assert.equal(await page.locator('#rows tr').count(),1);
+ assert.match(await page.locator('#rows tr').textContent(),/−90\.0%/);
+ await page.getByRole('checkbox',{name:'Apply price for 001'}).check();
+ assert.equal(await page.locator('#reviewSelectionCount').textContent(),'3 changes selected');
+ await page.locator('#skuSearch').fill('999');assert.equal(await page.locator('#rows tr').count(),0);
+ assert.equal(await page.locator('#reviewSelectionCount').textContent(),'3 changes selected');
+ await page.locator('#clearReviewFilters').click();assert.equal(await page.locator('#rows tr').count(),5);
+ assert.equal(await page.locator('#stats [data-status="review"]').getAttribute('aria-pressed'),'false');
+ assert.equal(await page.locator('#reviewSelectionCount').textContent(),'3 changes selected');
+ await page.locator('#stats [data-status="blocked"]').click();assert.equal(await page.locator('#rows input').isDisabled(),true);
+ await page.locator('#toExport').click();await visible(page.locator('#exportStage'));
+ assert.match(await page.locator('#selection').textContent(),/3 price changes selected/);
+ assert.equal(await page.locator('#download').isDisabled(),true);
+ await page.locator('#confirm').check();assert.equal(await page.locator('#download').isEnabled(),true);
+ await checkWidth(page);
+}));
+
+test('mapping confirmation shows selected raw values and updates when mapping changes',async()=>withPage(390,844,async page=>{
+ await page.goto(base);await page.locator('#startCheck').click();await visible(page.locator('#uploadStage'));
+ await page.locator('.file-help summary').click();await visible(page.locator('.file-help ol'));
+ const {sample}=await import('../public/samples.js');const fixture=sample('risks');
+ await page.locator('#catalog').setInputFiles({name:'catalogue.csv',mimeType:'text/csv',buffer:Buffer.from(fixture.catalogue)});
+ await page.locator('#supplier').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from(fixture.supplier)});
+ await page.locator('#toMap').click();await visible(page.locator('#mapStage'));
+ assert.match(await page.locator('#mappingCheckText').textContent(),/SKU.*selling price.*Price/);
+ assert.match(await page.locator('#mappingExamples > div').first().textContent(),/001.*12.90/);
+ await page.locator('#price').selectOption('0');assert.equal(await page.locator('#mappingExamples > div').count(),0);
+ assert.equal(await page.locator('#scan').isDisabled(),true);
+ await page.locator('#price').selectOption('1');assert.equal(await page.locator('#scan').isEnabled(),true);
+ await checkWidth(page);
+}));
