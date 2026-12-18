@@ -56,7 +56,7 @@ test('Search Console file verification requires an exact owner-configured filena
  assert.equal((await app.fetch(new Request(url),{...env,GOOGLE_SITE_VERIFICATION_FILE:undefined})).status,404);
  assert.equal((await app.fetch(new Request(url),{...env,GOOGLE_SITE_VERIFICATION_FILE:'../'+file})).status,404);
  assert.equal((await app.fetch(new Request(home+'google1234567890abcdef.html'),env)).status,404);
- assert.equal((await app.fetch(new Request('https://preview.example/'+file),env)).status,403);
+ assert.equal((await app.fetch(new Request('https://preview.example/'+file),env)).status,404);
 });
 
 test('owner-provided verification file is built and served even when runtime variable is absent',async()=>{
