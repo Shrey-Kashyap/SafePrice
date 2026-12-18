@@ -23,4 +23,4 @@ Existing opt-in aggregate funnel events may help evaluate scan/drop-off. Never t
 
 Future experiments (not implemented): per-row warning explanations, margin preview when cost is present, optional reusable supplier mapping improvements, and actual dev-store import acceptance. Prioritize after three real merchants/agencies complete a sample-led session. Do not infer validated demand from these hypotheses.
 
-Release through feature branch → tst PR → owner acceptance → production release PR. Local build and targeted tests should run; all repository CI and browser checks must be green before promotion.
+For this release, target main directly with owner approval; private TST provisioning is deferred. All repository CI and browser checks must be green before merging. Smoke test production using synthetic data after deployment.
