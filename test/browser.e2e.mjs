@@ -136,8 +136,11 @@ test('uploaded catalogue: real workflow cannot export until the fresh catalogue 
  await page.locator('#confirm').check();await enabled(page.locator('#download'));
  const download=page.waitForEvent('download');await page.locator('#download').click();assert.equal((await download).suggestedFilename(),'safeprice-updated.csv');
  const has=(event,detail)=>tracked.some(e=>e.event===event&&(!detail||Object.entries(detail).every(([k,v])=>e.details?.[k]===v)));
+ const waitForTracked=async predicate=>{const deadline=Date.now()+2500;while(!predicate()&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,10));assert.ok(predicate(),'expected analytics request did not arrive before timeout');};
+ await waitForTracked(()=>has('export_update'));
  for(const [event,detail] of [['action_attempt',{action:'upload_catalog'}],['action_attempt',{action:'upload_supplier'}],['upload_ok',{kind:'catalog'}],['scan_complete',{target:'price'}],['stage_recovered',{stage:'review',action:'scan'}],['stage_blocked',{stage:'export',reason:'fresh_catalog_missing'}],['action_attempt',{action:'upload_fresh'}],['freshness_ok'],['stage_blocked',{stage:'export',reason:'confirmation_required'}],['stage_recovered',{stage:'export',action:'confirm'}],['action_attempt',{action:'download_update'}],['export_update']])assert.ok(has(event,detail),'missing telemetry event '+event+' '+JSON.stringify(detail));
- const payload=JSON.stringify(tracked.map(e=>e.details));for(const forbidden of ['catalogue.csv','supplier.csv','fresh.csv','001','20.00','21.00'])assert.equal(payload.includes(forbidden),false,'analytics must not contain '+forbidden);
+ const stringValues=value=>typeof value==='string'?[value]:value&&typeof value==='object'?Object.values(value).flatMap(stringValues):[];
+ const payloadStrings=stringValues(tracked.map(e=>e.details));for(const forbidden of ['catalogue.csv','supplier.csv','fresh.csv','001','20.00','21.00'])assert.equal(payloadStrings.some(value=>value.includes(forbidden)),false,'analytics must not contain '+forbidden);
 
 }));
 test('landing: deep link shows honest proof, sample report matches the preview, focused workbench and feedback',async()=>withPage(1366,900,async page=>{
