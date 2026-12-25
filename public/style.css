@@ -562,3 +562,46 @@ button:not(:disabled):focus-visible,.primary:focus-visible,.secondary:focus-visi
 .import-outcome label{max-width:420px;margin-top:10px}.import-outcome-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.import-outcome-actions button{min-height:44px}
 #importOutcomeStatus{font-size:.82rem;color:#145b43;margin-top:8px}
 @media(prefers-reduced-motion:reduce){.import-outcome{animation:none}}
+
+
+/* Consistent, accessible action contrast across the workspace. */
+button:not(.secondary):not(.quiet):not(.icon-button):not(.stepper button):not(.review-filter-card):not(.task-options button):not(.survey-options button):not(.readiness-open) {
+  background:var(--brand);
+  color:#fff;
+  border-color:var(--brand);
+}
+button:not(.secondary):not(.quiet):not(.icon-button):not(.stepper button):not(.review-filter-card):not(.task-options button):not(.survey-options button):not(.readiness-open):not(:disabled):hover {
+  background:var(--brand-dark);
+  border-color:var(--brand-dark);
+  color:#fff;
+}
+.secondary,#headerSignIn,#signIn,.readiness-open {
+  background:#fffefa;
+  color:#173d2e;
+  border:1px solid #aebfac;
+  font-weight:650;
+}
+.secondary:not(:disabled):hover,#headerSignIn:hover,#signIn:hover,.readiness-open:not(:disabled):hover {
+  background:#e5efe8;
+  border-color:#668b70;
+  color:#103f2c;
+}
+.quiet { color:#294b3b; }
+button:disabled,.secondary:disabled,.readiness-open:disabled {
+  opacity:.58;
+  color:#52645b;
+  background:#eceee8;
+  border-color:#d0d6cc;
+  box-shadow:none;
+  transform:none;
+}
+.review-filter-card {
+  background:#fffefa;
+  color:#172a24;
+  border-color:#b9c7b8;
+}
+.review-filter-card:not(:disabled):hover,.review-filter-card[aria-pressed=true] {
+  background:#e5efe8;
+  border-color:#145b43;
+  color:#103f2c;
+}
