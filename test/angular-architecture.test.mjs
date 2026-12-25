@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,access} from 'node:fs/promises';
+
+const read=path=>readFile(path,'utf8');
+const componentRoot='src/app/components';
+const components=[
+ ['header','sp-header'],['sidebar','sp-sidebar'],['workspace','sp-workspace-view'],
+ ['landing','sp-landing'],['upload-stage','sp-upload-stage'],['mapping-stage','sp-mapping-stage'],
+ ['review-stage','sp-review-stage'],['export-stage','sp-export-stage'],['samples','sp-samples-view'],
+ ['tutorial','sp-tutorial-view'],['pricing','sp-pricing-view'],['privacy','sp-privacy-view'],
+ ['footer','sp-footer'],['overlays','sp-overlays']
+];
+
+test('Angular source uses standalone components and real external templates',async()=>{
+ const root=await read('src/app/app.component.ts');
+ const rootTemplate=await read('src/app/app.component.html');
+ assert.match(root,/standalone\s*:\s*true/);
+ assert.match(root,/changeDetection:\s*ChangeDetectionStrategy\.OnPush/);
+ assert.match(rootTemplate,/<sp-header\s*\/>/);
+ assert.match(rootTemplate,/<sp-workspace-view\s*\/>/);
+ for(const [name,selector] of components){
+  const source=await read(componentRoot+'/'+name+'/'+name+'.component.ts');
+  const template=await read(componentRoot+'/'+name+'/'+name+'.component.html');
+  assert.match(source,/standalone\s*:\s*true/,name+' must be standalone');
+  assert.ok(source.includes("selector: '"+selector+"'"),name+' selector mismatch');
+  assert.ok(source.includes("templateUrl: './"+name+".component.html'"),name+' template URL mismatch');
+  assert.ok(template.trim().length>0,name+' template must not be empty');
+  assert.ok(root.includes(name.replace(/-([a-z])/g,(_,c)=>c.toUpperCase())+'Component')||name==='landing'||name.endsWith('stage'),name+' is not composed or nested in the application');
+ }
+});
+
+test('Angular strict template and TypeScript checks are enabled',async()=>{
+ const ts=JSON.parse(await read('tsconfig.json'));
+ assert.equal(ts.compilerOptions.strict,true);
+ assert.equal(ts.angularCompilerOptions.strictTemplates,true);
+ assert.equal(ts.angularCompilerOptions.strictInjectionParameters,true);
+ const angular=JSON.parse(await read('angular.json'));
+ const options=angular.projects.safeprice.architect.build.options;
+ assert.equal(options.browser,'src/main.ts');
+ assert.equal(options.tsConfig,'tsconfig.app.json');
+ assert.ok(options.styles.includes('public/style.css'),'existing design system must remain global');
+});
+
+test('production artifact contains server-rendered Angular component structure and bundles',async()=>{
+ const html=await read('dist/cloudflare/index.html');
+ assert.match(html,/<app-root>[\s\S]*<sp-header[\s\S]*<sp-workspace-view[\s\S]*<\/app-root>/);
+ for(const [,selector] of components)assert.ok(html.includes('<'+selector),selector+' must be present in the production HTML');
+ const scripts=[...html.matchAll(/<script[^>]+src="([^"]+)"[^>]*>/g)].map(m=>m[1]);
+ assert.ok(scripts.some(path=>path.includes('/assets/')),'hashed Angular entry bundle must be referenced');
+ for(const path of scripts)await access('dist/cloudflare'+path.replace(/^\//,'').replace('/assets/','/assets/'));
+ assert.doesNotMatch(html,/<script[^>]+src="\/?(?:app|admin)\.js"/,'unbundled legacy entrypoint must not be loaded directly');
+});
+
+test('Angular bootstrap keeps backend policy authoritative and fails closed',async()=>{
+ const service=await read('src/app/core/bootstrap.service.ts');
+ assert.match(service,/Promise\.all/);
+ assert.match(service,/\/api\/account/);
+ assert.match(service,/\/api\/policy/);
+ assert.match(service,/spreadsheetProcessing\s*!==\s*'browser-only'/);
+ assert.match(service,/rawSpreadsheetUploads\s*!==\s*false/);
+ assert.match(service,/catch\s*\{\s*return null/);
+ const app=await read('src/app/app.component.ts');
+ assert.match(app,/snapshot\)window\.__SAFEPRICE_BOOTSTRAP__=snapshot/);
+ assert.match(app,/\/legacy\/app\.js/);
+});
