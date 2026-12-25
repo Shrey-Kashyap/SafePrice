@@ -9,3 +9,21 @@ test('OAuth callback rejects missing state',async()=>{const r=await app.fetch(ne
 test('unauthenticated export denied',async()=>assert.equal((await app.fetch(new Request(origin+'/api/export/claim',{method:'POST'}),env)).status,401));
 test('payment remains disabled',async()=>assert.equal((await app.fetch(new Request(origin+'/api/checkout'),env)).status,503));
 
+
+test('agent capability discovery is read-only and enforces browser-only data boundary',async()=>{
+ const response=await app.fetch(new Request(origin+'/api/agent/capabilities'),env);
+ assert.equal(response.status,200);
+ const body=await response.json();
+ assert.deepEqual(body.protocols,['openapi-3.1']);
+ assert.ok(body.tools.some(x=>x.name==='get_safeprice_policy'&&x.sideEffects===false));
+ assert.ok(body.tools.some(x=>x.name==='get_safeprice_capabilities'&&x.sideEffects===false));
+ assert.equal(body.constraints.spreadsheetUploads,false);
+ assert.equal(body.constraints.rawSpreadsheetValues,false);
+ assert.equal(body.constraints.skuOrPricePayloads,false);
+ assert.equal(body.constraints.writeActions,false);
+ assert.equal(body.policy.privacy.rawSpreadsheetUploads,false);
+});
+test('agent capability endpoint rejects all write methods',async()=>{
+ const response=await app.fetch(new Request(origin+'/api/agent/capabilities',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sku:'private',price:1})}),env);
+ assert.equal(response.status,405);
+});
