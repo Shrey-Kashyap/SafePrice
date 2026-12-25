@@ -57,7 +57,7 @@ async function withPage(width,height,fn){
 }
 async function checkWidth(page){const sizes=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));assert.ok(sizes.content<=sizes.viewport+1,JSON.stringify(sizes));}
 test('desktop: focused workspace tabs, keyboard navigation, dialogs and feedback',async()=>withPage(1366,900,async page=>{
- await page.goto(base);await visible(page.locator('sp-header .app-header'));await visible(page.locator('sp-sidebar .sidebar'));await visible(page.locator('sp-workspace-view #view-workspace'));for(const selector of ['sp-samples-view #view-templates','sp-tutorial-view #view-tutorial','sp-pricing-view #view-pricing','sp-privacy-view #view-privacy'])assert.equal(await page.locator(selector).count(),1,selector+' should be mounted by Angular even while its tab is inactive');await page.waitForFunction(()=>Boolean(window.__SAFEPRICE_BOOTSTRAP__));await visible(page.locator('#headerSignIn'));await visible(page.locator('#uploadStage'));
+ await page.goto(base);await visible(page.locator('sp-header .app-header'));await visible(page.locator('sp-sidebar .sidebar'));await visible(page.locator('sp-workspace-view #view-workspace'));for(const selector of ['sp-samples-view #view-templates','sp-tutorial-view #view-tutorial','sp-pricing-view #view-pricing','sp-privacy-view #view-privacy'])assert.equal(await page.locator(selector).count(),1,selector+' should be mounted by Angular even while its tab is inactive');await page.waitForFunction(()=>Boolean(window.__SAFEPRICE_BOOTSTRAP__));await visible(page.locator('#headerSignIn'));await hidden(page.locator('#uploadDialog'));await hidden(page.locator('#uploadStage'));
  await visible(page.locator('#readinessPanel'));assert.equal(await page.locator('[data-readiness="files"]').getAttribute('data-state'),'active');assert.equal(await page.locator('[data-readiness="mapping"]').getAttribute('data-state'),'pending');
  await visible(page.locator('#taskPrompt'));await page.locator('[data-task-intent="cost"]').click();assert.equal(await page.locator('#target').inputValue(),'cost');assert.equal(await page.locator('[data-task-intent="cost"]').getAttribute('aria-pressed'),'true');await page.locator('[data-task-intent="unsure"]').click();assert.equal(await page.locator('#target').inputValue(),'price');await page.locator('[data-task-skip]').click();await hidden(page.locator('#taskPrompt'));
  await hidden(page.locator('#view-pricing'));await hidden(page.locator('#view-privacy'));
@@ -76,6 +76,21 @@ test('mobile landing: optional task prompt and readiness fit a narrow viewport',
  for(const selector of ['[data-task-intent="price"]','[data-task-intent="cost"]','[data-task-intent="unsure"]','[data-task-skip]']){const box=await page.locator(selector).boundingBox();assert.ok(box.height>=44,selector+' target height '+box.height);}
  await page.locator('[data-task-intent="cost"]').click();assert.equal(await page.locator('#target').inputValue(),'cost');
  await page.locator('#startCheck').click();await visible(page.locator('#uploadStage'));await checkWidth(page);
+}));
+test('upload dialog opens from the primary action and readiness checklist, closes accessibly, and continues after valid files',async()=>withPage(390,844,async page=>{
+ await page.goto(base);await page.locator('#analyticsDecline').click();
+ await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));await visible(page.locator('#catalog'));
+ await page.locator('[data-upload-close]').click();await hidden(page.locator('#uploadDialog'));
+ await page.locator('[data-readiness-go="1"]').click();await visible(page.locator('#uploadDialog'));
+ const catalogue='Handle,Title,Variant SKU,Variant Price\\nitem-one,Test item,001,10.00\\n';
+ const supplier='SKU,New Price\\n001,12.00\\n';
+ await page.locator('#catalog').setInputFiles({name:'catalogue.csv',mimeType:'text/csv',buffer:Buffer.from(catalogue)});
+ await page.waitForFunction(()=>document.getElementById('catalogState').classList.contains('loaded'));
+ await page.locator('#supplier').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from(supplier)});
+ await page.waitForFunction(()=>document.getElementById('supplierState').classList.contains('loaded'));
+ await enabled(page.locator('#toMap'));
+ assert.equal(await page.locator('[data-readiness-status="files"]').textContent(),'Complete');
+ await page.locator('#toMap').click();await hidden(page.locator('#uploadDialog'));await visible(page.locator('#mapStage'));
 }));
 test('upload cards accept dropped CSV files and show completion state',async()=>withPage(390,844,async page=>{
  await page.goto(base);await page.locator('#analyticsDecline').click();await page.locator('#startCheck').click();
