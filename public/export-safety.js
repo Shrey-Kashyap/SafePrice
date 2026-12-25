@@ -68,7 +68,7 @@ export function prepareExports(catalog,fresh,report,approved){
   if(name>=0)opt.push({name,value:valueIndex,number:n});
  }
  if(handle<0||title<0||sku<0||report.priceIndex<0)throw Error('Missing Shopify identity columns.');
- if(catalog.header.some(h=>/option[123]\\s*linked\\s*to/i.test(h)&&catalog.rows.some(r=>r[catalog.header.indexOf(h)].trim())))throw Error('Linked product options are not supported in this beta.');
+ if(catalog.header.some(h=>/option[123]\s*linked\s*to/i.test(h)&&catalog.rows.some(r=>r[catalog.header.indexOf(h)].trim())))throw Error('Linked product options are not supported in this beta.');
 
  const indices=[handle,title,...opt.flatMap(pair=>[pair.name,pair.value]),report.priceIndex];
  const textIndices=[handle,title,...opt.flatMap(pair=>[pair.name,pair.value])];
@@ -115,7 +115,7 @@ export function prepareExports(catalog,fresh,report,approved){
    for(const field of compare){
     const before=value(row,field.index),after=value(freshRow,field.index);
     if(before!==after){
-     throw Error('Fresh export conflict for ' + h + ' / ' + label + ': ' + field.label +
+     throw Error('Catalogue changed for ' + h + ' / ' + label + ': ' + field.label +
       ' changed from "' + before + '" to "' + after + '". Replace the catalogue and review again.');
     }
    }
