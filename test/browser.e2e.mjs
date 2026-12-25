@@ -81,9 +81,11 @@ test('upload dialog opens from the primary action and readiness checklist, close
  await page.goto(base);await page.locator('#analyticsDecline').click();
  await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));await visible(page.locator('#catalog'));
  await page.locator('[data-upload-close]').click();await hidden(page.locator('#uploadDialog'));
+ await page.locator('#openUploadDialog').click();await visible(page.locator('#uploadDialog'));
+ await page.locator('[data-upload-close]').click();await hidden(page.locator('#uploadDialog'));
  await page.locator('[data-readiness-go="1"]').click();await visible(page.locator('#uploadDialog'));
- const catalogue='Handle,Title,Variant SKU,Variant Price\\nitem-one,Test item,001,10.00\\n';
- const supplier='SKU,New Price\\n001,12.00\\n';
+ const catalogue='Handle,Title,Variant SKU,Variant Price\nitem-one,Test item,001,10.00\n';
+ const supplier='SKU,New Price\n001,12.00\n';
  await page.locator('#catalog').setInputFiles({name:'catalogue.csv',mimeType:'text/csv',buffer:Buffer.from(catalogue)});
  await page.waitForFunction(()=>document.getElementById('catalogState').classList.contains('loaded'));
  await page.locator('#supplier').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from(supplier)});
