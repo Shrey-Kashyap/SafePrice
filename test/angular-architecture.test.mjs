@@ -26,7 +26,7 @@ test('Angular source uses standalone components and real external templates',asy
   assert.ok(source.includes("selector: '"+selector+"'"),name+' selector mismatch');
   assert.ok(source.includes("templateUrl: './"+name+".component.html'"),name+' template URL mismatch');
   assert.ok(template.trim().length>0,name+' template must not be empty');
-  assert.ok(root.includes(name.replace(/-([a-z])/g,(_,c)=>c.toUpperCase())+'Component')||name==='landing'||name.endsWith('stage'),name+' is not composed or nested in the application');
+  const className=name.split('-').map(part=>part[0].toUpperCase()+part.slice(1)).join('')+'Component';\n  assert.ok(root.includes(className)||name==='landing'||name.endsWith('stage'),name+' is not composed or nested in the application');
  }
 });
 
