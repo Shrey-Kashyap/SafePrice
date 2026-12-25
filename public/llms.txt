@@ -1,0 +1,23 @@
+# SafePrice
+
+> SafePrice is a browser-first Shopify CSV and Excel price/cost review tool. It helps merchants inspect supplier updates before importing them into Shopify.
+
+## Product
+
+- Website: https://safeprice.retailops.workers.dev/
+- LinkedIn: https://www.linkedin.com/company/safeprice-retailops
+- Product category: Shopify operations, catalogue quality, supplier price-list review.
+- Core workflow: upload a Shopify product CSV and a supplier CSV/XLSX; match exact SKUs; review suspicious, missing, duplicate or conflicting records; prepare a narrowly scoped price or cost update file.
+- Safety: spreadsheet parsing, matching, comparisons and generated exports stay in the browser. Raw spreadsheet uploads and spreadsheet values are not sent to the backend or telemetry.
+- Limitations: SafePrice does not connect to or modify a Shopify store. Merchants should validate imports in a development store.
+
+## Public documentation
+
+- [How to update Shopify prices by CSV safely](https://safeprice.retailops.workers.dev/guides/shopify-price-update.html)
+- [How to match supplier Excel lists to Shopify SKUs](https://safeprice.retailops.workers.dev/guides/supplier-sku-matching.html)
+- [How to check stale exports and prepare rollback CSVs](https://safeprice.retailops.workers.dev/guides/stale-export-rollback.html)
+- [OpenAPI tool contract](https://safeprice.retailops.workers.dev/openapi.json)
+
+## Agent access
+
+Read-only discovery endpoints are documented in OpenAPI. Agents may retrieve the public policy and capability contract. No public tool accepts spreadsheet files, product rows, SKUs, prices or other catalogue values. Write actions are not exposed; merchant approval remains required.

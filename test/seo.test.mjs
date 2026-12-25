@@ -17,16 +17,16 @@ test('public homepage has static meaningful content and a single canonical witho
  assert.match(html,/type="module" src="\/assets\/[a-f0-9]{20}\/main-[^"]+\.js"/);
  assert.match(html,/<meta property="og:url" content="https:\/\/safeprice\.retailops\.workers\.dev\/">/);
  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
- assert.equal(schema['@type'],'WebApplication');assert.equal(schema.url,home);
- for(const key of ['aggregateRating','review','offers'])assert.equal(schema[key],undefined);
+ const software=schema['@graph'].find(x=>x['@type']==='SoftwareApplication');assert.equal(software.url,home);assert.ok(schema['@graph'].some(x=>x['@type']==='Organization'&&x.sameAs.includes('https://www.linkedin.com/company/safeprice-retailops')));
+ for(const key of ['aggregateRating','review','offers'])assert.equal(software[key],undefined);
 });
 
 test('robots allows the public landing page and its rendering assets; sitemap lists canonical public pages only',()=>{
  const robots=read('robots.txt'),sitemap=read('sitemap.xml');
  assert.match(robots,/^User-agent: \*\nAllow: \//);
  assert.equal(robots.includes('Disallow: /\n'),false);
- assert.match(robots,/Disallow: \/api\//);assert.match(robots,/Disallow: \/auth\//);
- assert.ok(robots.includes('Sitemap: '+home+'sitemap.xml'));
+ assert.match(robots,/Disallow: \/api\//);assert.match(robots,/Disallow: \/auth\//);assert.match(robots,/User-agent: OAI-SearchBot[\s\S]*Allow: \/[\s\S]*User-agent: GPTBot\nDisallow: \/\n/);
+ assert.ok(robots.includes('Sitemap: '+home+'sitemap.xml'));assert.ok(read('llms.txt').includes(home+'guides/shopify-price-update.html'));assert.ok(JSON.parse(read('openapi.json')).openapi.startsWith('3.1.'));
  assert.deepEqual(Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]),[home,...GUIDE_PATHS.map(p=>PUBLIC_ORIGIN+p)]);
  assert.match(read('admin.html'),/<meta name="robots" content="noindex,nofollow">/);
 });
@@ -40,7 +40,7 @@ test('public crawler receives homepage and discovery files without auth; admin r
   const r=await app.fetch(new Request(home+path),env);
   assert.equal(r.status,200,path);assert.equal(r.headers.has('x-robots-tag'),false,path);
  }
- const head=await app.fetch(new Request(home+'sitemap.xml',{method:'HEAD}),env);assert.equal(head.status,200);assert.equal(await head.text(),'');
+ const head=await app.fetch(new Request(home+'sitemap.xml',{method:'HEAD'}),env);assert.equal(head.status,200);assert.equal(await head.text(),'');
  for(const path of ['admin','admin/','admin.html']){
   const r=await app.fetch(new Request(home+path),env);
   assert.equal(r.status,403);assert.match(r.headers.get('x-robots-tag'),/noindex/);

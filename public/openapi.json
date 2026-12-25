@@ -1,0 +1,110 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SafePrice Public Read-only Agent API",
+    "version": "1.0.0",
+    "description": "Read-only discovery endpoints for assistants and agentic clients. This API deliberately does not accept spreadsheet uploads, product rows, SKUs, prices, or write commands."
+  },
+  "servers": [
+    {
+      "url": "https://safeprice.retailops.workers.dev"
+    }
+  ],
+  "paths": {
+    "/api/policy": {
+      "get": {
+        "operationId": "getSafePricePolicy",
+        "summary": "Retrieve SafePrice privacy and workflow policy",
+        "description": "Returns the public, versioned privacy contract and supported workflow limits. No spreadsheet content is accepted.",
+        "responses": {
+          "200": {
+            "description": "Current public policy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Policy"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed"
+          }
+        }
+      }
+    },
+    "/api/agent/capabilities": {
+      "get": {
+        "operationId": "getSafePriceAgentCapabilities",
+        "summary": "Discover safe agent capabilities",
+        "description": "Returns read-only tool metadata and the restrictions that prevent agentic clients from transmitting merchant spreadsheet data or performing write actions.",
+        "responses": {
+          "200": {
+            "description": "Read-only agent capabilities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer"
+                    },
+                    "protocols": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "tools": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "constraints": {
+                      "type": "object"
+                    },
+                    "policy": {
+                      "$ref": "#/components/schemas/Policy"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Policy": {
+        "type": "object",
+        "required": [
+          "version",
+          "privacy",
+          "limits",
+          "workflow",
+          "capabilities"
+        ],
+        "properties": {
+          "version": {
+            "const": 1
+          },
+          "privacy": {
+            "type": "object"
+          },
+          "limits": {
+            "type": "object"
+          },
+          "workflow": {
+            "type": "object"
+          },
+          "capabilities": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

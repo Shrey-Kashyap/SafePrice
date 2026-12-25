@@ -5,7 +5,7 @@ const title='Shopify CSV Price & Cost Checker | SafePrice';
 const description='Preview Shopify CSV and Excel supplier price or cost updates. Flag risky changes and missing SKUs, check stale exports, and generate rollback CSVs.';
 const attr=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export function seoHead(){
- const schema={'@context':'https://schema.org','@type':'WebApplication',name:'SafePrice',url:home,description,applicationCategory:'BusinessApplication',operatingSystem:'Web browser',browserRequirements:'Requires JavaScript'};
+ const schema={'@context':'https://schema.org','@graph':[{'@type':'Organization','@id':home+'#organization',name:'SafePrice',url:home,sameAs:['https://www.linkedin.com/company/safeprice-retailops']},{'@type':'SoftwareApplication','@id':home+'#software','name':'SafePrice','url':home,'description':description,'applicationCategory':'BusinessApplication','operatingSystem':'Web browser','browserRequirements':'Modern browser with JavaScript','featureList':['Browser-only Shopify CSV and Excel review','Exact SKU and variant matching','Price and cost update previews','Fresh-export conflict checks','Local recovery CSV preparation']} ]};
  return [
   '<link rel="canonical" href="'+home+'">',
   '<meta name="robots" content="index,follow">',
@@ -25,6 +25,17 @@ export const robotsTxt=()=>[
  'Allow: /',
  'Disallow: /api/',
  'Disallow: /auth/',
+ 'Disallow: /admin',
+ '',
+ '# Allow search discovery in ChatGPT; training crawler preference is independent.',
+ 'User-agent: OAI-SearchBot',
+ 'Allow: /',
+ 'Disallow: /api/',
+ 'Disallow: /auth/',
+ 'Disallow: /admin',
+ '',
+ 'User-agent: GPTBot',
+ 'Disallow: /',
  'Sitemap: '+PUBLIC_ORIGIN+'/sitemap.xml',''
 ].join('\n');
 // Only list real public content URLs (not hash tabs, UTM variants, or admin).
