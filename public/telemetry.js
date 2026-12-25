@@ -1,4 +1,4 @@
-const key='sp.analytics.consent.v1', visitorKey='sp.analytics.visitor.v1', sessionKey='sp.analytics.session.v1';
+const key='sp.analytics.consent.v1', sessionKey='sp.analytics.session.v1';
 const storage=(area,k,v)=>{try{const s=window[area];if(v===undefined)return s.getItem(k);if(v===null)s.removeItem(k);else s.setItem(k,v);}catch{}};
 export function sourceFor(referrer,query){
  const source=query.get('utm_source')?.toLowerCase()||'';
@@ -7,12 +7,12 @@ export function sourceFor(referrer,query){
  return match('chatgpt')||source==='chatgpt.com'||host==='chat.openai.com'?'chatgpt':source==='perplexity'||host==='perplexity.ai'||host.endsWith('.perplexity.ai')?'perplexity':source==='guide'?'guide':match('reddit')?'reddit':match('x')||match('twitter')?'x':match('linkedin')?'linkedin':match('google')?'google':match('shopify')?'shopify':source||host?'other':'direct';
 }
 export function campaignFor(q){const c=q.get('utm_campaign');return ['x_safety','x_productivity','x_margin','x_free_service','reddit','linkedin'].includes(c)?c:c?'other':'none';}
-let enabled=false, consent=false,visitor=null,session=null,last=0,attribution;
-export function analyticsAllowed(){return consent;}
+let enabled=false,consent=false,visitor=null,session=null,last=0,attribution;
+export function analyticsAllowed(){return enabled&&consent;}
 export function hasAnalyticsPreference(){return storage('localStorage',key)!==null;}
 export function setAnalyticsConsent(value){
  consent=value===true;storage('localStorage',key,consent?'yes':'no');
- if(!consent){visitor=null;session=null;last=0;storage('localStorage',visitorKey,null);storage('sessionStorage',sessionKey,null);}
+ if(!consent){visitor=null;session=null;last=0;storage('sessionStorage',sessionKey,null);}
  else track('page_view');
 }
 export function initAnalytics(available){
@@ -21,10 +21,15 @@ export function initAnalytics(available){
  return consent;
 }
 function ids(){
- const now=Date.now();if(!visitor){visitor=storage('localStorage',visitorKey)||crypto.randomUUID();storage('localStorage',visitorKey,visitor);}
- if(!session){try{const saved=JSON.parse(storage('sessionStorage',sessionKey)||'null');if(saved&&now-saved.last<1800000){session=saved.id;last=saved.last;attribution=saved.attribution;}}catch{}}
- if(!session||now-last>=1800000){session=crypto.randomUUID();const query=new URLSearchParams(location.search);attribution={source:sourceFor(document.referrer,query),campaign:campaignFor(query),device:matchMedia('(max-width: 600px)').matches?'mobile':'desktop'};}
- last=now;storage('sessionStorage',sessionKey,JSON.stringify({id:session,last,attribution}));return {visitor,session,...attribution};
+ const now=Date.now();
+ if(!session){try{const saved=JSON.parse(storage('sessionStorage',sessionKey)||'null');if(saved&&now-saved.last<1800000){session=saved.id;visitor=saved.visitor;last=saved.last;attribution=saved.attribution;}}catch{}}
+ if(!session||!visitor||now-last>=1800000){
+  session=crypto.randomUUID();visitor=crypto.randomUUID();
+  const query=new URLSearchParams(location.search);
+  attribution={source:sourceFor(document.referrer,query),campaign:campaignFor(query),device:matchMedia('(max-width: 600px)').matches?'mobile':'desktop'};
+ }
+ last=now;storage('sessionStorage',sessionKey,JSON.stringify({id:session,visitor,last,attribution}));
+ return {visitor,session,...attribution};
 }
 export function currentAnalyticsSession(){return enabled&&consent?ids().session:null;}
 export function track(event,details={},mode='unknown'){
