@@ -16,6 +16,7 @@ let tabs;
 wireDialogs();
 let coreReady=false;
 let currentStep=1, landingStarted=false;
+let taskIntent=null;
 const stages=['uploadStage','mapStage','report','exportStage'];
 function showStep(step,{scroll=true}={}){const state={hasFiles:!!(catalog&&supplier),hasReport:!!report,selectedCount:approved.size};const max=maxStep(state);if(resolveStep(step,state)===null)return;if(currentStep!==step)event('step_view',{stage:['upload','map','review','export'][step-1]});currentStep=step;$('landing').hidden=landingStarted||step!==1;$('workspaceDemo').hidden=!$('landing').hidden||demo;stages.forEach((id,i)=>$(id).hidden=i!==step-1);document.querySelectorAll('[data-step]').forEach(b=>{const n=Number(b.dataset.step);b.disabled=n>max;if(n===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});$('progressLabel').textContent='Step '+step+' of 4';renderGuidance();if(step===4){$('freshCard').hidden=demo;checkFresh();}if(scroll){tabs?.select('workspace');const heading=$(stages[step-1]).querySelector('h2');heading.tabIndex=-1;heading.focus({preventScroll:true});$('workbench').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}}
 function updateFileStates(){for(const [id,data] of [['catalog',catalog],['supplier',supplier]]){const el=$(id+'State');el.textContent=data?(demo?'Sample file':$(id).files[0]?.name||'File loaded')+' · '+data.rows.length+' rows':'Not selected';el.classList.toggle('loaded',!!data);}}
@@ -140,6 +141,8 @@ async function loadDemo(key='risks'){
  $('priceMode').value=fixture.priceMode;$('target').value=fixture.target;$('markup').value=fixture.markup;
  $('catalog').value='';$('supplier').value='';catalog=parseCSV(fixture.catalogue);supplier=parseCSV(fixture.supplier);mapping();update();run();
 }
+document.querySelectorAll('[data-task-intent]').forEach(button=>button.addEventListener('click',()=>{taskIntent=button.dataset.taskIntent;if(taskIntent==='price'||taskIntent==='cost')$('target').value=taskIntent;document.querySelectorAll('[data-task-intent]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));event('task_intent',{intent:taskIntent});renderGuidance();}));
+document.querySelector('[data-task-skip]').addEventListener('click',()=>{$('taskPrompt').hidden=true;taskIntent=null;});
 function startReal(){event('landing_upload_click');landingStarted=true;showStep(1);}
 $('startCheck').onclick=startReal;
 $('demo').onclick=()=>{event('landing_demo_click');void loadDemo();};
