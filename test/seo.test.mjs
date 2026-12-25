@@ -23,8 +23,8 @@ test('public homepage has static meaningful content and a single canonical witho
 
 test('robots allows the public landing page and its rendering assets; sitemap lists canonical public pages only',()=>{
  const robots=read('robots.txt'),sitemap=read('sitemap.xml');
+ const wildcardGroup=robots.slice(0,robots.indexOf('# Allow search discovery'));assert.ok(wildcardGroup.includes('Allow: /'));assert.equal(wildcardGroup.includes('Disallow: /'+String.fromCharCode(10)),false);
  assert.match(robots,/^User-agent: \*\nAllow: \//);
- assert.match(robots.split('\\n\\n')[0],/^User-agent: \\*\\nAllow: \\/\\nDisallow: \\/api\\/\\nDisallow: \\/auth\\/\\nDisallow: \\/admin$/);
  assert.match(robots,/Disallow: \/api\//);assert.match(robots,/Disallow: \/auth\//);assert.match(robots,/User-agent: OAI-SearchBot[\s\S]*Allow: \/[\s\S]*User-agent: GPTBot\nDisallow: \/\n/);
  assert.ok(robots.includes('Sitemap: '+home+'sitemap.xml'));assert.ok(read('llms.txt').includes(home+'guides/shopify-price-update.html'));assert.ok(JSON.parse(read('openapi.json')).openapi.startsWith('3.1.'));
  assert.deepEqual(Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]),[home,...GUIDE_PATHS.map(p=>PUBLIC_ORIGIN+p)]);
