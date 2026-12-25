@@ -1,15 +1,64 @@
 name: SafePrice CI
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
-  test:
+  core-tests:
+    name: Core unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+          cache: npm
       - run: npm ci
-      - run: npm run ci
+      - name: Build static site assets
+        run: npm run build:sites
+      - name: Build Cloudflare Worker assets
+        run: npm run build
+      - name: Run core unit tests
+        run: npm run test:core
+  insights-integration:
+    name: Analytics and D1 integration tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Build static site assets
+        run: npm run build:sites
+      - name: Build Cloudflare Worker assets
+        run: npm run build
+      - name: Run analytics and Worker integration tests
+        run: npm run test:insights
+  worker-build:
+    name: Cloudflare Worker build and syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Build Cloudflare Worker assets
+        run: npm run build
+      - name: Check Worker and bundled browser modules
+        run: node --check worker/cloudflare.js && node --check dist/cloudflare/app.js && node --check dist/cloudflare/admin.js
+  browser-e2e:
+    name: Chromium browser end-to-end tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
       - name: Prepare Chromium for browser tests
         run: |
           for browser in chromium google-chrome google-chrome-stable; do
@@ -19,4 +68,5 @@ jobs:
             fi
           done
           npx playwright install --with-deps chromium
-      - run: npm run test:browser
+      - name: Run browser end-to-end tests
+        run: npm run test:browser
