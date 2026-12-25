@@ -63,7 +63,7 @@ test('desktop: focused workspace tabs, keyboard navigation, dialogs and feedback
  await page.getByRole('tab',{name:'Pricing'}).click();await visible(page.locator('#view-pricing'));await hidden(page.locator('#view-workspace'));assert.equal(await page.locator('#freeTitle').textContent(),'Free public beta');
  await page.getByRole('tab',{name:'Pricing'}).press('ArrowRight');await visible(page.locator('#view-privacy'));
  await page.getByRole('tab',{name:'Trust & privacy'}).press('Home');await visible(page.locator('#view-workspace'));
- await page.locator('#feedbackNav').click();await visible(page.locator('#feedback'));await page.locator('#feedbackMessage').fill('A synthetic beta test suggestion.');
+ await visible(page.locator('#feedbackLauncher'));await page.locator('#feedbackLauncher').click();await visible(page.locator('#feedback'));await page.locator('#feedback [data-close]').click();await hidden(page.locator('#feedback'));await page.locator('#feedbackNav').click();await visible(page.locator('#feedback'));await page.locator('#feedbackMessage').fill('A synthetic beta test suggestion.');
  await page.locator('#feedbackSubmit').click();
  await page.waitForFunction(()=>document.getElementById('feedbackStatus').textContent.includes('Feedback saved'));
  await page.keyboard.press('Escape');await hidden(page.locator('#feedback'));assert.equal(await page.evaluate(()=>document.activeElement.id),'feedbackNav');await checkWidth(page);
@@ -75,6 +75,23 @@ test('mobile landing: optional task prompt and readiness fit a narrow viewport',
  await page.locator('[data-task-intent="cost"]').click();assert.equal(await page.locator('#target').inputValue(),'cost');
  await page.locator('#startCheck').click();await visible(page.locator('#uploadStage'));await checkWidth(page);
 }));
+test('upload cards accept dropped CSV files and show completion state',async()=>withPage(390,844,async page=>{
+ await page.goto(base);await page.locator('#analyticsDecline').click();await page.locator('#startCheck').click();
+ const catalogue='Handle,Title,Variant SKU,Variant Price\nitem-one,Test item,001,10.00\n';
+ const supplier='SKU,New Price\n001,12.00\n';
+ for(const [id,name,contents] of [['catalog','catalogue.csv',catalogue],['supplier','supplier.csv',supplier]]){
+  await page.locator('#'+id).evaluate((input,{name,contents})=>{
+   const card=input.closest('.upload-card'),data=new DataTransfer();data.items.add(new File([contents],name,{type:'text/csv'}));
+   for(const type of ['dragenter','dragover'])card.dispatchEvent(new DragEvent(type,{bubbles:true,cancelable:true,dataTransfer:data}));
+   if(!card.classList.contains('is-dragover'))throw Error('Drop target did not highlight');
+   card.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:data}));
+  },{name,contents});
+  await page.waitForFunction(id=>document.getElementById(id+'State').classList.contains('loaded'),id);
+  assert.equal(await page.locator('#'+id).evaluate(el=>el.closest('.upload-card').classList.contains('upload-complete')),true);
+  assert.equal(await page.locator('#'+id).evaluate(el=>el.closest('.upload-card').classList.contains('is-dragover')),false);
+ }
+ await enabled(page.locator('#toMap'));await checkWidth(page);
+}));
 test('sample review, mapping dialogs, safety acknowledgement, update and rollback downloads',async()=>withPage(1366,900,async page=>{
  await page.goto(base);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsDecline').click();
  await page.locator('#demo').click();await visible(page.locator('#report'));await visible(page.locator('#sampleBadge'));
@@ -83,7 +100,7 @@ test('sample review, mapping dialogs, safety acknowledgement, update and rollbac
  await page.locator('[data-dialog="advancedDialog"]').click();await visible(page.locator('#advancedDialog'));await page.locator('#advancedDialog [data-close]').click();
  await page.locator('[data-dialog="mappingDialog"]').click();await visible(page.locator('#mappingDialog'));await page.locator('#templateName').fill('Synthetic supplier');await page.locator('#saveTemplate').click();await page.waitForFunction(()=>document.getElementById('mappingStatus').textContent.includes('Mapping saved'));await page.keyboard.press('Escape');
  await page.locator('[data-dialog="previewDialog"]').click();await visible(page.locator('#previewDialog table'));await page.keyboard.press('Escape');
- await page.locator('#scan').click();await visible(page.locator('#report'));
+ await page.locator('#scan').click();await visible(page.locator('#scanProgress'));await hidden(page.locator('#scanProgress'));await visible(page.locator('#report'));assert.ok(await page.locator('#rows tr.risk-reveal').count()>0);
  const noOverlap=await page.evaluate(()=>document.querySelector('.app-nav').getBoundingClientRect().bottom<=document.querySelector('.sidebar-note').getBoundingClientRect().top);assert.ok(noOverlap);
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/review-desktop.png'});
  await page.locator('#toExport').click();await visible(page.locator('#exportStage'));assert.equal(await page.locator('#download').isEnabled(),false);
@@ -99,7 +116,7 @@ test('mobile: tabs reachable, independent dialog, no document overflow, workspac
  await page.getByRole('tab',{name:'Pricing'}).click();await visible(page.locator('#view-pricing'));await checkWidth(page);
  await page.getByRole('tab',{name:'Workspace'}).click();await visible(page.locator('#report'));await checkWidth(page);
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/review-mobile.png'});
- await page.locator('#feedbackNav').click();await visible(page.locator('#feedback'));await checkWidth(page);await page.locator('#feedback [data-close]').click();
+ await visible(page.locator('#feedbackLauncher'));await page.locator('#feedbackLauncher').click();await visible(page.locator('#feedback'));await checkWidth(page);await page.locator('#feedback [data-close]').click();
 }));
 test('admin: separate overview, traffic, workflow, timeline modal and feedback filter',async()=>withPage(1366,900,async page=>{
  const pageErrors=[],adminResponses=[];page.on('pageerror',e=>pageErrors.push(String(e)));page.on('response',r=>{if(r.url().includes('/api/admin/summary'))adminResponses.push(r.status());});await page.goto(base+'/admin');await page.waitForFunction(()=>document.getElementById('status').textContent!=='Loading…',null,{timeout:5000}).catch(()=>{});const adminStatus=await page.locator('#status').textContent();assert.ok(adminStatus.startsWith('Updated'),'Admin failed to load: '+adminStatus+'; page errors: '+pageErrors.join(' | ')+'; summary HTTP: '+adminResponses.join(','));
