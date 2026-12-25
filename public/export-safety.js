@@ -136,7 +136,7 @@ export function prepareExports(catalog,fresh,report,approved){
    rollback.push(indices.map(k=>value(row,k)));
    footprint.push({
     handle:h,title:value(row,title).trim()||productTitle,sku:value(row,sku),variant:label,
-    previousValue:value(row,report.priceIndex),proposedValue:value(updated.rows[i][report.priceIndex]),
+    previousValue:value(row,report.priceIndex),proposedValue:value(updated.rows[i],report.priceIndex),
     changed
    });
   }
