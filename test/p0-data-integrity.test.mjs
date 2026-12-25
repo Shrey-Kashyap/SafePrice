@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseCSV,scan,column} from '../public/engine.js';
+import {parseCSV,scan,column,apply} from '../public/engine.js';
 import {prepareExports} from '../public/export-safety.js';
 
 const catalogueText = `Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price,Cost per item
@@ -31,7 +31,12 @@ test('column rejects multiple candidate identity columns',()=>{
 
 test('export footprint reports changed and carried-forward variant rows from the actual output',()=>{
   const {catalogue,report,approved}=fixture();
+  assert.equal(report.priceIndex,5);
+  assert.equal(report.results[0].newPrice,'12.00');
+  const applied=apply(catalogue,report,approved);
+  assert.equal(applied.rows[0][5],'12.00');
   const pair=prepareExports(catalogue,catalogue,report,approved);
+  assert.equal(pair.update.rows[0].at(-1),'12.00');
   assert.deepEqual(pair.summary,{
     changedVariantRows:1,
     carriedVariantRows:1,
