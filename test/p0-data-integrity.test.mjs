@@ -55,14 +55,14 @@ test('fresh export conflict identifies the exact variant, field and values',()=>
   const fresh=parseCSV(catalogueText.replace('20.00,8.00','21.00,8.00'));
   assert.throws(
     ()=>prepareExports(catalogue,fresh,report,approved),
-    /Fresh export conflict for shirt \/ M: Variant Price changed from "20.00" to "21.00"/
+    /Catalogue changed for shirt \/ M: Variant Price changed from "20.00" to "21.00"/
   );
 });
 
 test('a newly added or missing variant blocks export with its option identity',()=>{
   const {catalogue,report,approved}=fixture();
   const fresh=parseCSV(catalogueText.replace('shirt,Everyday shirt,Size,M,002,20.00,8.00\n',''));
-  assert.throws(()=>prepareExports(catalogue,fresh,report,approved),/Variant set changed for shirt.*Missing: M/);
+  assert.throws(()=>prepareExports(catalogue,fresh,report,approved),/variant set changed for shirt.*Missing: M/);
 });
 
 test('duplicate variant option tuples are blocked even when SKUs differ',()=>{
@@ -86,7 +86,7 @@ shirt,Everyday shirt,Size,M,Material,,002,20.00,8.00
 `;
   const catalogue=parseCSV(text),supplier=parseCSV(supplierText);
   const report=scan(catalogue,supplier,0,1,30,'price');
-  assert.throws(()=>prepareExports(catalogue,catalogue,report,new Set([0])),/Incomplete or inconsistent Material values/);
+  assert.throws(()=>prepareExports(catalogue,catalogue,report,new Set([0])),/Incomplete variant option metadata: inconsistent Material values/);
 });
 
 test('image-only continuation rows do not appear in the emitted variant footprint',()=>{
