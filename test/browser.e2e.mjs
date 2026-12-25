@@ -112,7 +112,7 @@ test('admin: separate overview, traffic, workflow, timeline modal and feedback f
  await page.getByRole('tab',{name:/Feedback/}).click();await visible(page.locator('#feedbackList .feedback-item'));await page.locator('#feedbackFilter').selectOption('bug');await visible(page.locator('#feedbackList .empty-state'));await page.locator('#feedbackFilter').selectOption('feature');await visible(page.locator('#feedbackList .feedback-item'));
 }));
 test('admin mobile: all tabs, scrollable table, filter and modal fit',async()=>withPage(360,800,async page=>{
- await page.goto(base+'/admin#sessions');await visible(page.locator('#activity table'));await visible(page.locator('#blockers'));await visible(page.locator('#attempts'));await visible(page.locator('#failures'));await visible(page.locator('#recoveries'));await visible(page.locator('#findings'));await checkWidth(page);
+ await page.goto(base+'/admin#sessions');await visible(page.locator('#activity table'));await page.getByRole('tab',{name:'Workflow'}).click();await visible(page.locator('#blockers'));await visible(page.locator('#attempts'));await visible(page.locator('#failures'));await visible(page.locator('#recoveries'));await visible(page.locator('#findings'));await checkWidth(page);await page.getByRole('tab',{name:'Sessions'}).click();await visible(page.locator('#activity table'));
  await page.getByRole('button',{name:'View timeline'}).click();await visible(page.locator('#timelineDialog table'));await checkWidth(page);await page.keyboard.press('Escape');
  await page.getByRole('tab',{name:'Overview'}).click();await visible(page.locator('#metrics'));await checkWidth(page);
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/admin-mobile.png'});
