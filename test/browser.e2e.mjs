@@ -35,7 +35,8 @@ before(async()=>{
   if(url.pathname==='/api/insights/feedback')return json(res,{saved:true,delivery:'sent'});
   if(url.pathname==='/api/admin/retry-feedback')return json(res,{ok:true});
   if(url.pathname==='/api/export/claim')return json(res,{granted:true,betaOne:true});
-  if(url.pathname.startsWith('/api/'))return json(res,{ok:true});
+  if(url.pathname==='/api/insights/events')return json(res,{ok:true});
+  if(url.pathname.startsWith('/api/')){res.writeHead(404,{'content-type':'application/json'});return res.end(JSON.stringify({error:'Unmocked API endpoint in browser fixture'}));}
   const pathname=url.pathname==='/'?'/index.html':url.pathname==='/admin'?'/admin.html':url.pathname;
   const file=resolve(root,'.'+pathname);
   if(!file.startsWith(root+'/')){res.writeHead(403);return res.end();}
