@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node scripts/build.mjs && node scripts/build-cloudflare.mjs && node --test test/*.test.mjs",
+    "test": "node scripts/build.mjs && node scripts/build-cloudflare.mjs && npm run test:unit",
     "build": "node scripts/build-cloudflare.mjs",
     "build:sites": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
@@ -12,7 +12,10 @@
     "ci": "npm test && node --check worker/cloudflare.js && node --check dist/cloudflare/app.js && node --check dist/cloudflare/admin.js",
     "db:migrations:apply": "npx wrangler d1 migrations apply DB --remote",
     "deploy": "npm run ci && npm run db:migrations:apply && npx wrangler deploy",
-    "test:browser": "node scripts/build-cloudflare.mjs && node --test test/browser.e2e.mjs"
+    "test:browser": "node scripts/build-cloudflare.mjs && node --test test/browser.e2e.mjs",
+    "test:core": "node --test test/cloudflare.test.mjs test/export-safety.test.mjs test/insights.test.mjs test/p0-data-integrity.test.mjs test/paddle.test.mjs test/paypal.test.mjs test/review-view.test.mjs test/samples.test.mjs test/seo.test.mjs test/ui.test.mjs test/worker.test.mjs test/workflow.test.mjs",
+    "test:insights": "node --test test/insights.integration.test.mjs",
+    "test:unit": "npm run test:core && npm run test:insights"
   },
   "devDependencies": {
     "playwright": "1.62.1"
