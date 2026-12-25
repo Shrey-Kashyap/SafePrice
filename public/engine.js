@@ -20,7 +20,17 @@ export function parseCSV(text) {
   return {header,rows};
 }
 export const toCSV=({header,rows})=>[header,...rows].map(r=>r.map(v=>/[",\r\n]/.test(v)?'"'+v.replaceAll('"','""')+'"':v).join(',')).join('\n')+'\n';
-export function column(header, aliases) {return header.findIndex(h=>aliases.includes(h.trim().toLowerCase()));}
+export function column(header, aliases) {
+  const wanted = new Set(aliases.map(value => String(value).trim().toLowerCase()));
+  const matches = header
+    .map((value, index) => ({ value: String(value).trim(), index }))
+    .filter(item => wanted.has(item.value.toLowerCase()));
+  if (matches.length > 1) {
+    throw Error('Ambiguous Shopify columns: ' + matches.map(item => item.value).join(', ') +
+      '. Keep one column for this field before continuing.');
+  }
+  return matches.length ? matches[0].index : -1;
+}
 export function cents(raw){
   const s=raw.trim();
   if(!/^\d{1,10}(\.\d{1,2})?$/.test(s))return null;
@@ -28,7 +38,7 @@ export function cents(raw){
   return Number(whole)*100+Number(frac.padEnd(2,'0'));
 }
 const money=n=>(n/100).toFixed(2);
-export function scan(catalog,supplier,skuColumn,priceColumn,threshold=30,target='price'){
+export function scan(catalog,supplier,skuColumn,priceColumn,threshold=30,target='price'){\n  const field=target==='cost'?'cost':'price';
   const cs=column(catalog.header,['variant sku','sku']), cp=column(catalog.header,target==='cost'?['cost per item','variant cost','cost']:['variant price','price']);
   const handle=column(catalog.header,['handle','url handle']);
   if(cs<0||cp<0||handle<0)throw Error('Shopify export requires Handle, SKU and the selected Price or Cost column.');
@@ -45,9 +55,9 @@ export function scan(catalog,supplier,skuColumn,priceColumn,threshold=30,target=
     else if(b.get(sku).length!==1||matches.length>1){status='blocked';reason='Duplicate SKU';}
     else if(!matches.length){status='blocked';reason='SKU not found in catalogue';}
     else if(!catalog.rows[matches[0]][handle].trim()){status='blocked';reason='Missing product handle';}
-    else if(before===null||after===null){status='blocked';reason='Invalid or ambiguous price (use 12.34)';}
+    else if(before===null||after===null){status='blocked';reason='Invalid or ambiguous '+field+' (use 12.34)';}
     else if(after===before){status='same';reason='No price change';}
-    else if(after===0||before===0||Math.abs(after-before)*100>before*threshold){status='review';reason='Zero price or change beyond threshold';}
+    else if(after===0||before===0||Math.abs(after-before)*100>before*threshold){status='review';reason='Zero '+field+' or change beyond threshold';}
     results.push({id:i,sku,old,raw,newPrice:after===null?'':money(after),status,reason,row:matches[0]});
   });
   return {results,priceIndex:cp};
