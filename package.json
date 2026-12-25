@@ -7,17 +7,30 @@
     "test": "node scripts/build.mjs && node scripts/build-cloudflare.mjs && npm run test:unit",
     "build": "node scripts/build-cloudflare.mjs",
     "build:sites": "node scripts/build.mjs",
-    "dev": "node scripts/dev.mjs",
-    "start": "python3 -m http.server 8080 --directory public",
+    "dev": "ng serve",
+    "start": "ng serve --host 0.0.0.0",
     "ci": "npm test && node --check worker/cloudflare.js && node --check dist/cloudflare/app.js && node --check dist/cloudflare/admin.js",
     "db:migrations:apply": "npx wrangler d1 migrations apply DB --remote",
     "deploy": "npm run ci && npm run db:migrations:apply && npx wrangler deploy",
     "test:browser": "node scripts/build-cloudflare.mjs && node --test test/browser.e2e.mjs",
     "test:core": "node --test test/cloudflare.test.mjs test/export-safety.test.mjs test/insights.test.mjs test/p0-data-integrity.test.mjs test/paddle.test.mjs test/paypal.test.mjs test/review-view.test.mjs test/samples.test.mjs test/seo.test.mjs test/ui.test.mjs test/worker.test.mjs test/workflow.test.mjs",
     "test:insights": "node --test test/insights.integration.test.mjs",
-    "test:unit": "npm run test:core && npm run test:insights"
+    "test:unit": "npm run test:core && npm run test:insights",
+    "build:angular": "ng build"
   },
   "devDependencies": {
-    "playwright": "1.62.1"
+    "@angular/build": "21.1.0",
+    "@angular/cli": "21.1.0",
+    "@angular/compiler-cli": "21.1.0",
+    "playwright": "1.62.1",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@angular/common": "21.1.0",
+    "@angular/compiler": "21.1.0",
+    "@angular/core": "21.1.0",
+    "@angular/platform-browser": "21.1.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1"
   }
 }
