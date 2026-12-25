@@ -11,7 +11,7 @@ jobs:
     name: SafePrice CI / ${{ matrix.name }}
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false
+      fail-fast: true
       max-parallel: 5
       matrix:
         include:
@@ -32,7 +32,7 @@ jobs:
           node-version: '24'
           cache: npm
       - name: Install and resolve the pinned Angular dependency graph
-        run: npm install --no-audit --no-fund
+        run: npm ci
 
       - name: Build static site assets
         if: matrix.suite != 'worker'
