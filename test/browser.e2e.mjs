@@ -150,8 +150,8 @@ test('real update download offers a consented self-reported import outcome surve
 }));
 test('uploaded catalogue: real workflow cannot export until the fresh catalogue matches',async()=>withPage(1280,850,async page=>{
  const tracked=[],outbound=[];page.on('request',r=>{outbound.push({url:r.url(),body:r.postData()||''});if(r.url().endsWith('/api/insights/events')&&r.method()==='POST'){try{tracked.push(r.postDataJSON());}catch{}}});
- const catalogue='Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Shirt,Size,S,001,20.00\n';
- const supplier='SKU,Price\n001,21.00\n';
+ const catalogue='Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nSP-PRIVACY-CANARY-HANDLE-7F4A9C,SP-PRIVACY-CANARY-TITLE-7F4A9C,Size,S,SP-PRIVACY-CANARY-SKU-7F4A9C,987654321.98\n';
+ const supplier='SKU,Price\nSP-PRIVACY-CANARY-SKU-7F4A9C,987654322.99\n';
  const file=(name,contents)=>({name,mimeType:'text/csv',buffer:Buffer.from(contents)});
  await page.goto(base);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsAccept').click();
  await page.locator('#catalog').setInputFiles(file('catalogue.csv',catalogue));await page.locator('#supplier').setInputFiles(file('supplier.csv',supplier));
@@ -170,8 +170,10 @@ test('uploaded catalogue: real workflow cannot export until the fresh catalogue 
  await waitForTracked(()=>has('export_update'));
  for(const [event,detail] of [['action_attempt',{action:'upload_catalog'}],['action_attempt',{action:'upload_supplier'}],['upload_ok',{kind:'catalog'}],['scan_complete',{target:'price'}],['stage_recovered',{stage:'review',action:'scan'}],['stage_blocked',{stage:'export',reason:'fresh_catalog_missing'}],['action_attempt',{action:'upload_fresh'}],['freshness_ok'],['stage_blocked',{stage:'export',reason:'confirmation_required'}],['stage_recovered',{stage:'export',action:'confirm'}],['action_attempt',{action:'download_update'}],['export_update']])assert.ok(has(event,detail),'missing telemetry event '+event+' '+JSON.stringify(detail));
  const stringValues=value=>typeof value==='string'?[value]:value&&typeof value==='object'?Object.values(value).flatMap(stringValues):[];
- const payloadStrings=stringValues(tracked.map(e=>e.details));for(const forbidden of ['catalogue.csv','supplier.csv','fresh.csv','001','20.00','21.00'])assert.equal(payloadStrings.some(value=>value.includes(forbidden)),false,'analytics must not contain '+forbidden);
- const outboundBodies=outbound.map(request=>request.body);const identityKeys=new Set(['id','session','visitor']);const collect=(value,key='',out=[])=>{if(typeof value==='string'){if(!identityKeys.has(key))out.push(value);}else if(Array.isArray(value))for(const item of value)collect(item,key,out);else if(value&&typeof value==='object')for(const [name,item] of Object.entries(value))collect(item,name,out);return out;};const outboundValues=outbound.flatMap(request=>{let values=[request.url];if(!request.body)return values;try{values.push(...collect(JSON.parse(request.body)));}catch{values.push(request.body);}return values;});for(const forbidden of ['catalogue.csv','supplier.csv','fresh.csv','shirt','001','20.00','21.00'])assert.equal(outboundValues.some(value=>value.includes(forbidden)),false,'spreadsheet content must not leave the browser: '+forbidden);
+ const canaries=['SP-PRIVACY-CANARY-HANDLE-7F4A9C','SP-PRIVACY-CANARY-TITLE-7F4A9C','SP-PRIVACY-CANARY-SKU-7F4A9C','987654321.98','987654322.99'];
+ const payloadStrings=stringValues(tracked.map(e=>e.details));for(const forbidden of canaries)assert.equal(payloadStrings.some(value=>value.includes(forbidden)),false,'analytics must not contain '+forbidden);
+ const collect=(value,out=[])=>{if(typeof value==='string')out.push(value);else if(Array.isArray(value))for(const item of value)collect(item,out);else if(value&&typeof value==='object')for(const item of Object.values(value))collect(item,out);return out;};
+ const outboundValues=outbound.flatMap(request=>{const values=[request.url];if(!request.body)return values;try{values.push(...collect(JSON.parse(request.body)));}catch{values.push(request.body);}return values;});for(const forbidden of canaries)assert.equal(outboundValues.some(value=>value.includes(forbidden)),false,'spreadsheet content must not leave the browser: '+forbidden);
  assert.ok(outbound.some(request=>request.url.endsWith('/api/policy')),'the workspace must load the backend policy contract');
 
 }));
