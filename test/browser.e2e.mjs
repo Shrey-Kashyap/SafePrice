@@ -12,11 +12,11 @@ import worker from '../worker/cloudflare.js';
 const root=resolve('dist/cloudflare'), now=Date.now();
 let server,browser,base;
 const result={
- overview:{visitors:8,sessions:10,avg_observed_seconds:54},returning:2,activeSignedInAccounts:1,
+ overview:{sessions:10,avg_observed_seconds:54},
  volume:{unmatched:3,duplicates:1,avg_ms:17},events:[{event:'scan_complete',mode:'real',total:4,sessions:3},{event:'export_update',mode:'sample',total:2,sessions:2}],
  funnel:[{event:'page_view',sessions:10},{event:'scan_complete',sessions:3}],
  acquisition:[{source:'reddit',campaign:'reddit',device:'mobile',sessions:3}],
- issues:[{event:'upload_error',code:'parse',total:2}],abandonment:[{stage:'map',sessions:2}],
+ issues:[{event:'upload_error',code:'parse',total:2,sessions:1}],blockers:[{stage:'export',reason:'fresh_catalog_missing',total:1,sessions:1}],attempts:[{mode:'real',action:'upload_catalog',total:1,sessions:1}],failures:[{mode:'real',action:'upload_supplier',code:'parse',total:1,sessions:1}],recoveries:[{mode:'real',stage:'review',action:'scan',total:1,sessions:1}],findings:[{severity:'blocked',reason:'duplicate_sku',rows:2,scans:1,sessions:1}],abandonment:[{stage:'map',sessions:2}],
  activity:[{id:'test-session',started_at:now,last_seen:now,source:'reddit',events:2}],
  feedback:[{id:'test-feedback',category:'feature',message:'Please support additional supplier formats.',reply_email:'fixture@example.test',created_at:now,status:'pending',attempts:0}]
 };
