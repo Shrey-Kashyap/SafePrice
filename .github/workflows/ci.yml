@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 5
       matrix:
         include:
           - name: Core unit tests
@@ -23,6 +23,8 @@ jobs:
             suite: worker
           - name: Chromium browser end-to-end tests
             suite: browser
+          - name: Angular architecture and production artifact tests
+            suite: angular
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,6 +68,10 @@ jobs:
       - name: Run browser end-to-end tests
         if: matrix.suite == 'browser'
         run: npm run test:browser
+
+      - name: Run Angular architecture and production artifact tests
+        if: matrix.suite == 'angular'
+        run: npm run test:angular
       - name: Preserve resolved npm lockfile for review
         if: always()
         uses: actions/upload-artifact@v4
