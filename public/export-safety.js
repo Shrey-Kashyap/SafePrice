@@ -95,9 +95,9 @@ export function prepareExports(catalog,fresh,report,approved){
   if(!a.length||!b.length)throw Error('Product ' + h + ' is missing from the fresh export. Replace the catalogue and review again.');
   const oldVariants=variantRows(a,opt,sku,report.priceIndex,h);
   const freshVariants=variantRows(b,opt,sku,report.priceIndex,h);
-  if(oldVariants.map.size!==freshVariants.map.size){
-   const missing=[...oldVariants.map.keys()].filter(key=>!freshVariants.map.has(key));
-   const added=[...freshVariants.map.keys()].filter(key=>!oldVariants.map.has(key));
+  const missing=[...oldVariants.map.keys()].filter(key=>!freshVariants.map.has(key));
+  const added=[...freshVariants.map.keys()].filter(key=>!oldVariants.map.has(key));
+  if(missing.length||added.length){
    const describe=keys=>keys.map(key=>JSON.parse(key).join(' / ')).join(', ');
    throw Error('Variant set changed for ' + h + '. Missing: ' + (describe(missing)||'none') +
     '; new: ' + (describe(added)||'none') + '. Replace the catalogue and review again.');
