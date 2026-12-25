@@ -57,7 +57,7 @@ export function scan(catalog,supplier,skuColumn,priceColumn,threshold=30,target=
     else if(!matches.length){status='blocked';reason='SKU not found in catalogue';}
     else if(!catalog.rows[matches[0]][handle].trim()){status='blocked';reason='Missing product handle';}
     else if(before===null||after===null){status='blocked';reason='Invalid or ambiguous '+field+' (use 12.34)';}
-    else if(after===before){status='same';reason='No price change';}
+    else if(after===before){status='same';reason='No '+field+' change';}
     else if(after===0||before===0||Math.abs(after-before)*100>before*threshold){status='review';reason='Zero '+field+' or change beyond threshold';}
     results.push({id:i,sku,old,raw,newPrice:after===null?'':money(after),status,reason,row:matches[0]});
   });
@@ -67,6 +67,6 @@ export function apply(catalog,report,approved){
   const rows=catalog.rows.map(r=>r.slice());
   let count=0;
   for(const item of report.results)if(approved.has(item.id)&&['ready','review'].includes(item.status)){rows[item.row][report.priceIndex]=item.newPrice;count++;}
-  if(!count)throw Error('Select at least one eligible price change.');
+  if(!count)throw Error('Select at least one eligible change.');
   return {header:catalog.header.slice(),rows};
 }
