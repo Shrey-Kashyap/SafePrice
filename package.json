@@ -17,7 +17,7 @@
     "test:insights": "node --test test/insights.integration.test.mjs",
     "test:unit": "npm run test:core && npm run test:insights",
     "build:angular": "ng build",
-    "test:angular": "npm run build && node --test test/angular-architecture.test.mjs",
+    "test:angular": "node --test test/angular-architecture.test.mjs",
     "test:agent": "node --test test/agent-api.test.mjs"
   },
   "devDependencies": {
