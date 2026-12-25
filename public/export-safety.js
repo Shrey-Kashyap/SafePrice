@@ -26,7 +26,7 @@ function variantRows(group, pairs, skuIndex, targetIndex, handle) {
     if (names.size !== 1 || entries.some(({row}) =>
       !value(row, pair.name).trim() || !value(row, pair.value).trim()
     )) {
-      throw Error('Incomplete or inconsistent ' + value(group[0].row, pair.name) +
+      throw Error('Incomplete variant option metadata: inconsistent ' + value(group[0].row, pair.name) +
         ' values for ' + handle + '. Every variant in this product must have the same option name and a value.');
     }
   }
@@ -99,7 +99,7 @@ export function prepareExports(catalog,fresh,report,approved){
   const added=[...freshVariants.map.keys()].filter(key=>!oldVariants.map.has(key));
   if(missing.length||added.length){
    const describe=keys=>keys.map(key=>JSON.parse(key).join(' / ')).join(', ');
-   throw Error('Variant set changed for ' + h + '. Missing: ' + (describe(missing)||'none') +
+   throw Error('Catalogue changed for ' + h + ': variant set changed. Missing: ' + (describe(missing)||'none') +
     '; new: ' + (describe(added)||'none') + '. Replace the catalogue and review again.');
   }
 
