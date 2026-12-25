@@ -2,10 +2,27 @@ name: SafePrice CI
 on: [push, pull_request]
 permissions:
   contents: read
+concurrency:
+  group: safeprice-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  core-tests:
-    name: Core unit tests
+  checks:
+    name: SafePrice CI / ${{ matrix.name }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      max-parallel: 4
+      matrix:
+        include:
+          - name: Core unit tests
+            suite: core
+          - name: Analytics and D1 integration tests
+            suite: insights
+          - name: Cloudflare Worker build and syntax
+            suite: worker
+          - name: Chromium browser end-to-end tests
+            suite: browser
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -13,53 +30,29 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+
       - name: Build static site assets
+        if: matrix.suite != 'worker'
         run: npm run build:sites
+
       - name: Build Cloudflare Worker assets
+        if: matrix.suite != 'browser'
         run: npm run build
+
       - name: Run core unit tests
+        if: matrix.suite == 'core'
         run: npm run test:core
-  insights-integration:
-    name: Analytics and D1 integration tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci
-      - name: Build static site assets
-        run: npm run build:sites
-      - name: Build Cloudflare Worker assets
-        run: npm run build
+
       - name: Run analytics and Worker integration tests
+        if: matrix.suite == 'insights'
         run: npm run test:insights
-  worker-build:
-    name: Cloudflare Worker build and syntax
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci
-      - name: Build Cloudflare Worker assets
-        run: npm run build
+
       - name: Check Worker and bundled browser modules
+        if: matrix.suite == 'worker'
         run: node --check worker/cloudflare.js && node --check dist/cloudflare/app.js && node --check dist/cloudflare/admin.js
-  browser-e2e:
-    name: Chromium browser end-to-end tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci
+
       - name: Prepare Chromium for browser tests
+        if: matrix.suite == 'browser'
         run: |
           for browser in chromium google-chrome google-chrome-stable; do
             if command -v "$browser" && "$browser" --version; then
@@ -68,5 +61,20 @@ jobs:
             fi
           done
           npx playwright install --with-deps chromium
+
       - name: Run browser end-to-end tests
+        if: matrix.suite == 'browser'
         run: npm run test:browser
+
+  ci-gate:
+    name: SafePrice CI / required checks
+    if: always()
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all test groups to pass
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+        run: |
+          echo "Test matrix result: $CHECKS_RESULT"
+          test "$CHECKS_RESULT" = "success"
