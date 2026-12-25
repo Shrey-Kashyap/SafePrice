@@ -22,8 +22,8 @@ function variantRows(group, pairs, skuIndex, targetIndex, handle) {
   if (!activePairs.length) throw Error('No supported variant option values for ' + handle + '.');
 
   for (const pair of activePairs) {
-    const names = new Set(group.map(({row}) => value(row, pair.name).trim()).filter(Boolean));
-    if (names.size !== 1 || group.some(({row}) =>
+    const names = new Set(entries.map(({row}) => value(row, pair.name).trim()).filter(Boolean));
+    if (names.size !== 1 || entries.some(({row}) =>
       !value(row, pair.name).trim() || !value(row, pair.value).trim()
     )) {
       throw Error('Incomplete or inconsistent ' + value(group[0].row, pair.name) +
