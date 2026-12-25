@@ -154,14 +154,14 @@ test('uploaded catalogue: real workflow cannot export until the fresh catalogue 
  const supplier='SKU,Price\nSP-PRIVACY-CANARY-SKU-7F4A9C,987654322.99\n';
  const file=(name,contents)=>({name,mimeType:'text/csv',buffer:Buffer.from(contents)});
  await page.goto(base);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsAccept').click();
- await page.locator('#catalog').setInputFiles(file('catalogue.csv',catalogue));await page.locator('#supplier').setInputFiles(file('supplier.csv',supplier));
+ await page.locator('#catalog').setInputFiles(file('SP-PRIVACY-CANARY-CATALOGUE-7F4A9C.csv',catalogue));await page.locator('#supplier').setInputFiles(file('SP-PRIVACY-CANARY-SUPPLIER-7F4A9C.csv',supplier));
  await page.waitForFunction(()=>!document.getElementById('toMap').disabled);
  await page.locator('#toMap').click();await visible(page.locator('#mapStage'));await page.locator('#scan').click();await visible(page.locator('#report'));await page.locator('#toExport').click();await visible(page.locator('#freshCard'));
  await page.locator('#confirm').check();assert.equal(await page.locator('#download').isEnabled(),false);
- await page.locator('#freshFile').setInputFiles(file('stale.csv',catalogue.replace('20.00','19.00')));
+ await page.locator('#freshFile').setInputFiles(file('SP-PRIVACY-CANARY-STALE-7F4A9C.csv',catalogue.replace('987654321.98','987654320.98')));
  await page.waitForFunction(()=>document.getElementById('freshStatus').textContent!=='Awaiting fresh export');
  assert.equal(await page.locator('#download').isEnabled(),false);
- await page.locator('#freshFile').setInputFiles(file('fresh.csv',catalogue));
+ await page.locator('#freshFile').setInputFiles(file('SP-PRIVACY-CANARY-FRESH-7F4A9C.csv',catalogue));
  await page.waitForFunction(()=>document.getElementById('freshStatus').textContent.includes('Snapshot matches'));
  await page.locator('#confirm').check();await enabled(page.locator('#download'));
  const download=page.waitForEvent('download');await page.locator('#download').click();assert.equal((await download).suggestedFilename(),'safeprice-updated.csv');
@@ -170,7 +170,7 @@ test('uploaded catalogue: real workflow cannot export until the fresh catalogue 
  await waitForTracked(()=>has('export_update'));
  for(const [event,detail] of [['action_attempt',{action:'upload_catalog'}],['action_attempt',{action:'upload_supplier'}],['upload_ok',{kind:'catalog'}],['scan_complete',{target:'price'}],['stage_recovered',{stage:'review',action:'scan'}],['stage_blocked',{stage:'export',reason:'fresh_catalog_missing'}],['action_attempt',{action:'upload_fresh'}],['freshness_ok'],['stage_blocked',{stage:'export',reason:'confirmation_required'}],['stage_recovered',{stage:'export',action:'confirm'}],['action_attempt',{action:'download_update'}],['export_update']])assert.ok(has(event,detail),'missing telemetry event '+event+' '+JSON.stringify(detail));
  const stringValues=value=>typeof value==='string'?[value]:value&&typeof value==='object'?Object.values(value).flatMap(stringValues):[];
- const canaries=['SP-PRIVACY-CANARY-HANDLE-7F4A9C','SP-PRIVACY-CANARY-TITLE-7F4A9C','SP-PRIVACY-CANARY-SKU-7F4A9C','987654321.98','987654322.99'];
+ const canaries=['SP-PRIVACY-CANARY-HANDLE-7F4A9C','SP-PRIVACY-CANARY-TITLE-7F4A9C','SP-PRIVACY-CANARY-SKU-7F4A9C','987654321.98','987654322.99','SP-PRIVACY-CANARY-CATALOGUE-7F4A9C.csv','SP-PRIVACY-CANARY-SUPPLIER-7F4A9C.csv','SP-PRIVACY-CANARY-STALE-7F4A9C.csv','SP-PRIVACY-CANARY-FRESH-7F4A9C.csv'];
  const payloadStrings=stringValues(tracked.map(e=>e.details));for(const forbidden of canaries)assert.equal(payloadStrings.some(value=>value.includes(forbidden)),false,'analytics must not contain '+forbidden);
  const collect=(value,out=[])=>{if(typeof value==='string')out.push(value);else if(Array.isArray(value))for(const item of value)collect(item,out);else if(value&&typeof value==='object')for(const item of Object.values(value))collect(item,out);return out;};
  const outboundValues=outbound.flatMap(request=>{const values=[request.url];if(!request.body)return values;try{values.push(...collect(JSON.parse(request.body)));}catch{values.push(request.body);}return values;});for(const forbidden of canaries)assert.equal(outboundValues.some(value=>value.includes(forbidden)),false,'spreadsheet content must not leave the browser: '+forbidden);
