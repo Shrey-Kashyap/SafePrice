@@ -119,10 +119,11 @@ test('admin mobile: all tabs, scrollable table, filter and modal fit',async()=>w
 }));
 
 test('uploaded catalogue: real workflow cannot export until the fresh catalogue matches',async()=>withPage(1280,850,async page=>{
+ const tracked=[];page.on('request',r=>{if(r.url().endsWith('/api/insights/events')&&r.method()==='POST'){try{tracked.push(r.postDataJSON());}catch{}}});
  const catalogue='Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Shirt,Size,S,001,20.00\n';
  const supplier='SKU,Price\n001,21.00\n';
  const file=(name,contents)=>({name,mimeType:'text/csv',buffer:Buffer.from(contents)});
- await page.goto(base);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsDecline').click();
+ await page.goto(base);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsAccept').click();
  await page.locator('#catalog').setInputFiles(file('catalogue.csv',catalogue));await page.locator('#supplier').setInputFiles(file('supplier.csv',supplier));
  await page.waitForFunction(()=>!document.getElementById('toMap').disabled);
  await page.locator('#toMap').click();await visible(page.locator('#mapStage'));await page.locator('#scan').click();await visible(page.locator('#report'));await page.locator('#toExport').click();await visible(page.locator('#freshCard'));
@@ -134,6 +135,10 @@ test('uploaded catalogue: real workflow cannot export until the fresh catalogue 
  await page.waitForFunction(()=>document.getElementById('freshStatus').textContent.includes('Snapshot matches'));
  await page.locator('#confirm').check();await enabled(page.locator('#download'));
  const download=page.waitForEvent('download');await page.locator('#download').click();assert.equal((await download).suggestedFilename(),'safeprice-updated.csv');
+ const has=(event,detail)=>tracked.some(e=>e.event===event&&(!detail||Object.entries(detail).every(([k,v])=>e.details?.[k]===v)));
+ for(const [event,detail] of [['action_attempt',{action:'upload_catalog'}],['action_attempt',{action:'upload_supplier'}],['upload_ok',{kind:'catalog'}],['scan_complete',{target:'price'}],['stage_recovered',{stage:'review',action:'scan'}],['stage_blocked',{stage:'export',reason:'fresh_catalog_missing'}],['action_attempt',{action:'upload_fresh'}],['freshness_ok'],['stage_blocked',{stage:'export',reason:'confirmation_required'}],['stage_recovered',{stage:'export',action:'confirm'}],['action_attempt',{action:'download_update'}],['export_update']])assert.ok(has(event,detail),'missing telemetry event '+event+' '+JSON.stringify(detail));
+ const payload=JSON.stringify(tracked);for(const forbidden of ['catalogue.csv','supplier.csv','fresh.csv','001','20.00','21.00'])assert.equal(payload.includes(forbidden),false,'analytics must not contain '+forbidden);
+
 }));
 test('landing: deep link shows honest proof, sample report matches the preview, focused workbench and feedback',async()=>withPage(1366,900,async page=>{
  await page.goto(base+'/?utm_source=x&utm_campaign=x_safety#workspace');
