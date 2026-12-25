@@ -61,9 +61,11 @@ test('Search Console file verification requires an exact owner-configured filena
  assert.equal((await app.fetch(new Request('https://preview.example/'+file),env)).status,404);
 });
 
-test('owner-provided verification file is built and served even when runtime variable is absent',()=>{
- const file='google043bf5d045fbf82d.html';
- assert.equal(read(file),'google-site-verification: '+file);
+test('owner-provided verification file is built and served even when runtime variable is absent',async()=>{
+ const file='google043bf5d045fbf82d.html',expected='google-site-verification: '+file;
+ assert.equal(read(file),expected);
+ const env={ASSETS:{fetch:async req=>{const path=new URL(req.url).pathname.slice(1);return path===file?new Response(req.method==='HEAD'?null:read(path),{headers:{'content-type':'text/html; charset=utf-8'}}):new Response('Not found',{status:404});}}};
+ for(const suffix of ['', '?utm_source=chatgpt.com']){const response=await app.fetch(new Request(home+file+suffix),env);assert.equal(response.status,200);assert.equal(await response.text(),expected);assert.match(response.headers.get('x-robots-tag'),/noindex/);assert.equal(response.headers.get('cache-control'),'no-store');}
 });
 
 test('GEO guide pages are static, individually canonical, linked and actionable without scripts',()=>{
