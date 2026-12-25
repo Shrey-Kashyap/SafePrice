@@ -73,8 +73,8 @@ function renderFootprint(){
 }
 function checkFresh(){exportPair=null;$('exportFootprint')?.remove();try{if(!report||!approved.size)return;if(!demo&&!fresh){event('stage_blocked',{stage:'export',reason:'fresh_catalog_missing'});return;}event('action_attempt',{action:'freshness_check'});exportPair=prepareExports(catalog,demo?catalog:fresh,report,approved);renderFootprint();event('freshness_ok');event('stage_recovered',{stage:'export',action:'retry'});if(!$('confirm').checked)event('stage_blocked',{stage:'export',reason:'confirmation_required'});$('freshStatus').textContent=demo?'Sample snapshot verified':'Snapshot matches selected product rows in the supplied comparison file; store identity and export time are not verified.';}catch(e){event('freshness_error',{code:'freshness'});event('action_failed',{action:'freshness_check',code:'freshness'});event('stage_blocked',{stage:'export',reason:'freshness_conflict'});$('freshStatus').textContent=e.message;}finally{sync();}}
 
-let account=null,policy=null,claimId=null,claimReport=null,busy=false;
-async function refreshAccount(){try{const bootstrap=window.__SAFEPRICE_BOOTSTRAP__;if(bootstrap){account=bootstrap.account;policy=bootstrap.policy;}else{const [r,p]=await Promise.all([fetch('/api/account',{cache:'no-store'}),fetch('/api/policy',{cache:'no-store'})]);if(!r.ok||!p.ok)throw Error();const [accountData,policyData]=await Promise.all([r.json(),p.json()]);if(policyData.version!==1||policyData.privacy?.spreadsheetProcessing!=='browser-only'||policyData.privacy?.rawSpreadsheetUploads!==false)throw Error('Unsupported privacy policy');account=accountData;policy=policyData;}$('accountStatus').textContent=account.betaOne?'FREE BETA':account.signedIn?'SIGNED IN':'PREVIEW';
+let account=null,claimId=null,claimReport=null,busy=false;
+async function refreshAccount(){try{const r=await fetch('/api/account',{cache:'no-store'});if(!r.ok)throw Error();account=await r.json();$('accountStatus').textContent=account.betaOne?'FREE BETA':account.signedIn?'SIGNED IN':'PREVIEW';
  $('landingAccess').textContent=account.betaOne?'Free public beta · No sign-up needed':'Free preview · No Shopify credentials needed';
  $('freeTitle').textContent=account.betaOne?'Free public beta':'Free';
  $('freeDescription').textContent=account.betaOne?'Unlimited previews and exports':'Unlimited previews · One real export after sign-in';
@@ -82,7 +82,7 @@ async function refreshAccount(){try{const bootstrap=window.__SAFEPRICE_BOOTSTRAP
  $('adminLink').hidden=!account.admin;
  if(account.adminSetupId){$('adminSetup').textContent='Your admin setup ID: '+account.adminSetupId;$('adminSetup').hidden=false;}
  $('feedbackNav').hidden=$('feedbackLauncher').hidden=$('analyticsPreference').hidden=$('exportFeedback').hidden=$('pilotFeedback').hidden=!account.insightsAvailable;if(account.insightsAvailable&&location.hash==='#feedback')openDialog($('feedback'));
- if(!analyticsInitialized){analyticsInitialized=true;$('analyticsConsent').checked=initAnalytics(!!account.insightsAvailable);$('analyticsChoice').hidden=!account.insightsAvailable||hasAnalyticsPreference();}}catch{account=null;policy=null;}sync();}
+ if(!analyticsInitialized){analyticsInitialized=true;$('analyticsConsent').checked=initAnalytics(!!account.insightsAvailable);$('analyticsChoice').hidden=!account.insightsAvailable||hasAnalyticsPreference();}}catch{account=null;}sync();}
 
 const loadVersion={catalog:0,supplier:0};
 function resetPriceSettings(){ for(const [id,value] of Object.entries({locale:'plain',currency:'',priceMode:'retail',target:'price',markup:'25',threshold:'30'}))$(id).value=value; }
@@ -296,19 +296,18 @@ $('downloadManifest').onclick=()=>{
 $('recoveryManifest').addEventListener('change',async()=>{
  recoveryManifest=null;recoveryResult=null;$('recoveryReport').replaceChildren();$('recoveryManifestStatus').textContent='';updateRecoveryControls();
  const file=$('recoveryManifest').files[0];if(!file)return;
- try{if(!policy?.capabilities?.recovery)throw Error('Recovery policy is unavailable. Refresh the page and try again.');if(file.size>policy.limits.recoveryFileBytes)throw Error('Manifest must be 10 MB or smaller.');const value=JSON.parse(await file.text());if(value?.schema!=='safeprice-recovery-v1'||value?.version!==1||!value.operationId)throw Error('This is not a supported SafePrice recovery manifest.');if(!Array.isArray(value.update?.rows)||value.update.rows.length>policy.limits.recoveryRows)throw Error('This recovery operation exceeds the current row limit.');recoveryManifest=value;$('recoveryManifestStatus').textContent='Manifest ready · '+value.operationId;}
+ try{if(file.size>10*1024*1024)throw Error('Manifest must be 10 MB or smaller.');const value=JSON.parse(await file.text());if(value?.schema!=='safeprice-recovery-v1'||value?.version!==1||!value.operationId)throw Error('This is not a supported SafePrice recovery manifest.');recoveryManifest=value;$('recoveryManifestStatus').textContent='Manifest ready · '+value.operationId;}
  catch(error){$('recoveryManifestStatus').textContent=error.message;}updateRecoveryControls();
 });
 $('recoveryCatalogue').addEventListener('change',async()=>{
  recoveryCatalogue=null;recoveryResult=null;$('recoveryReport').replaceChildren();$('recoveryCatalogueStatus').textContent='';updateRecoveryControls();
  const file=$('recoveryCatalogue').files[0];if(!file)return;
- try{if(!policy?.capabilities?.recovery)throw Error('Recovery policy is unavailable. Refresh the page and try again.');if(file.size>policy.limits.recoveryFileBytes)throw Error('Current catalogue must be 10 MB or smaller.');recoveryCatalogue=parseCSV(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));if(recoveryCatalogue.rows.length>policy.limits.recoveryRows)throw Error('The current catalogue exceeds the recovery row limit.');$('recoveryCatalogueStatus').textContent='Catalogue ready · '+recoveryCatalogue.rows.length+' rows';}
+ try{if(file.size>10*1024*1024)throw Error('Current catalogue must be 10 MB or smaller.');recoveryCatalogue=parseCSV(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));$('recoveryCatalogueStatus').textContent='Catalogue ready · '+recoveryCatalogue.rows.length+' rows';}
  catch(error){recoveryCatalogue=null;$('recoveryCatalogueStatus').textContent=error.message;}updateRecoveryControls();
 });
 $('prepareRecovery').onclick=()=>{
  recoveryResult=null;$('recoveryReport').replaceChildren();$('recoveryStatus').textContent='Comparing current values with the saved operation…';updateRecoveryControls();
  try{
-  if(!policy?.capabilities?.recovery||policy.workflow?.recoveryMode!=='local-compare-only')throw Error('Recovery policy is unavailable. Refresh the page and try again.');
   recoveryResult=prepareRecovery(recoveryCatalogue,recoveryManifest);const summary=recoveryResult.summary;
   $('recoveryStatus').textContent=summary.restoreVariantRows+' variant rows can be restored across '+summary.productsReady+' product groups; '+summary.productsAlreadyOriginal+' groups are already at their previous values; '+summary.productsBlocked+' groups are held for review.';
   for(const item of recoveryResult.conflicts){const p=document.createElement('p');p.className='recovery-conflict';p.textContent=item.handle+': '+item.reason;$('recoveryReport').append(p);}

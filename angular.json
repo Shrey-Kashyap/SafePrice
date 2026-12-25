@@ -34,11 +34,6 @@
                 ]
               },
               {
-                "glob": "admin.js",
-                "input": "public",
-                "output": "/"
-              },
-              {
                 "glob": "style.css",
                 "input": "public",
                 "output": "/"
