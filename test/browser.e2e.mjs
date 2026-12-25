@@ -18,7 +18,7 @@ const result={
  acquisition:[{source:'reddit',campaign:'reddit',device:'mobile',sessions:3}],
  issues:[{event:'upload_error',code:'parse',total:2,sessions:1}],blockers:[{stage:'export',reason:'fresh_catalog_missing',total:1,sessions:1}],attempts:[{mode:'real',action:'upload_catalog',total:1,sessions:1}],failures:[{mode:'real',action:'upload_supplier',code:'parse',total:1,sessions:1}],recoveries:[{mode:'real',stage:'review',action:'scan',total:1,sessions:1}],findings:[{severity:'blocked',reason:'duplicate_sku',rows:2,scans:1,sessions:1}],abandonment:[{stage:'map',sessions:2}],
  activity:[{id:'test-session',started_at:now,last_seen:now,source:'reddit',events:2}],
- feedback:[{id:'test-feedback',category:'feature',message:'Please support additional supplier formats.',reply_email:'fixture@example.test',created_at:now,status:'pending',attempts:0}]
+ importOutcomes:[],feedback:[{id:'test-feedback',category:'feature',message:'Please support additional supplier formats.',reply_email:'fixture@example.test',created_at:now,status:'pending',attempts:0}]
 };
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
 const json=(res,data)=>{res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify(data));};
@@ -118,6 +118,17 @@ test('admin mobile: all tabs, scrollable table, filter and modal fit',async()=>w
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/admin-mobile.png'});
 }));
 
+test('real update download offers a consented self-reported import outcome survey',async()=>withPage(1280,850,async page=>{
+ const events=[];page.on('request',r=>{if(r.url().endsWith('/api/insights/events')&&r.method()==='POST')events.push(r.postDataJSON());});
+ const catalogue='Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\\nshirt,Shirt,Size,S,001,20.00\\n';const supplier='SKU,Price\\n001,21.00\\n';const file=(name,contents)=>({name,mimeType:'text/csv',buffer:Buffer.from(contents)});
+ await page.goto(base);await visible(page.locator('#analyticsChoice'));await page.locator('#analyticsAccept').click();
+ await page.locator('#catalog').setInputFiles(file('catalogue.csv',catalogue));await page.locator('#supplier').setInputFiles(file('supplier.csv',supplier));await page.waitForFunction(()=>!document.getElementById('toMap').disabled);
+ await page.locator('#toMap').click();await page.locator('#scan').click();await visible(page.locator('#report'));await page.locator('#toExport').click();await visible(page.locator('#exportStage'));
+ await page.locator('#freshFile').setInputFiles(file('fresh.csv',catalogue));await page.waitForFunction(()=>document.getElementById('freshStatus').textContent.includes('Snapshot matches'));
+ await page.locator('#confirm').check();await enabled(page.locator('#download'));const download=page.waitForEvent('download');await page.locator('#download').click();assert.equal((await download).suggestedFilename(),'safeprice-updated.csv');
+ await visible(page.locator('#importOutcome'));await page.locator('[data-import-tested="yes"]').click();await page.locator('[data-import-result="not_matched"]').click();await page.locator('#importReason').selectOption('missing_products');await enabled(page.locator('#submitImportOutcome'));await page.locator('#submitImportOutcome').click();await page.waitForFunction(()=>document.getElementById('importOutcomeStatus').textContent.includes('recorded'));
+ assert.ok(events.some(e=>e.event==='import_outcome'&&e.mode==='real'&&e.details.tested==='yes'&&e.details.result==='not_matched'&&e.details.reason==='missing_products'));
+}));
 test('uploaded catalogue: real workflow cannot export until the fresh catalogue matches',async()=>withPage(1280,850,async page=>{
  const tracked=[];page.on('request',r=>{if(r.url().endsWith('/api/insights/events')&&r.method()==='POST'){try{tracked.push(r.postDataJSON());}catch{}}});
  const catalogue='Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Shirt,Size,S,001,20.00\n';
