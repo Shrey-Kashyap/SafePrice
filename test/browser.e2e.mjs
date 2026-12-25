@@ -94,7 +94,7 @@ test('sample review, mapping dialogs, safety acknowledgement, update and rollbac
 }));
 test('mobile: tabs reachable, independent dialog, no document overflow, workspace stays intact',async()=>withPage(390,844,async page=>{
  await page.goto(base+'/#tutorial');await visible(page.locator('#view-tutorial'));await checkWidth(page);
- await page.locator('#tutorialNext').click();assert.equal(await page.locator('#tutorialProgress').textContent(),'Step 2 of 4');
+ await page.locator('#tutorialNext').click();assert.equal(await page.locator('#tutorialProgress').textContent(),'Step 2 of 5');
  await page.locator('#tutorialDemo').click();await visible(page.locator('#report'));await checkWidth(page);
  await page.getByRole('tab',{name:'Pricing'}).click();await visible(page.locator('#view-pricing'));await checkWidth(page);
  await page.getByRole('tab',{name:'Workspace'}).click();await visible(page.locator('#report'));await checkWidth(page);

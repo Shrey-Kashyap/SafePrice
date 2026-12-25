@@ -13,6 +13,21 @@ const $=id=>document.getElementById(id);
 const event=(name,details={})=>track(name,details,demo?'sample':catalog||supplier?'real':'unknown');
 let analyticsInitialized=false;
 let tabs;
+let navSequence=0,lastNavAt=0;
+document.addEventListener('click',e=>{
+ const target=e.target.closest('[data-tab],[data-step],#tutorialNext,#tutorialPrev');
+ if(!target||target.disabled)return;
+ const now=Date.now();let from='workspace',to='workspace',control='tab';
+ if(target.hasAttribute('data-tab')){
+  from=tabs?.active||'workspace';to=target.dataset.tab;control='tab';
+ }else if(target.hasAttribute('data-step')){
+  from='step_'+currentStep;to='step_'+Number(target.dataset.step);control='step';
+ }else{
+  from='tutorial';to='tutorial';control=target.id==='tutorialNext'?'tutorial_next':'tutorial_back';
+ }
+ event('nav_click',{from,to,control,sequence:++navSequence,elapsedMs:lastNavAt?Math.max(0,now-lastNavAt):0,clientAt:now});
+ lastNavAt=now;
+},true);
 wireDialogs();
 let coreReady=false;
 let currentStep=1, landingStarted=false;
