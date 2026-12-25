@@ -69,6 +69,29 @@ async function refreshAccount(){try{const r=await fetch('/api/account',{cache:'n
 
 const loadVersion={catalog:0,supplier:0};
 function resetPriceSettings(){ for(const [id,value] of Object.entries({locale:'plain',currency:'',priceMode:'retail',target:'price',markup:'25',threshold:'30'}))$(id).value=value; }
+function renderReadiness({validMapping,incompatibleTarget,validThreshold}){
+ const state={hasFiles:!!(catalog&&supplier),hasReport:!!report,selectedCount:approved.size};
+ const max=maxStep(state);
+ const blocked=report?.results.filter(r=>r.status==='blocked').length||0;
+ const flagged=report?.results.filter(r=>r.status==='review'&&!approved.has(r.id)).length||0;
+ const entries={
+  files:{complete:!!(catalog&&supplier),blocked:false,detail:catalog&&supplier?'Both files are loaded. '+catalog.rows.length+' catalogue rows and '+supplier.rows.length+' supplier rows are ready.':!catalog?'Upload the current Shopify catalogue CSV.':'Add the supplier CSV or Excel file.'},
+  mapping:{complete:!!(catalog&&supplier&&validMapping&&!incompatibleTarget&&validThreshold&&coreReady),blocked:!!(catalog&&supplier&&(!validMapping||incompatibleTarget||!validThreshold)),detail:!(catalog&&supplier)?'Available after both files are loaded.':validMapping&&!incompatibleTarget&&validThreshold&&coreReady?'SKU → '+supplier.header[Number($('sku').value)]+' · value → '+supplier.header[Number($('price').value)]+'.':'Choose different SKU and value columns, confirm the target, and check the threshold.'},
+  review:{complete:!!(report&&approved.size>0),blocked:!!(report&&approved.size===0),detail:!report?'Run the scan to see ready, review and blocked rows.':approved.size?approved.size+' selected · '+flagged+' still flagged · '+blocked+' blocked and excluded.':'No eligible changes selected. Review the results; blocked rows cannot be exported.'},
+  export:{complete:!!(exportPair&&$('confirm').checked),blocked:currentStep===4&&!exportPair,detail:exportPair?$('confirm').checked?'Fresh-file comparison passed and import acknowledgement recorded.':'Fresh-file comparison passed. Read the import notes and acknowledge before downloading.':demo?'The sample snapshot will be checked when you open this step.':currentStep===4?'Fresh catalogue check is required before download.':'Available after at least one eligible change is selected.'}
+ };
+ for(const [id,item] of Object.entries(entries)){
+  const root=document.querySelector('[data-readiness="'+id+'"]');
+  const status=root.querySelector('[data-readiness-status="'+id+'"]');
+  root.querySelector('[data-readiness-detail="'+id+'"]').textContent=item.detail;
+  const active=!item.complete&&!item.blocked&&((id==='files'&&currentStep===1)||(id==='mapping'&&currentStep===2)||(id==='review'&&currentStep===3)||(id==='export'&&currentStep===4));
+  root.dataset.state=item.complete?'complete':item.blocked?'blocked':active?'active':'pending';
+  status.textContent=item.complete?'Complete':item.blocked?'Needs attention':active?'In progress':'Up next';
+  const button=root.querySelector('[data-readiness-go]');
+  button.textContent=item.complete?'Review':'Open';
+  button.disabled=Number(button.dataset.readinessGo)>max;
+ }
+}
 function renderGuidance(){
  const validTarget=['price','cost'].includes($('target').value);
  const validMapping=$('sku').value!==''&&$('price').value!==''&&$('sku').value!==$('price').value&&validTarget;
@@ -89,6 +112,7 @@ function renderGuidance(){
  $('sampleContext').hidden=!demo;
  if(demo&&demoKey)$('sampleName').textContent='Practice: '+sample(demoKey).name;
  $('workspaceTitle').textContent=demo?'Practice workspace':'New price or cost update';
+ renderReadiness({validMapping,incompatibleTarget,validThreshold});
 }
 function invalidate(){clearFresh();report=null;approved.clear();claimId=null;claimReport=null;$('report').hidden=true;$('exportStage').hidden=true;showStep(Math.min(currentStep,catalog&&supplier?2:1),{scroll:false});$('confirm').checked=false;$('download').disabled=true;$('message').textContent='';}
 function update(){$('demo').disabled=$('workspaceDemo').disabled=!coreReady;for(const b of document.querySelectorAll('[data-try-sample]'))b.disabled=!coreReady;const both=!!(catalog&&supplier);$('scan').disabled=!(both&&coreReady);$('toMap').disabled=!both;$('mappingPanel').hidden=!supplier;updateFileStates();showStep(Math.min(currentStep,maxStep({hasFiles:both,hasReport:!!report,selectedCount:approved.size})),{scroll:false});}
@@ -181,7 +205,7 @@ refreshTemplates();
 $('ai').onclick=()=>{event('ai_interest');$('aiStatus').textContent='Local AI is not enabled in this private beta. Use the suggested or manual mapping.';};
 $('clear').onclick=async()=>{if((catalog||supplier)&&!await confirmDialog($('confirmDialog'),'Clear the current files and review? Saved mappings will remain.','Reset workspace'))return;event('workflow_reset');tabs?.select('workspace');location.reload();};
 
-$('toMap').onclick=()=>showStep(2);$('toExport').onclick=()=>showStep(4);document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>showStep(Number(b.dataset.step)));document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showStep(Number(b.dataset.back)));update();
+$('toMap').onclick=()=>showStep(2);$('toExport').onclick=()=>showStep(4);document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>showStep(Number(b.dataset.step)));document.querySelectorAll('[data-readiness-go]').forEach(b=>b.onclick=()=>showStep(Number(b.dataset.readinessGo)));document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showStep(Number(b.dataset.back)));update();
 $('freshFile').onchange=async()=>{const version=++freshVersion;fresh=null;exportPair=null;rollbackCSV=null;$('confirm').checked=false;$('rollback').disabled=true;sync();try{const file=$('freshFile').files[0];if(!file)throw Error('Select a fresh catalogue.');if(file.size>10*1024*1024)throw Error('Maximum file size: 10 MB.');const data=parseCSV(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));if(version!==freshVersion)return;fresh=data;event('upload_ok',{kind:'fresh',format:'csv',bytes:file.size,rows:data.rows.length,columns:data.header.length});checkFresh();}catch(e){if(version===freshVersion){event('upload_error',{kind:'fresh',code:'parse'});$('freshStatus').textContent=e.message;}}};
 $('rollback').onclick=()=>{if(!rollbackCSV)return;const url=URL.createObjectURL(new Blob([rollbackCSV],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=demo?'SAMPLE-previous-values.csv':'safeprice-previous-values.csv';a.click();event('export_rollback',{rows:exportPair?.rollback.rows.length||0});setTimeout(()=>URL.revokeObjectURL(url),1000);};
 function chooseAnalytics(value){setAnalyticsConsent(value);$('analyticsConsent').checked=value;$('analyticsChoice').hidden=true;if(value){event('step_view',{stage:['upload','map','review','export'][currentStep-1]});}}
