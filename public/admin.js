@@ -45,9 +45,9 @@ function render(){
  table('acquisition',['Source','Campaign','Device','Sessions','Check clicks','Sample clicks','Real scans','Real downloads'],report.acquisition.map(x=>[readable(x.source),readable(x.campaign),readable(x.device),x.sessions,x.upload_intent??0,x.demo_intent??0,x.real_scans??0,x.real_downloads??0]));
  table('issues',['Event','Category','Occurrences','Journeys'],report.issues.map(x=>[readable(x.event),readable(x.code),x.total,x.sessions]));
  table('blockers',['Stage','Why it was blocked','Occurrences','Journeys'],report.blockers.map(x=>[readable(x.stage),readable(x.reason),x.total,x.sessions]));
- table('attempts',['Action users tried','Attempts','Journeys'],report.attempts.map(x=>[readable(x.action),x.total,x.sessions]));
- table('failures',['Action','Failure category','Failures','Journeys'],report.failures.map(x=>[readable(x.action),readable(x.code),x.total,x.sessions]));
- table('recoveries',['Stage','Recovery action','Recoveries','Journeys'],report.recoveries.map(x=>[readable(x.stage),readable(x.action),x.total,x.sessions]));
+ table('attempts',['Mode','Action users tried','Attempts','Journeys'],report.attempts.map(x=>[readable(x.mode),readable(x.action),x.total,x.sessions]));
+ table('failures',['Mode','Action','Failure category','Failures','Journeys'],report.failures.map(x=>[readable(x.mode),readable(x.action),readable(x.code),x.total,x.sessions]));
+ table('recoveries',['Mode','Stage','Recovery action','Recoveries','Journeys'],report.recoveries.map(x=>[readable(x.mode),readable(x.stage),readable(x.action),x.total,x.sessions]));
  table('findings',['Finding severity','Reason','Rows affected','Scans','Journeys'],report.findings.map(x=>[readable(x.severity),readable(x.reason),x.rows,x.scans,x.sessions]));
  bars('abandonment',report.abandonment.map(x=>[readable(x.stage),x.sessions]));
  table('events',['Event','Mode','Count','Sessions'],report.events.map(x=>[readable(x.event),readable(x.mode),x.total,x.sessions]));
