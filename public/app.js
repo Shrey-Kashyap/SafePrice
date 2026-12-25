@@ -141,7 +141,7 @@ async function loadDemo(key='risks'){
  $('priceMode').value=fixture.priceMode;$('target').value=fixture.target;$('markup').value=fixture.markup;
  $('catalog').value='';$('supplier').value='';catalog=parseCSV(fixture.catalogue);supplier=parseCSV(fixture.supplier);mapping();update();run();
 }
-document.querySelectorAll('[data-task-intent]').forEach(button=>button.addEventListener('click',()=>{taskIntent=button.dataset.taskIntent;if(taskIntent==='price'||taskIntent==='cost')$('target').value=taskIntent;document.querySelectorAll('[data-task-intent]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));event('task_intent',{intent:taskIntent});renderGuidance();}));
+document.querySelectorAll('[data-task-intent]').forEach(button=>button.addEventListener('click',()=>{taskIntent=button.dataset.taskIntent;$('target').value=taskIntent==='cost'?'cost':'price';document.querySelectorAll('[data-task-intent]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));event('task_intent',{intent:taskIntent});renderGuidance();}));
 document.querySelector('[data-task-skip]').addEventListener('click',()=>{$('taskPrompt').hidden=true;taskIntent=null;});
 function startReal(){event('landing_upload_click');landingStarted=true;showStep(1);}
 $('startCheck').onclick=startReal;
