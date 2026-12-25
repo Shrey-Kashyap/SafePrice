@@ -508,3 +508,7 @@ button:not(:disabled):active{transform:translateY(0) scale(.985)}
  .panel.stage:not([hidden]),.readiness-list li[data-state=complete] .readiness-index{animation:none}
  button,.readiness-list li{transition:none!important}
 }
+
+/* Final accessibility and density pass from UI UX Pro Max guidance. */
+:root{font-size:16px}
+.task-options button,.task-skip,.readiness-open{min-height:44px}
