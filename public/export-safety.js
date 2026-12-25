@@ -122,11 +122,12 @@ export function prepareExports(catalog,fresh,report,approved){
   }
 
   const variants=oldVariants.map;
+  const productTitle=a.map(({row})=>value(row,title).trim()).find(Boolean)||'';
+  if(!productTitle)throw Error('Missing product title for ' + h + '.');
   for(const {row,i} of a){
    if(isImageOnly(row,sku,report.priceIndex,opt[0].value))continue;
    const label=variantLabel(row,opt);
    if(!value(row,opt[0].value).trim())throw Error('Incomplete variant data for ' + h + ' / ' + label + '.');
-   if(!value(row,title).trim())throw Error('Missing product title for ' + h + '.');
    assertSpreadsheetSafe(updated.rows[i],textIndices,catalog.header,h,label);
    assertSpreadsheetSafe(row,textIndices,catalog.header,h,label);
    const changed=selectedRows.has(i);
@@ -134,12 +135,12 @@ export function prepareExports(catalog,fresh,report,approved){
    projected.push(indices.map(k=>value(updated.rows[i],k)));
    rollback.push(indices.map(k=>value(row,k)));
    footprint.push({
-    handle:h,title:value(row,title),sku:value(row,sku),variant:label,
+    handle:h,title:value(row,title).trim()||productTitle,sku:value(row,sku),variant:label,
     previousValue:value(row,report.priceIndex),proposedValue:value(updated.rows[i][report.priceIndex]),
     changed
    });
   }
-  if(!variants.size||!a[0].row[title].trim())throw Error('Missing product title or variants for ' + h + '.');
+  if(!variants.size)throw Error('Missing variants for ' + h + '.');
  }
  const changedVariantRows=footprint.filter(item=>item.changed).length;
  return {
