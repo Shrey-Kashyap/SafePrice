@@ -203,7 +203,7 @@ test('landing: deep link shows honest proof, sample report matches the preview, 
  await page.locator('#analyticsDecline').click();
  await page.locator('#startCheck').click();await hidden(page.locator('#landing'));await visible(page.locator('#uploadDialog'));await visible(page.locator('#uploadStage'));
  assert.equal(await page.evaluate(()=>document.activeElement.id),'catalog');
- await page.locator('#workspaceDemo').click();await visible(page.locator('#report'));await visible(page.locator('#sampleBadge'));
+ await page.keyboard.press('Escape');await hidden(page.locator('#uploadDialog'));await page.locator('#workspaceDemo').click();await visible(page.locator('#report'));await visible(page.locator('#sampleBadge'));
  assert.deepEqual(await page.locator('#stats strong').allTextContents(),['2','2','1','0']);
  assert.match(await page.locator('#rows tr').filter({hasText:'001'}).textContent(),/129.*12.9.*Zero price or change beyond threshold/);
  await page.locator('#pilotFeedbackButton').click();await visible(page.locator('#feedback'));await page.keyboard.press('Escape');
@@ -323,7 +323,7 @@ test('review filters, SKU search and deltas preserve full-report selection on mo
 }));
 
 test('mapping confirmation shows selected raw values and updates when mapping changes',async()=>withPage(390,844,async page=>{
- await page.goto(base);await page.locator('#startCheck').click();await visible(page.locator('#uploadStage'));
+ await page.goto(base);await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));await visible(page.locator('#uploadStage'));
  await page.locator('.file-help summary').click();await visible(page.locator('.file-help ol'));
  const {sample}=await import('../public/samples.js');const fixture=sample('risks');
  await page.locator('#catalog').setInputFiles({name:'catalogue.csv',mimeType:'text/csv',buffer:Buffer.from(fixture.catalogue)});
