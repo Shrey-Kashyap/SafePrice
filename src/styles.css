@@ -1,0 +1,2 @@
+/* Existing SafePrice design system remains global during component migration. */
+app-root{display:contents}

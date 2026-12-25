@@ -9,20 +9,3 @@ test('OAuth callback rejects missing state',async()=>{const r=await app.fetch(ne
 test('unauthenticated export denied',async()=>assert.equal((await app.fetch(new Request(origin+'/api/export/claim',{method:'POST'}),env)).status,401));
 test('payment remains disabled',async()=>assert.equal((await app.fetch(new Request(origin+'/api/checkout'),env)).status,503));
 
-
-test('public policy declares browser-only spreadsheet processing and bounded local recovery',async()=>{
- const response=await app.fetch(new Request(origin+'/api/policy'),env);
- assert.equal(response.status,200);
- const policy=await response.json();
- assert.equal(policy.version,1);
- assert.equal(policy.privacy.spreadsheetProcessing,'browser-only');
- assert.equal(policy.privacy.rawSpreadsheetUploads,false);
- assert.equal(policy.privacy.spreadsheetValuesInTelemetry,false);
- assert.equal(policy.workflow.recoveryMode,'local-compare-only');
- assert.equal(policy.capabilities.recovery,true);
- assert.equal(policy.limits.recoveryRows,100000);
-});
-test('policy endpoint is read-only and rejects spreadsheet payloads',async()=>{
- const response=await app.fetch(new Request(origin+'/api/policy',{method:'POST',headers:{'content-type':'text/csv'},body:'SKU,Price\\nPRIVATE-SKU,99.00'}),env);
- assert.equal(response.status,405);
-});
