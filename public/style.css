@@ -512,3 +512,42 @@ button:not(:disabled):active{transform:translateY(0) scale(.985)}
 /* Final accessibility and density pass from UI UX Pro Max guidance. */
 :root{font-size:16px}
 .task-options button,.task-skip,.readiness-open{min-height:44px}
+
+/* Accessible commerce palette and decisive CTA hierarchy. */
+:root{--ink:#172a24;--muted:#52645b;--brand:#145b43;--brand-dark:#0d4634;--brand-soft:#e5efe8;--line:#d9dfd5;--surface:#fffefa;--canvas:#f3f1e8;--warning:#9a4b1e;--danger:#a83235;--paper:#f7f5ec;color:var(--ink);background:var(--canvas)}
+body{color:var(--ink);background:var(--canvas)}.app-header,footer{background:#fffefa}
+button:not(.secondary):not(.quiet):not(.icon-button){color:#fff}
+button:not(:disabled):focus-visible,.primary:focus-visible,.secondary:focus-visible{outline:3px solid #2878a8;outline-offset:3px}
+.secondary,#headerSignIn,#signIn{background:#fffefa;color:#172a24;border-color:#cbd5c9}
+.secondary:not(:disabled):hover,#headerSignIn:hover,#signIn:hover{background:#eaf0e8;color:#104c38;border-color:#aebfac}
+.quiet{color:#385247}.stepper button{color:#52645b}.stepper button[aria-current=step]{color:#104c38}
+.task-options button{background:#fffefa;color:#294338}.task-options button[aria-pressed=true]{background:#145b43;color:#fff}
+.readiness-open{background:#f0f1e9;color:#244434}
+.landing-actions #demo{background:#145b43!important;color:#fff!important;border:1px solid #145b43;box-shadow:0 3px 0 #0a392b}
+.landing-actions #demo:hover{background:#0d4634!important;color:#fff!important;transform:translateY(-1px)}
+.landing-actions #startCheck{background:#fffefa!important;color:#145b43!important;border:1px solid #b9c9ba;box-shadow:none}
+.landing-actions #startCheck:hover{background:#eaf0e8!important;color:#104c38!important}
+.tutorial{padding:clamp(20px,3vw,34px);background:#fffefa}.tutorial-intro{max-width:720px;margin-bottom:22px}
+.tutorial-intro h2{font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.045em;color:#172a24;margin:7px 0}
+.tutorial-intro>p:last-child{color:#52645b;max-width:62ch}
+.tutorial-track{gap:16px;padding:13px 15px;background:#f3f4ec;border:1px solid #e0e5d9;border-radius:10px}
+.tutorial-track span{font-weight:750;color:#145b43;white-space:nowrap}.tutorial-track progress{height:7px}
+.tutorial-slide{padding:clamp(20px,3vw,32px) 2px;min-height:240px;animation:sp-tutorial-in .2s ease-out both}
+.tutorial-kicker{display:inline-flex;color:#9a4b1e;font-size:.72rem;font-weight:800;letter-spacing:.13em;margin-bottom:12px}
+.tutorial-slide h3{font-size:clamp(1.35rem,2.6vw,1.8rem);letter-spacing:-.04em;color:#172a24;max-width:28ch;margin:0 0 14px}
+.tutorial-slide>p{max-width:76ch;color:#52645b;line-height:1.7;margin:15px 0}
+.tutorial-example{gap:9px}.tutorial-example span{background:#e8f0e8;border:1px solid #d3e0d2;color:#174b37;border-radius:8px;padding:10px 13px;font-size:.85rem}
+.tutorial-example .review{background:#fff2e8;border-color:#efd1b7;color:#91451e}.tutorial-example .blocked{background:#fbeeee;border-color:#edcaca;color:#a83235}
+.tutorial-tip{border-left:3px solid #c45b2d;background:#faf4ec;padding:12px 15px;border-radius:0 8px 8px 0;font-size:.88rem}
+.tutorial-controls{align-items:center;border-top:1px solid #e3e6dd;padding-top:17px}.tutorial-controls #tutorialNext{margin-left:auto}
+.recovery-tool{background:#f7f5ec;border-color:#d9dfd5}.recovery-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:20px}
+.recovery-heading h2{font-size:1.3rem;letter-spacing:-.03em;color:#172a24;margin:5px 0 7px}.recovery-heading p:last-child{max-width:65ch;color:#52645b}
+.recovery-local{font-size:.68rem;font-weight:800;letter-spacing:.1em;color:#145b43;background:#e5efe8;border:1px solid #cbdccc;border-radius:6px;padding:7px 9px;white-space:nowrap}
+.recovery-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.recovery-inputs label{background:#fffefa;border:1px solid #d9dfd5;border-radius:10px;padding:15px}.recovery-inputs small{font-weight:400;line-height:1.5}
+.recovery-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.recovery-status{margin-top:15px;padding:12px 14px;border-radius:8px;background:#eaf0e8;color:#244b37;font-size:.88rem}
+.recovery-report{display:grid;gap:7px;margin-top:10px}.recovery-conflict{margin:0;padding:10px 12px;background:#fff0e8;border:1px solid #edc8b1;border-radius:8px;color:#8f431e;font-size:.84rem}
+#manifestStatus{margin:8px 0 12px;max-width:720px;font-size:.83rem}
+@keyframes sp-tutorial-in{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.tutorial{padding:18px 15px}.tutorial-track{align-items:flex-start;flex-direction:column;gap:8px}.tutorial-track progress{max-width:none}.tutorial-slide{min-height:0;padding:20px 0}.tutorial-controls{display:grid;grid-template-columns:1fr 1fr}.tutorial-controls #tutorialNext{margin:0}.tutorial-controls #tutorialDemo{grid-column:1/-1}.recovery-heading{display:block}.recovery-local{display:inline-flex;margin-top:8px}.recovery-inputs{grid-template-columns:1fr}.recovery-actions>*{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.tutorial-slide{animation:none}}

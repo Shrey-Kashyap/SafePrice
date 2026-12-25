@@ -1,6 +1,6 @@
 import {initTabs,openDialog,wireDialogs,confirmDialog} from './ui.js';
 import {initAnalytics,setAnalyticsConsent,hasAnalyticsPreference,currentAnalyticsSession,track,scanMetrics} from './telemetry.js';
-import {prepareExports} from './export-safety.js';
+import {prepareExports,prepareRecovery} from './export-safety.js';
 import {maxStep,resolveStep,nextActions} from './workflow.js';
 import {sample} from './samples.js';
 import {initChallenge} from './challenge.js';
@@ -13,6 +13,21 @@ const $=id=>document.getElementById(id);
 const event=(name,details={})=>track(name,details,demo?'sample':catalog||supplier?'real':'unknown');
 let analyticsInitialized=false;
 let tabs;
+let navSequence=0,lastNavAt=0;
+document.addEventListener('click',e=>{
+ const target=e.target.closest('[data-tab],[data-step],#tutorialNext,#tutorialPrev');
+ if(!target||target.disabled)return;
+ const now=Date.now();let from='workspace',to='workspace',control='tab';
+ if(target.hasAttribute('data-tab')){
+  from=tabs?.active||'workspace';to=target.dataset.tab;control='tab';
+ }else if(target.hasAttribute('data-step')){
+  from='step_'+currentStep;to='step_'+Number(target.dataset.step);control='step';
+ }else{
+  from='tutorial';to='tutorial';control=target.id==='tutorialNext'?'tutorial_next':'tutorial_back';
+ }
+ event('nav_click',{from,to,control,sequence:++navSequence,elapsedMs:lastNavAt?Math.max(0,now-lastNavAt):0,clientAt:now});
+ lastNavAt=now;
+},true);
 wireDialogs();
 let coreReady=false;
 let currentStep=1, landingStarted=false;
@@ -24,7 +39,7 @@ function updateFileStates(){for(const [id,data] of [['catalog',catalog],['suppli
 
 initializeCore().then(s=>{coreReady=!s.startsWith('Rust core unavailable');$('coreStatus').textContent=coreReady?'Browser processing ready':s;update();});
 let catalog,supplier,report,approved=new Set(),page=0,demo=false,demoKey=null;
-let workbook=null,fresh=null,exportPair=null,rollbackCSV=null,freshVersion=0;
+let workbook=null,fresh=null,exportPair=null,rollbackCSV=null,freshVersion=0,operationManifest=null;
 function clearFresh(){fresh=null;exportPair=null;rollbackCSV=null;freshVersion++;$('freshFile').value='';$('freshStatus').textContent='Awaiting fresh export';$('rollback').disabled=true;$('exportFootprint')?.remove();}
 function renderFootprint(){
  $('exportFootprint')?.remove();
@@ -188,7 +203,7 @@ function render(){
 }
 function sync(){$('reviewSelectionCount').textContent=approved.size+' '+(approved.size===1?'change':'changes')+' selected';$('toExport').disabled=!approved.size;document.querySelector('[data-step="4"]').disabled=!report||!approved.size;$('selection').textContent=approved.size+($('target').value==='cost'?' cost':' price')+' changes selected'+(demo?' · sample data only':'');$('download').disabled=busy||!exportPair||!approved.size||!$('confirm').checked||(!demo&&!account?.betaOne&&!account?.freeExport&&!claimId);$('signIn').hidden=demo||account?.betaOne||account?.signedIn!==false;$('creditStatus').textContent=demo?'Sample exports are free.':account?.betaOne?'Unlimited free exports during Beta One.':account?.freeExport?'One free export available.':claimId?'Export request reserved; retry if download does not start.':account?.signedIn?'Free export used. Paid checkout is coming soon.':'Sign in to claim your free export.';renderGuidance();}
 $('confirm').onchange=()=>{event('confirmation_changed',{confirmed:$('confirm').checked});if($('confirm').checked)event('stage_recovered',{stage:'export',action:'confirm'});sync();};$('filter').onchange=()=>{page=0;render();};$('skuSearch').oninput=()=>{page=0;render();};$('clearReviewFilters').onclick=()=>{$('skuSearch').value='';$('filter').value='all';page=0;render();$('skuSearch').focus();};$('prev').onclick=()=>{page--;render();};$('next').onclick=()=>{page++;render();};$('select').onclick=()=>{exportPair=null;rollbackCSV=null;$('rollback').disabled=true;claimId=null;claimReport=null;approved=new Set(report.results.filter(r=>r.status==='ready').map(r=>r.id));$('confirm').checked=false;render();checkFresh();};
-$('download').onclick=async()=>{if(busy)return;event('action_attempt',{action:'download_update'});busy=true;sync();try{const current=report;const pair=exportPair;if(!pair)throw Error('Verify the fresh catalogue first.');const csv=toCSV(pair.update);if(!demo){if(!claimId||claimReport!==current){claimId=crypto.randomUUID();claimReport=current;}const response=await fetch('/api/export/claim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({requestId:claimId})});if(!response.ok){const error=await response.json();throw Error(error.error||'Unable to claim export');}if(current!==report||pair!==exportPair)throw Error('Report changed during export.');const granted=await response.json();account={...account,betaOne:!!granted.betaOne,freeExport:!!granted.betaOne};}const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=demo?'SAMPLE-safeprice.csv':'safeprice-updated.csv';a.click();event('export_update',{rows:pair.update.rows.length});event('stage_recovered',{stage:'export',action:'confirm'});$('feedbackPrompt').textContent='Did this export solve your problem? Tell us what could be better.';rollbackCSV=toCSV(pair.rollback);$('rollback').disabled=false;if(!demo){claimId=null;claimReport=null;}setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){event('export_error',{code:'download'});event('action_failed',{action:'download_update',code:'download'});$('message').textContent=e.message;}finally{busy=false;sync();}};
+$('download').onclick=async()=>{if(busy)return;event('action_attempt',{action:'download_update'});busy=true;sync();try{const current=report;const pair=exportPair;if(!pair)throw Error('Verify the fresh catalogue first.');const csv=toCSV(pair.update);if(!demo){if(!claimId||claimReport!==current){claimId=crypto.randomUUID();claimReport=current;}const response=await fetch('/api/export/claim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({requestId:claimId})});if(!response.ok){const error=await response.json();throw Error(error.error||'Unable to claim export');}if(current!==report||pair!==exportPair)throw Error('Report changed during export.');const granted=await response.json();account={...account,betaOne:!!granted.betaOne,freeExport:!!granted.betaOne};}const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=demo?'SAMPLE-safeprice.csv':'safeprice-updated.csv';a.click();event('export_update',{rows:pair.update.rows.length});event('stage_recovered',{stage:'export',action:'confirm'});$('feedbackPrompt').textContent='Did this export solve your problem? Tell us what could be better.';rollbackCSV=toCSV(pair.rollback);$('rollback').disabled=false;operationManifest=demo?null:{schema:'safeprice-recovery-v1',version:1,operationId:crypto.randomUUID(),update:pair.update,previous:pair.rollback};$('downloadManifest').disabled=demo;if(!demo){claimId=null;claimReport=null;}setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){event('export_error',{code:'download'});event('action_failed',{action:'download_update',code:'download'});$('message').textContent=e.message;}finally{busy=false;sync();}};
 
 const templateKey='safeprice.mapping.v1';
 const sampleCta=$('demo'),realCta=$('startCheck');
@@ -244,6 +259,46 @@ $('feedbackForm').addEventListener('submit',async e=>{
 });
 $('buy').onclick=()=>{$('creditStatus').textContent='PayPal checkout is not activated for this beta.';};
 
+
+let recoveryManifest=null,recoveryCatalogue=null,recoveryResult=null;
+function updateRecoveryControls(){$('prepareRecovery').disabled=!(recoveryManifest&&recoveryCatalogue);$('downloadRecovery').disabled=!(recoveryResult&&recoveryResult.file.rows.length);}
+$('downloadManifest').onclick=()=>{
+ if(!operationManifest)return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify(operationManifest)],{type:'application/json'}));
+ const link=document.createElement('a');link.href=url;link.download='safeprice-recovery-manifest.json';link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $('manifestStatus').textContent='Recovery manifest downloaded. Store it securely with the update files; it contains product identifiers and previous/proposed values.';
+};
+$('recoveryManifest').addEventListener('change',async()=>{
+ recoveryManifest=null;recoveryResult=null;$('recoveryReport').replaceChildren();$('recoveryManifestStatus').textContent='';updateRecoveryControls();
+ const file=$('recoveryManifest').files[0];if(!file)return;
+ try{if(file.size>10*1024*1024)throw Error('Manifest must be 10 MB or smaller.');const value=JSON.parse(await file.text());if(value?.schema!=='safeprice-recovery-v1'||value?.version!==1||!value.operationId)throw Error('This is not a supported SafePrice recovery manifest.');recoveryManifest=value;$('recoveryManifestStatus').textContent='Manifest ready · '+value.operationId;}
+ catch(error){$('recoveryManifestStatus').textContent=error.message;}updateRecoveryControls();
+});
+$('recoveryCatalogue').addEventListener('change',async()=>{
+ recoveryCatalogue=null;recoveryResult=null;$('recoveryReport').replaceChildren();$('recoveryCatalogueStatus').textContent='';updateRecoveryControls();
+ const file=$('recoveryCatalogue').files[0];if(!file)return;
+ try{if(file.size>10*1024*1024)throw Error('Current catalogue must be 10 MB or smaller.');recoveryCatalogue=parseCSV(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));$('recoveryCatalogueStatus').textContent='Catalogue ready · '+recoveryCatalogue.rows.length+' rows';}
+ catch(error){recoveryCatalogue=null;$('recoveryCatalogueStatus').textContent=error.message;}updateRecoveryControls();
+});
+$('prepareRecovery').onclick=()=>{
+ recoveryResult=null;$('recoveryReport').replaceChildren();$('recoveryStatus').textContent='Comparing current values with the saved operation…';updateRecoveryControls();
+ try{
+  recoveryResult=prepareRecovery(recoveryCatalogue,recoveryManifest);const summary=recoveryResult.summary;
+  $('recoveryStatus').textContent=summary.restoreVariantRows+' variant rows can be restored across '+summary.productsReady+' product groups; '+summary.productsAlreadyOriginal+' groups are already at their previous values; '+summary.productsBlocked+' groups are held for review.';
+  for(const item of recoveryResult.conflicts){const p=document.createElement('p');p.className='recovery-conflict';p.textContent=item.handle+': '+item.reason;$('recoveryReport').append(p);}
+  if(!summary.restoreVariantRows)$('recoveryStatus').textContent+=' No recovery CSV is needed or safe to generate.';
+ }catch(error){$('recoveryStatus').textContent=error.message;recoveryResult=null;}
+ updateRecoveryControls();
+};
+$('downloadRecovery').onclick=()=>{
+ if(!recoveryResult?.file.rows.length)return;
+ const url=URL.createObjectURL(new Blob([toCSV(recoveryResult.file)],{type:'text/csv;charset=utf-8'}));
+ const link=document.createElement('a');link.href=url;link.download='safeprice-reviewed-recovery.csv';link.click();
+ $('recoveryStatus').textContent+=' Recovery CSV prepared locally. Review Shopify’s import preview; SafePrice does not import it.';
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+
 const tutorialSlides=[...document.querySelectorAll('.tutorial-slide')];
 let tutorialStep=0;
 function showTutorial(){
@@ -257,7 +312,7 @@ $('tutorialPrev').onclick=()=>{tutorialStep=Math.max(0,tutorialStep-1);showTutor
 $('tutorialNext').onclick=()=>{if(tutorialStep===tutorialSlides.length-1){tabs.select('workspace');showStep(1);return;}tutorialStep++;showTutorial();};
 $('tutorialDemo').onclick=()=>void loadDemo();
 tabs=initTabs(document.querySelector('.app-nav'),{aliases:{terms:'privacy',refunds:'privacy'},onChange:key=>{
- if(key==='tutorial'){ $('tutorial').querySelector('details').open=true;event('tutorial_open'); }
+ if(key==='tutorial'){ $('tutorial').scrollIntoView({block:'start'});event('tutorial_open'); }
  if(key==='pricing'){ $('pricing').querySelector('details').open=true;event('pricing_view'); }
  if(key==='privacy'&&['#terms','#refunds'].includes(location.hash))document.querySelector(location.hash+' details').open=true;
 }});

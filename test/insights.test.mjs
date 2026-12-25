@@ -22,3 +22,11 @@ test('AI and guide referrals use fixed coarse sources and sample events reject a
  assert(!validEvent({...base(),event:'sample_template_click',details:{template:'private supplier'}}));
  assert(!validEvent({...base(),event:'challenge_reveal',details:{check:'private SKU'}}));
 });
+
+test('navigation telemetry records an ordered, timestamped journey without arbitrary labels',()=>{
+ const details={from:'workspace',to:'step_2',control:'step',sequence:2,elapsedMs:1450,clientAt:Date.now()};
+ assert(validEvent({...base(),event:'nav_click',details}));
+ assert(!validEvent({...base(),event:'nav_click',details:{...details,sku:'private'}}));
+ assert(!validEvent({...base(),event:'nav_click',details:{...details,to:'private page'}}));
+ assert(!validEvent({...base(),event:'nav_click',details:{...details,sequence:-1}}));
+});
