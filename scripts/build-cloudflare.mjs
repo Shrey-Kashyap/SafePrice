@@ -1,21 +1,69 @@
 import {cp,mkdir,readFile,writeFile,rm,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
 import {seoHead,robotsTxt,sitemapXml} from '../worker/seo.js';
-const out='dist/cloudflare';await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});await cp('public',out,{recursive:true});
-let html=await readFile(out+'/index.html','utf8');
-html=html.replace('Sign-in is provided by ChatGPT; SafePrice stores only the site-scoped account identifier, export request identifier and claim timestamp to enforce one free export.','When enabled, Google sign-in uses your account identifier; we store the identifier, session token hash and expiry, and export claim records when the free beta is off.').replace('ChatGPT Sites hosts this page','Cloudflare hosts this page').replace('https://openai.com/policies/privacy-policy/','https://www.cloudflare.com/privacypolicy/').replace('https://openai.com/policies/chatgpt-sites-terms/','https://www.cloudflare.com/terms/')
-.replace('/signin-with-chatgpt?return_to=/','/auth/google').replace('Sign in with ChatGPT','Continue with Google').replace('<span class="tag" id="accountStatus">','<form method="POST" action="/auth/logout" id="logout" hidden><button class="secondary" type="submit">Sign out</button></form><a id="headerSignIn" href="/auth/google" hidden>Continue with Google</a><span class="tag" id="accountStatus">');
-html=html.replace('</head>',seoHead()+'</head>');
+
+const out='dist/cloudflare';
+await rm(out,{recursive:true,force:true});
+const angular=spawnSync('npx',['ng','build','--configuration','production'],{stdio:'inherit'});
+if(angular.status!==0)throw new Error('Angular production build failed');
+await mkdir(out,{recursive:true});
+await cp('dist/angular/browser',out,{recursive:true});
+
+// Render standalone component templates into the initial response. Angular
+// replaces this accessible static shell when it bootstraps in the browser.
+const componentFiles=[];
+async function walk(dir){
+ for(const entry of await readdir(dir,{withFileTypes:true})){
+  const path=dir+'/'+entry.name;
+  if(entry.isDirectory())await walk(path);
+  else if(entry.name.endsWith('.component.ts'))componentFiles.push(path);
+ }
+}
+await walk('src/app/components');
+const components=new Map();
+for(const file of componentFiles){
+ const source=await readFile(file,'utf8');
+ const selector=source.match(/selector:\s*'([^']+)'/)?.[1];
+ const template=source.match(/templateUrl:\s*'([^']+)'/)?.[1];
+ if(!selector||!template)throw new Error('Invalid standalone component metadata: '+file);
+ components.set(selector,await readFile(file.slice(0,file.lastIndexOf('/')+1)+template,'utf8'));
+}
+async function render(template,stack=[]){
+ const tag=/<(sp-[a-z0-9-]+)\s*\/>/g;
+ let output='',last=0,match;
+ while((match=tag.exec(template))){
+  output+=template.slice(last,match.index);
+  const selector=match[1],child=components.get(selector);
+  if(!child)throw new Error('Unknown component selector '+selector);
+  if(stack.includes(selector))throw new Error('Recursive component '+[...stack,selector].join(' -> '));
+  output+=await render(child,[...stack,selector]);
+  last=tag.lastIndex;
+ }
+ return output+template.slice(last);
+}
+const appTemplate=await readFile('src/app/app.component.html','utf8');
+const staticApp=await render(appTemplate,['app-root']);
+let html=await readFile('public/index.html','utf8');
+html=html.replace(/<link rel="stylesheet" href="style\.css[^"]*">/,'');
+html=html.replace(/<script defer src="vendor\/exceljs\.min\.js"><\/script>/,'');
+html=html.replace(/<script type="module" src="app\.js"><\/script>/,'');
+const angularHtml=await readFile('dist/angular/browser/index.html','utf8');
+const css=[...angularHtml.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"[^>]*>/g)].map(m=>m[1]);
+const mainTag=angularHtml.match(/<script\b[^>]*type="module"[^>]*><\/script>/)?.[0];
+const main=mainTag?.match(/\bsrc="([^"]+)"/)?.[1];
+if(!main)throw new Error('Angular entry bundle missing from production output');
+html=html.replace('</head>',css.map(href=>'<link rel="stylesheet" href="'+href+'">').join('')+seoHead()+'</head>');
+html=html.replace(/<body([^>]*)>[\s\S]*?<\/body>/,'<body$1><app-root>'+staticApp+'</app-root><script type="module" src="'+main+'"></script></body>');
 await writeFile(out+'/index.html',html);
+const adminPath=out+'/admin.html';
+let admin=await readFile(adminPath,'utf8');
+admin=admin.replace('src="/admin.js"','src="/legacy/admin.js"').replace('src="admin.js"','src="/legacy/admin.js"');
+await writeFile(adminPath,admin);
 await writeFile(out+'/robots.txt',robotsTxt());
 await writeFile(out+'/sitemap.xml',sitemapXml());
-let js=await readFile(out+'/app.js','utf8');
-js=js.replace("$('signIn').hidden=demo||account?.betaOne||account?.signedIn!==false","$('signIn').hidden=demo||account?.betaOne||!account?.authEnabled||account.signedIn; $('logout').hidden=!account?.signedIn; $('headerSignIn').hidden=!account?.authEnabled||account.signedIn; $('exportHelp').hidden=demo||account?.betaOne||account?.signedIn||!account?.authEnabled");
-await writeFile(out+'/app.js',js);
 
-// Publish one content-addressed asset graph so a new HTML revision cannot load
-// cached modules from an earlier release. Keep the old unversioned paths for
-// compatibility; all generated pages use the versioned graph.
+// Publish one content-addressed asset graph for immutable browser caching.
 const files=[];
 async function collect(dir,prefix=''){
  for(const entry of await readdir(dir,{withFileTypes:true})){
@@ -25,7 +73,7 @@ async function collect(dir,prefix=''){
  }
 }
 await collect(out);
-const assets=files.filter(f=>/\.(?:js|css)$/.test(f)).sort();
+const assets=files.filter(file=>/\.(?:js|css)$/.test(file)).sort();
 const digest=createHash('sha256');
 for(const file of assets)digest.update(file+'\0').update(await readFile(out+'/'+file)).update('\0');
 const version=digest.digest('hex').slice(0,20);
@@ -36,11 +84,11 @@ for(const file of assets){
  await cp(out+'/'+file,destination);
 }
 const assetSet=new Set(assets);
-for(const file of files.filter(f=>f.endsWith('.html'))){
- const document=await readFile(out+'/'+file,'utf8');
- const revised=document.replace(/\b(src|href)="(\/?[^"]+\.(?:js|css))"/g,(original,attr,path)=>{
-  const asset=path.replace(/^\//,'');
+for(const file of files.filter(file=>file.endsWith('.html'))){
+ const path=out+'/'+file,document=await readFile(path,'utf8');
+ const revised=document.replace(/\b(src|href)="(\/?[^"]+\.(?:js|css))"/g,(original,attr,url)=>{
+  const asset=url.replace(/^\//,'');
   return assetSet.has(asset)?attr+'="/assets/'+version+'/'+asset+'"':original;
  });
- if(revised!==document)await writeFile(out+'/'+file,revised);
+ if(revised!==document)await writeFile(path,revised);
 }
