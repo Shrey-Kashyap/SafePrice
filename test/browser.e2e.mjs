@@ -120,7 +120,7 @@ test('admin mobile: all tabs, scrollable table, filter and modal fit',async()=>w
 
 test('real update download offers a consented self-reported import outcome survey',async()=>withPage(1280,850,async page=>{
  const events=[];page.on('request',r=>{if(r.url().endsWith('/api/insights/events')&&r.method()==='POST')events.push(r.postDataJSON());});
- const catalogue='Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\\nshirt,Shirt,Size,S,001,20.00\\n';const supplier='SKU,Price\\n001,21.00\\n';const file=(name,contents)=>({name,mimeType:'text/csv',buffer:Buffer.from(contents)});
+ const catalogue='Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Shirt,Size,S,001,20.00\n';const supplier='SKU,Price\n001,21.00\n';const file=(name,contents)=>({name,mimeType:'text/csv',buffer:Buffer.from(contents)});
  await page.goto(base);await visible(page.locator('#analyticsChoice'));await page.locator('#analyticsAccept').click();
  await page.locator('#catalog').setInputFiles(file('catalogue.csv',catalogue));await page.locator('#supplier').setInputFiles(file('supplier.csv',supplier));await page.waitForFunction(()=>!document.getElementById('toMap').disabled);
  await page.locator('#toMap').click();await page.locator('#scan').click();await visible(page.locator('#report'));await page.locator('#toExport').click();await visible(page.locator('#exportStage'));
