@@ -38,7 +38,8 @@ export function cents(raw){
   return Number(whole)*100+Number(frac.padEnd(2,'0'));
 }
 const money=n=>(n/100).toFixed(2);
-export function scan(catalog,supplier,skuColumn,priceColumn,threshold=30,target='price'){\n  const field=target==='cost'?'cost':'price';
+export function scan(catalog,supplier,skuColumn,priceColumn,threshold=30,target='price'){
+  const field=target==='cost'?'cost':'price';
   const cs=column(catalog.header,['variant sku','sku']), cp=column(catalog.header,target==='cost'?['cost per item','variant cost','cost']:['variant price','price']);
   const handle=column(catalog.header,['handle','url handle']);
   if(cs<0||cp<0||handle<0)throw Error('Shopify export requires Handle, SKU and the selected Price or Cost column.');
