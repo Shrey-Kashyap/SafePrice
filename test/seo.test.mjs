@@ -75,6 +75,7 @@ test('GEO guide pages are static, individually canonical, linked and actionable 
   assert.ok(html.includes('href="'+path+'"'));
   assert.ok(guide.includes('rel="canonical" href="'+PUBLIC_ORIGIN+path+'"'));
   assert.match(guide,/<h1>[^<]+<\/h1>/);
+  assert.match(guide,/<meta name="robots" content="index,follow">/);
   assert.match(guide,/help\.shopify\.com/);
   assert.match(guide,/href="\/?\?utm_source=guide#templates"/);
   assert.doesNotMatch(guide,/<script\b/);
