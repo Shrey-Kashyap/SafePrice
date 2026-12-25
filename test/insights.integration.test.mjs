@@ -25,7 +25,7 @@ test('feedback persists without email config, deduplicates and rejects ID confli
 test('feedback provider failure is durable; retry from authorized admin succeeds; fixed recipient, no duplicate sends',async(t)=>{const {request,sql,env,login}=fixture();Object.assign(env,{FEEDBACK_EMAIL:'owner@example.test',FEEDBACK_FROM:'safeprice@example.test',RESEND_API_KEY:'test'});let calls=0;const payloads=[];t.mock.method(globalThis,'fetch',async(url,opts)=>{calls++;assert.equal(url,'https://api.resend.com/emails');payloads.push(JSON.parse(opts.body));assert.match(opts.headers['idempotency-key'],/^safeprice-feedback-/);return new Response('',{status:calls===1?500:200});});const form=fb({replyEmail:'merchant@example.test'});assert.deepEqual(await(await request('/api/insights/feedback',form)).json(),{saved:true,delivery:'failed'});assert.equal(sql.prepare('SELECT count(*) n FROM feedback').get().n,1);assert.equal((await request('/api/admin/retry-feedback',{id:form.id})).status,403);const admin=await login('admin');assert.deepEqual(await(await request('/api/admin/retry-feedback',{id:form.id},admin)).json(),{delivery:'sent'});assert.deepEqual(await(await request('/api/admin/retry-feedback',{id:form.id},admin)).json(),{delivery:'sent'});assert.equal(calls,2);assert.deepEqual(payloads[0].to,['owner@example.test']);assert.equal(payloads[0].reply_to,'merchant@example.test');assert.equal(sql.prepare('SELECT attempts FROM feedback_delivery').get().attempts,2);});
 test('feedback validation, rate limiting and cross-origin checks',async()=>{const {request,env,sql}=fixture();assert.equal((await request('/api/insights/feedback',fb({message:'short'}))).status,400);assert.equal((await request('/api/insights/feedback',fb(),{origin:'https://other.test'})).status,403);env.FEEDBACK_LIMIT={limit:async()=>({success:false})};assert.equal((await request('/api/insights/feedback',fb())).status,429);assert.equal(sql.prepare('SELECT count(*) n FROM feedback').get().n,0);});
 test('retention removes expired events, sessions, visitors, feedback, deliveries and auth sessions',async()=>{const {request,sql,env,login}=fixture();await request('/api/insights/events',evt());await request('/api/insights/feedback',fb());await login('admin');await purge(env.DB,Date.now()+366*86400000);for(const table of ['analytics_events','analytics_sessions','analytics_visitors','feedback','feedback_delivery','sessions'])assert.equal(sql.prepare('SELECT count(*) n FROM '+table).get().n,0,table);});
-test('production build contains admin and beta UI assets, optional analytics, no hardcoded provider key',()=>{const html=readFileSync('dist/cloudflare/index.html','utf8'),js=readFileSync('dist/cloudflare/app.js','utf8');assert.match(html,/future-overlay/);assert.match(html,/Coming soon/);assert.match(html,/analyticsConsent/);assert.match(html,/feedbackForm/);assert.match(html,/\/auth\/google/);assert.match(js,/account\?\.betaOne/);assert.match(readFileSync('dist/cloudflare/admin.html','utf8'),/Beta insights/);});
+test('production build contains admin and beta UI assets, optional analytics, no hardcoded provider key',()=>{const html=readFileSync('dist/cloudflare/index.html','utf8'),js=readFileSync('dist/cloudflare/app.js','utf8');assert.match(html,/class="future-plan"/);assert.match(html,/Coming soon/);assert.match(html,/analyticsConsent/);assert.match(html,/feedbackForm/);assert.match(html,/\/auth\/google/);assert.match(js,/account\?\.betaOne/);assert.match(readFileSync('dist/cloudflare/admin.html','utf8'),/Beta insights/);});
 test('browser telemetry opt-in through actual Worker + SQLite, revocation stops new events',async(t)=>{
  const {sql,env}=fixture();
  const saved=new Map(),session=new Map();
@@ -50,4 +50,17 @@ test('acquisition shows distinct consented sessions by CTA, channel and real out
  const s=await(await request('/api/admin/summary',undefined,await login('admin'))).json();
  assert.deepEqual(s.acquisition.find(x=>x.source==='x'),{source:'x',campaign:'x_safety',device:'mobile',sessions:1,upload_intent:1,demo_intent:0,real_scans:0,real_downloads:1});
  assert.deepEqual(s.acquisition.find(x=>x.source==='reddit'),{source:'reddit',campaign:'reddit',device:'mobile',sessions:1,upload_intent:0,demo_intent:1,real_scans:0,real_downloads:0});
+});
+
+test('security headers are applied consistently to API, authentication and static responses',async()=>{
+ const {request}=fixture();
+ for(const path of ['/api/account','/auth/google','/']){
+  const response=await request(path);
+  assert.equal(response.headers.get('strict-transport-security'),'max-age=31536000',path);
+  assert.equal(response.headers.get('x-frame-options'),'DENY',path);
+  assert.equal(response.headers.get('x-content-type-options'),'nosniff',path);
+  assert.equal(response.headers.get('referrer-policy'),'no-referrer',path);
+  assert.equal(response.headers.get('permissions-policy'),'camera=(), microphone=(), geolocation=(), payment=()',path);
+  assert.match(response.headers.get('content-security-policy')||'',/frame-ancestors 'none'/,path);
+ }
 });
