@@ -157,7 +157,7 @@ test('admin mobile: all tabs, scrollable table, filter and modal fit',async()=>w
 test('real update download offers a consented self-reported import outcome survey',async()=>withPage(1280,850,async page=>{
  const events=[];page.on('request',r=>{if(r.url().endsWith('/api/insights/events')&&r.method()==='POST')events.push(r.postDataJSON());});
  const catalogue='Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Shirt,Size,S,001,20.00\n';const supplier='SKU,Price\n001,21.00\n';const file=(name,contents)=>({name,mimeType:'text/csv',buffer:Buffer.from(contents)});
- await page.goto(base);await visible(page.locator('#analyticsChoice'));await page.locator('#analyticsAccept').click();
+ await page.goto(base);await visible(page.locator('#analyticsChoice'));await page.locator('#analyticsAccept').click();await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));
  await page.locator('#catalog').setInputFiles(file('catalogue.csv',catalogue));await page.locator('#supplier').setInputFiles(file('supplier.csv',supplier));await page.waitForFunction(()=>!document.getElementById('toMap').disabled);
  await page.locator('#toMap').click();await page.locator('#scan').click();await visible(page.locator('#report'));await page.locator('#toExport').click();await visible(page.locator('#exportStage'));
  await page.locator('#freshFile').setInputFiles(file('fresh.csv',catalogue));await page.waitForFunction(()=>document.getElementById('freshStatus').textContent.includes('Snapshot matches'));
@@ -170,7 +170,7 @@ test('uploaded catalogue: real workflow cannot export until the fresh catalogue 
  const catalogue='Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nSP-PRIVACY-CANARY-HANDLE-7F4A9C,SP-PRIVACY-CANARY-TITLE-7F4A9C,Size,S,SP-PRIVACY-CANARY-SKU-7F4A9C,987654321.98\n';
  const supplier='SKU,Price\nSP-PRIVACY-CANARY-SKU-7F4A9C,987654322.99\n';
  const file=(name,contents)=>({name,mimeType:'text/csv',buffer:Buffer.from(contents)});
- await page.goto(base);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsAccept').click();
+ await page.goto(base);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsAccept').click();await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));
  await page.locator('#catalog').setInputFiles(file('SP-PRIVACY-CANARY-CATALOGUE-7F4A9C.csv',catalogue));await page.locator('#supplier').setInputFiles(file('SP-PRIVACY-CANARY-SUPPLIER-7F4A9C.csv',supplier));
  await page.waitForFunction(()=>!document.getElementById('toMap').disabled);
  await page.locator('#toMap').click();await visible(page.locator('#mapStage'));await page.locator('#scan').click();await visible(page.locator('#report'));await page.locator('#toExport').click();await visible(page.locator('#freshCard'));
@@ -201,8 +201,8 @@ test('landing: deep link shows honest proof, sample report matches the preview, 
  assert.ok(await page.locator('#landingTitle').evaluate(el=>el.getBoundingClientRect().top>=0));
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/landing-desktop.png'});
  await page.locator('#analyticsDecline').click();
- await page.locator('#startCheck').click();await hidden(page.locator('#landing'));await visible(page.locator('#uploadStage'));
- assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Upload your files');
+ await page.locator('#startCheck').click();await hidden(page.locator('#landing'));await visible(page.locator('#uploadDialog'));await visible(page.locator('#uploadStage'));
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'catalog');
  await page.locator('#workspaceDemo').click();await visible(page.locator('#report'));await visible(page.locator('#sampleBadge'));
  assert.deepEqual(await page.locator('#stats strong').allTextContents(),['2','2','1','0']);
  assert.match(await page.locator('#rows tr').filter({hasText:'001'}).textContent(),/129.*12.9.*Zero price or change beyond threshold/);
@@ -265,8 +265,9 @@ test('gallery: three supported workflows, safely switch to real files, no analyt
  const path=await (await download).path();assert.match(await readFile(path,'utf8'),/Cost per item/);
  await page.getByRole('tab',{name:'Sample files'}).click();
  await page.locator('[data-try-sample="markup"]').click();await visible(page.locator('#report'));assert.match(await page.locator('#rows tr').first().textContent(),/129.00.*135.00/);
- await page.locator('#exitSample').click();await hidden(page.locator('#sampleContext'));await visible(page.locator('#uploadStage'));assert.equal(await page.locator('#toMap').isEnabled(),false);
+ await page.locator('#exitSample').click();await hidden(page.locator('#sampleContext'));await visible(page.locator('#uploadDialog'));await visible(page.locator('#uploadStage'));assert.equal(await page.locator('#toMap').isEnabled(),false);
  assert.equal(await page.locator('#target').inputValue(),'price');
+ await page.keyboard.press('Escape');await hidden(page.locator('#uploadDialog'));
  await page.locator('#analyticsDecline').click();assert.equal(events.length,0);await checkWidth(page);
 }));
 
