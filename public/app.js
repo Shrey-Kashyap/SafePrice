@@ -159,6 +159,16 @@ $('confirm').onchange=()=>{event('confirmation_changed',{confirmed:$('confirm').
 $('download').onclick=async()=>{if(busy)return;busy=true;sync();try{const current=report;const pair=exportPair;if(!pair)throw Error('Verify the fresh catalogue first.');const csv=toCSV(pair.update);if(!demo){if(!claimId||claimReport!==current){claimId=crypto.randomUUID();claimReport=current;}const response=await fetch('/api/export/claim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({requestId:claimId})});if(!response.ok){const error=await response.json();throw Error(error.error||'Unable to claim export');}if(current!==report||pair!==exportPair)throw Error('Report changed during export.');const granted=await response.json();account={...account,betaOne:!!granted.betaOne,freeExport:!!granted.betaOne};}const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=demo?'SAMPLE-safeprice.csv':'safeprice-updated.csv';a.click();event('export_update',{rows:pair.update.rows.length});$('feedbackPrompt').textContent='Did this export solve your problem? Tell us what could be better.';rollbackCSV=toCSV(pair.rollback);$('rollback').disabled=false;if(!demo){claimId=null;claimReport=null;}setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){event('export_error',{code:'download'});$('message').textContent=e.message;}finally{busy=false;sync();}};
 
 const templateKey='safeprice.mapping.v1';
+const sampleCta=$('demo'),realCta=$('startCheck');
+sampleCta.textContent='Try a sample review';sampleCta.classList.remove('secondary');sampleCta.style.order='1';
+realCta.classList.add('secondary');realCta.style.order='2';
+if(realCta.firstChild?.nodeType===Node.TEXT_NODE)realCta.firstChild.textContent='Check my supplier file ';
+const proofNote=document.querySelector('.proof-foot span');
+if(proofNote)proofNote.textContent='Approved changes and every carried sibling row are shown before download.';
+const recoveryCopy=[...document.querySelectorAll('.landing-benefits p')].find(p=>p.textContent.includes('rollback CSVs'));
+if(recoveryCopy)recoveryCopy.textContent='Download previous target values for review. Compare a new export before attempting recovery.';
+const recoveryHeading=recoveryCopy?.previousElementSibling;
+if(recoveryHeading)recoveryHeading.textContent='Keep prior values';
 $('rollback').textContent='Download previous-values CSV';
 const rollbackCard=document.querySelector('.export-pair .safety-card:nth-child(2)');if(rollbackCard){rollbackCard.querySelector('strong').textContent='Previous values CSV';rollbackCard.querySelector('p').textContent='Prior target values from the catalogue used for this review. This is not a safe one-click restore if the store changes later; compare a new export before recovering.';}
 function templates(){try{return JSON.parse(localStorage.getItem(templateKey)||'[]');}catch{return [];}}
