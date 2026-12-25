@@ -29,6 +29,7 @@ before(async()=>{
  server=createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
   if(url.pathname==='/api/account')return json(res,{signedIn:false,freeExport:true,checkoutEnabled:false,authEnabled:true,betaOne:true,admin:false,insightsAvailable:true});
+  if(url.pathname==='/api/policy')return json(res,{version:1,privacy:{spreadsheetProcessing:'browser-only',rawSpreadsheetUploads:false,spreadsheetValuesInTelemetry:false},limits:{catalogueRows:250000,supplierRows:100000,recoveryRows:100000,recoveryFileBytes:10485760},workflow:{freshCatalogueRequired:true,explicitExportConfirmation:true,recoveryMode:'local-compare-only'},capabilities:{priceUpdates:true,costUpdates:true,recovery:true}});
   if(url.pathname==='/api/admin/summary')return json(res,result);
   if(url.pathname==='/api/admin/session')return json(res,{events:[{occurred_at:now,event:'scan_complete',mode:'sample',details:'{}'}]});
   if(url.pathname==='/api/insights/feedback')return json(res,{saved:true,delivery:'sent'});
@@ -55,7 +56,7 @@ async function withPage(width,height,fn){
 }
 async function checkWidth(page){const sizes=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));assert.ok(sizes.content<=sizes.viewport+1,JSON.stringify(sizes));}
 test('desktop: focused workspace tabs, keyboard navigation, dialogs and feedback',async()=>withPage(1366,900,async page=>{
- await page.goto(base);await visible(page.locator('#headerSignIn'));await visible(page.locator('#uploadStage'));
+ await page.goto(base);await visible(page.locator('sp-header .app-header'));await visible(page.locator('sp-sidebar .sidebar'));await visible(page.locator('sp-workspace-view #view-workspace'));await visible(page.locator('sp-samples-view #view-templates'));await visible(page.locator('sp-tutorial-view #view-tutorial'));await visible(page.locator('sp-pricing-view #view-pricing'));await visible(page.locator('sp-privacy-view #view-privacy'));await page.waitForFunction(()=>Boolean(window.__SAFEPRICE_BOOTSTRAP__));await visible(page.locator('#headerSignIn'));await visible(page.locator('#uploadStage'));
  await visible(page.locator('#readinessPanel'));assert.equal(await page.locator('[data-readiness="files"]').getAttribute('data-state'),'active');assert.equal(await page.locator('[data-readiness="mapping"]').getAttribute('data-state'),'pending');
  await visible(page.locator('#taskPrompt'));await page.locator('[data-task-intent="cost"]').click();assert.equal(await page.locator('#target').inputValue(),'cost');assert.equal(await page.locator('[data-task-intent="cost"]').getAttribute('aria-pressed'),'true');await page.locator('[data-task-intent="unsure"]').click();assert.equal(await page.locator('#target').inputValue(),'price');await page.locator('[data-task-skip]').click();await hidden(page.locator('#taskPrompt'));
  await hidden(page.locator('#view-pricing'));await hidden(page.locator('#view-privacy'));
@@ -147,7 +148,7 @@ test('real update download offers a consented self-reported import outcome surve
  assert.ok(events.some(e=>e.event==='import_outcome'&&e.mode==='real'&&e.details.tested==='yes'&&e.details.result==='not_matched'&&e.details.reason==='missing_products'));
 }));
 test('uploaded catalogue: real workflow cannot export until the fresh catalogue matches',async()=>withPage(1280,850,async page=>{
- const tracked=[];page.on('request',r=>{if(r.url().endsWith('/api/insights/events')&&r.method()==='POST'){try{tracked.push(r.postDataJSON());}catch{}}});
+ const tracked=[],outbound=[];page.on('request',r=>{outbound.push({url:r.url(),body:r.postData()||''});if(r.url().endsWith('/api/insights/events')&&r.method()==='POST'){try{tracked.push(r.postDataJSON());}catch{}}});
  const catalogue='Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Shirt,Size,S,001,20.00\n';
  const supplier='SKU,Price\n001,21.00\n';
  const file=(name,contents)=>({name,mimeType:'text/csv',buffer:Buffer.from(contents)});
@@ -169,6 +170,8 @@ test('uploaded catalogue: real workflow cannot export until the fresh catalogue 
  for(const [event,detail] of [['action_attempt',{action:'upload_catalog'}],['action_attempt',{action:'upload_supplier'}],['upload_ok',{kind:'catalog'}],['scan_complete',{target:'price'}],['stage_recovered',{stage:'review',action:'scan'}],['stage_blocked',{stage:'export',reason:'fresh_catalog_missing'}],['action_attempt',{action:'upload_fresh'}],['freshness_ok'],['stage_blocked',{stage:'export',reason:'confirmation_required'}],['stage_recovered',{stage:'export',action:'confirm'}],['action_attempt',{action:'download_update'}],['export_update']])assert.ok(has(event,detail),'missing telemetry event '+event+' '+JSON.stringify(detail));
  const stringValues=value=>typeof value==='string'?[value]:value&&typeof value==='object'?Object.values(value).flatMap(stringValues):[];
  const payloadStrings=stringValues(tracked.map(e=>e.details));for(const forbidden of ['catalogue.csv','supplier.csv','fresh.csv','001','20.00','21.00'])assert.equal(payloadStrings.some(value=>value.includes(forbidden)),false,'analytics must not contain '+forbidden);
+ const outboundBodies=outbound.map(request=>request.body);for(const forbidden of ['catalogue.csv','supplier.csv','fresh.csv','shirt','001','20.00','21.00'])assert.equal(outboundBodies.some(body=>body.includes(forbidden)),false,'spreadsheet content must not leave the browser: '+forbidden);
+ assert.ok(outbound.some(request=>request.url.endsWith('/api/policy')),'the workspace must load the backend policy contract');
 
 }));
 test('landing: deep link shows honest proof, sample report matches the preview, focused workbench and feedback',async()=>withPage(1366,900,async page=>{

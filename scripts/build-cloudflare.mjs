@@ -10,8 +10,6 @@ if(angular.status!==0)throw new Error('Angular production build failed');
 await mkdir(out,{recursive:true});
 await cp('dist/angular/browser',out,{recursive:true});
 
-// Render standalone component templates into the initial response. Angular
-// replaces this accessible static shell when it bootstraps in the browser.
 const componentFiles=[];
 async function walk(dir){
  for(const entry of await readdir(dir,{withFileTypes:true})){
@@ -42,9 +40,12 @@ async function render(template,stack=[]){
  }
  return output+template.slice(last);
 }
-const appTemplate=await readFile('src/app/app.component.html','utf8');
-const staticApp=await render(appTemplate,['app-root']);
+const staticApp=await render(await readFile('src/app/app.component.html','utf8'),['app-root']);
 let html=await readFile('public/index.html','utf8');
+html=html.replace('Sign-in is provided by ChatGPT; SafePrice stores only the site-scoped account identifier, export request identifier and claim timestamp to enforce one free export.','When enabled, Google sign-in uses your account identifier; we store the identifier, session token hash and expiry, and export claim records when the free beta is off.')
+ .replace('ChatGPT Sites hosts this page','Cloudflare hosts this page')
+ .replace('https://openai.com/policies/privacy-policy/','https://www.cloudflare.com/privacypolicy/')
+ .replace('https://openai.com/policies/chatgpt-sites-terms/','https://www.cloudflare.com/terms/');
 html=html.replace(/<link rel="stylesheet" href="style\.css[^"]*">/,'');
 html=html.replace(/<script defer src="vendor\/exceljs\.min\.js"><\/script>/,'');
 html=html.replace(/<script type="module" src="app\.js"><\/script>/,'');
@@ -60,10 +61,12 @@ const adminPath=out+'/admin.html';
 let admin=await readFile(adminPath,'utf8');
 admin=admin.replace('src="/admin.js"','src="/legacy/admin.js"').replace('src="admin.js"','src="/legacy/admin.js"');
 await writeFile(adminPath,admin);
+let legacy=await readFile(out+'/legacy/app.js','utf8');
+legacy=legacy.replace("$('signIn').hidden=demo||account?.betaOne||account?.signedIn!==false","$('signIn').hidden=demo||account?.betaOne||!account?.authEnabled||account.signedIn; $('logout').hidden=!account?.signedIn; $('headerSignIn').hidden=!account?.authEnabled||account.signedIn; $('exportHelp').hidden=demo||account?.betaOne||account?.signedIn||!account?.authEnabled");
+await writeFile(out+'/legacy/app.js',legacy);
 await writeFile(out+'/robots.txt',robotsTxt());
 await writeFile(out+'/sitemap.xml',sitemapXml());
 
-// Publish one content-addressed asset graph for immutable browser caching.
 const files=[];
 async function collect(dir,prefix=''){
  for(const entry of await readdir(dir,{withFileTypes:true})){
