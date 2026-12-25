@@ -62,7 +62,7 @@ test('fresh export conflict identifies the exact variant, field and values',()=>
 test('a newly added or missing variant blocks export with its option identity',()=>{
   const {catalogue,report,approved}=fixture();
   const fresh=parseCSV(catalogueText.replace('shirt,Everyday shirt,Size,M,002,20.00,8.00\n',''));
-  assert.throws(()=>prepareExports(catalogue,fresh,report,approved),/variant set changed for shirt.*Missing: M/);
+  assert.throws(()=>prepareExports(catalogue,fresh,report,approved),/Catalogue changed for shirt: variant set changed.*Missing: M/);
 });
 
 test('duplicate variant option tuples are blocked even when SKUs differ',()=>{
