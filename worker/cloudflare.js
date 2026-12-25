@@ -1,5 +1,6 @@
 import {betaOne,isAdmin,insightRoute,purge} from './insights.js';
 import {PUBLIC_ORIGIN as ORIGIN,verificationResponse} from './seo.js';
+import {publicPolicy} from './policy.js';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow'}});
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
 const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,'0')).join('');
@@ -58,6 +59,10 @@ export async function handle(request,env){
  if(path.startsWith('/api/insights/')||path.startsWith('/api/admin/'))return insightRoute(request,env,path.startsWith('/api/admin/')?await identity(request,env):null,ORIGIN);
  if(['/admin','/admin/','/admin.html'].includes(path)){
   if(!isAdmin(await identity(request,env),env))return json({error:'Forbidden'},403);
+ }
+ if(path==='/api/policy'){
+  if(request.method!=='GET')return json({error:'Method not allowed'},405);
+  return json(publicPolicy());
  }
  if(path==='/api/account'){
   if(request.method!=='GET')return json({error:'Method not allowed'},405);
