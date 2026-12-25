@@ -12,11 +12,11 @@ import worker from '../worker/cloudflare.js';
 const root=resolve('dist/cloudflare'), now=Date.now();
 let server,browser,base;
 const result={
- overview:{visitors:8,sessions:10,avg_observed_seconds:54},returning:2,activeSignedInAccounts:1,
+ overview:{sessions:10,avg_observed_seconds:54},
  volume:{unmatched:3,duplicates:1,avg_ms:17},events:[{event:'scan_complete',mode:'real',total:4,sessions:3},{event:'export_update',mode:'sample',total:2,sessions:2}],
  funnel:[{event:'page_view',sessions:10},{event:'scan_complete',sessions:3}],
  acquisition:[{source:'reddit',campaign:'reddit',device:'mobile',sessions:3}],
- issues:[{event:'upload_error',code:'parse',total:2}],abandonment:[{stage:'map',sessions:2}],
+ issues:[{event:'upload_error',code:'parse',total:2,sessions:1}],blockers:[{stage:'export',reason:'fresh_catalog_missing',total:1,sessions:1}],attempts:[{mode:'real',action:'upload_catalog',total:1,sessions:1}],failures:[{mode:'real',action:'upload_supplier',code:'parse',total:1,sessions:1}],recoveries:[{mode:'real',stage:'review',action:'scan',total:1,sessions:1}],findings:[{severity:'blocked',reason:'duplicate_sku',rows:2,scans:1,sessions:1}],abandonment:[{stage:'map',sessions:2}],
  activity:[{id:'test-session',started_at:now,last_seen:now,source:'reddit',events:2}],
  feedback:[{id:'test-feedback',category:'feature',message:'Please support additional supplier formats.',reply_email:'fixture@example.test',created_at:now,status:'pending',attempts:0}]
 };
@@ -56,6 +56,8 @@ async function withPage(width,height,fn){
 async function checkWidth(page){const sizes=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));assert.ok(sizes.content<=sizes.viewport+1,JSON.stringify(sizes));}
 test('desktop: focused workspace tabs, keyboard navigation, dialogs and feedback',async()=>withPage(1366,900,async page=>{
  await page.goto(base);await visible(page.locator('#headerSignIn'));await visible(page.locator('#uploadStage'));
+ await visible(page.locator('#readinessPanel'));assert.equal(await page.locator('[data-readiness="files"]').getAttribute('data-state'),'active');assert.equal(await page.locator('[data-readiness="mapping"]').getAttribute('data-state'),'pending');
+ await visible(page.locator('#taskPrompt'));await page.locator('[data-task-intent="cost"]').click();assert.equal(await page.locator('#target').inputValue(),'cost');assert.equal(await page.locator('[data-task-intent="cost"]').getAttribute('aria-pressed'),'true');await page.locator('[data-task-intent="unsure"]').click();assert.equal(await page.locator('#target').inputValue(),'price');await page.locator('[data-task-skip]').click();await hidden(page.locator('#taskPrompt'));
  await hidden(page.locator('#view-pricing'));await hidden(page.locator('#view-privacy'));
  await page.locator('#analyticsDecline').click();await hidden(page.locator('#analyticsChoice'));
  await page.getByRole('tab',{name:'Pricing'}).click();await visible(page.locator('#view-pricing'));await hidden(page.locator('#view-workspace'));assert.equal(await page.locator('#freeTitle').textContent(),'Free public beta');
@@ -67,9 +69,16 @@ test('desktop: focused workspace tabs, keyboard navigation, dialogs and feedback
  await page.keyboard.press('Escape');await hidden(page.locator('#feedback'));assert.equal(await page.evaluate(()=>document.activeElement.id),'feedbackNav');await checkWidth(page);
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/workspace-desktop.png'});
 }));
+test('mobile landing: optional task prompt and readiness fit a narrow viewport',async()=>withPage(320,780,async page=>{
+ await page.goto(base);await visible(page.locator('#taskPrompt'));await visible(page.locator('#readinessPanel'));await checkWidth(page);
+ for(const selector of ['[data-task-intent="price"]','[data-task-intent="cost"]','[data-task-intent="unsure"]','[data-task-skip]']){const box=await page.locator(selector).boundingBox();assert.ok(box.height>=44,selector+' target height '+box.height);}
+ await page.locator('[data-task-intent="cost"]').click();assert.equal(await page.locator('#target').inputValue(),'cost');
+ await page.locator('#startCheck').click();await visible(page.locator('#uploadStage'));await checkWidth(page);
+}));
 test('sample review, mapping dialogs, safety acknowledgement, update and rollback downloads',async()=>withPage(1366,900,async page=>{
  await page.goto(base);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsDecline').click();
  await page.locator('#demo').click();await visible(page.locator('#report'));await visible(page.locator('#sampleBadge'));
+ await page.waitForFunction(()=>document.querySelector('[data-readiness="files"]').dataset.state==='complete'&&document.querySelector('[data-readiness="mapping"]').dataset.state==='complete'&&document.querySelector('[data-readiness="review"]').dataset.state==='complete');
  await page.locator('[data-back="2"]').click();await visible(page.locator('#mapStage'));
  await page.locator('[data-dialog="advancedDialog"]').click();await visible(page.locator('#advancedDialog'));await page.locator('#advancedDialog [data-close]').click();
  await page.locator('[data-dialog="mappingDialog"]').click();await visible(page.locator('#mappingDialog'));await page.locator('#templateName').fill('Synthetic supplier');await page.locator('#saveTemplate').click();await page.waitForFunction(()=>document.getElementById('mappingStatus').textContent.includes('Mapping saved'));await page.keyboard.press('Escape');
@@ -78,7 +87,7 @@ test('sample review, mapping dialogs, safety acknowledgement, update and rollbac
  const noOverlap=await page.evaluate(()=>document.querySelector('.app-nav').getBoundingClientRect().bottom<=document.querySelector('.sidebar-note').getBoundingClientRect().top);assert.ok(noOverlap);
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/review-desktop.png'});
  await page.locator('#toExport').click();await visible(page.locator('#exportStage'));assert.equal(await page.locator('#download').isEnabled(),false);
- await page.locator('#confirm').check();await enabled(page.locator('#download'));
+ await page.locator('#confirm').check();await enabled(page.locator('#download'));assert.equal(await page.locator('[data-readiness="export"]').getAttribute('data-state'),'complete');
  const download=page.waitForEvent('download');await page.locator('#download').click();assert.match((await download).suggestedFilename(),/^SAMPLE-safeprice\.csv$/);
  const rollback=page.waitForEvent('download');await page.locator('#rollback').click();assert.match((await rollback).suggestedFilename(),/^SAMPLE-previous-values\.csv$/);
  await page.locator('#clear').click();await visible(page.locator('#confirmDialog'));await page.locator('#confirmDialog [data-close]').filter({hasText:'Cancel'}).click();await hidden(page.locator('#confirmDialog'));await visible(page.locator('#exportStage'));
@@ -93,8 +102,8 @@ test('mobile: tabs reachable, independent dialog, no document overflow, workspac
  await page.locator('#feedbackNav').click();await visible(page.locator('#feedback'));await checkWidth(page);await page.locator('#feedback [data-close]').click();
 }));
 test('admin: separate overview, traffic, workflow, timeline modal and feedback filter',async()=>withPage(1366,900,async page=>{
- await page.goto(base+'/admin');await page.waitForFunction(()=>document.getElementById('status').textContent.startsWith('Updated'));
- await visible(page.locator('#metrics'));await hidden(page.locator('#view-inbox'));assert.match(await page.locator('#metrics').textContent(),/Opt-in visitors/);
+ const pageErrors=[],adminResponses=[];page.on('pageerror',e=>pageErrors.push(String(e)));page.on('response',r=>{if(r.url().includes('/api/admin/summary'))adminResponses.push(r.status());});await page.goto(base+'/admin');await page.waitForFunction(()=>document.getElementById('status').textContent!=='Loading…',null,{timeout:5000}).catch(()=>{});const adminStatus=await page.locator('#status').textContent();assert.ok(adminStatus.startsWith('Updated'),'Admin failed to load: '+adminStatus+'; page errors: '+pageErrors.join(' | ')+'; summary HTTP: '+adminResponses.join(','));
+ await visible(page.locator('#metrics'));await hidden(page.locator('#view-inbox'));assert.match(await page.locator('#metrics').textContent(),/Anonymous journeys/);
  await visible(page.locator('#funnel progress').first());await checkWidth(page);
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/admin-desktop.png'});
  await page.getByRole('tab',{name:'Traffic'}).click();await visible(page.locator('#acquisition table'));await hidden(page.locator('#view-overview'));
@@ -103,17 +112,18 @@ test('admin: separate overview, traffic, workflow, timeline modal and feedback f
  await page.getByRole('tab',{name:/Feedback/}).click();await visible(page.locator('#feedbackList .feedback-item'));await page.locator('#feedbackFilter').selectOption('bug');await visible(page.locator('#feedbackList .empty-state'));await page.locator('#feedbackFilter').selectOption('feature');await visible(page.locator('#feedbackList .feedback-item'));
 }));
 test('admin mobile: all tabs, scrollable table, filter and modal fit',async()=>withPage(360,800,async page=>{
- await page.goto(base+'/admin#sessions');await visible(page.locator('#activity table'));await checkWidth(page);
+ await page.goto(base+'/admin#sessions');await visible(page.locator('#activity table'));await page.locator('#nav-workflow').click();await page.waitForFunction(()=>document.querySelector('#nav-workflow')?.getAttribute('aria-selected')==='true'&&!document.querySelector('#view-workflow')?.hidden);await visible(page.locator('#blockers'));await visible(page.locator('#attempts'));await visible(page.locator('#failures'));await visible(page.locator('#recoveries'));await visible(page.locator('#findings'));await checkWidth(page);await page.locator('#nav-sessions').click();await page.waitForFunction(()=>document.querySelector('#nav-sessions')?.getAttribute('aria-selected')==='true'&&!document.querySelector('#view-sessions')?.hidden);await visible(page.locator('#activity table'));
  await page.getByRole('button',{name:'View timeline'}).click();await visible(page.locator('#timelineDialog table'));await checkWidth(page);await page.keyboard.press('Escape');
- await page.getByRole('tab',{name:'Overview'}).click();await visible(page.locator('#metrics'));await checkWidth(page);
+ await page.locator('#nav-overview').click();await page.waitForFunction(()=>document.querySelector('#nav-overview')?.getAttribute('aria-selected')==='true'&&!document.querySelector('#view-overview')?.hidden);await visible(page.locator('#metrics'));await checkWidth(page);
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/admin-mobile.png'});
 }));
 
 test('uploaded catalogue: real workflow cannot export until the fresh catalogue matches',async()=>withPage(1280,850,async page=>{
+ const tracked=[];page.on('request',r=>{if(r.url().endsWith('/api/insights/events')&&r.method()==='POST'){try{tracked.push(r.postDataJSON());}catch{}}});
  const catalogue='Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Shirt,Size,S,001,20.00\n';
  const supplier='SKU,Price\n001,21.00\n';
  const file=(name,contents)=>({name,mimeType:'text/csv',buffer:Buffer.from(contents)});
- await page.goto(base);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsDecline').click();
+ await page.goto(base);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsAccept').click();
  await page.locator('#catalog').setInputFiles(file('catalogue.csv',catalogue));await page.locator('#supplier').setInputFiles(file('supplier.csv',supplier));
  await page.waitForFunction(()=>!document.getElementById('toMap').disabled);
  await page.locator('#toMap').click();await visible(page.locator('#mapStage'));await page.locator('#scan').click();await visible(page.locator('#report'));await page.locator('#toExport').click();await visible(page.locator('#freshCard'));
@@ -125,6 +135,13 @@ test('uploaded catalogue: real workflow cannot export until the fresh catalogue 
  await page.waitForFunction(()=>document.getElementById('freshStatus').textContent.includes('Snapshot matches'));
  await page.locator('#confirm').check();await enabled(page.locator('#download'));
  const download=page.waitForEvent('download');await page.locator('#download').click();assert.equal((await download).suggestedFilename(),'safeprice-updated.csv');
+ const has=(event,detail)=>tracked.some(e=>e.event===event&&(!detail||Object.entries(detail).every(([k,v])=>e.details?.[k]===v)));
+ const waitForTracked=async predicate=>{const deadline=Date.now()+2500;while(!predicate()&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,10));assert.ok(predicate(),'expected analytics request did not arrive before timeout');};
+ await waitForTracked(()=>has('export_update'));
+ for(const [event,detail] of [['action_attempt',{action:'upload_catalog'}],['action_attempt',{action:'upload_supplier'}],['upload_ok',{kind:'catalog'}],['scan_complete',{target:'price'}],['stage_recovered',{stage:'review',action:'scan'}],['stage_blocked',{stage:'export',reason:'fresh_catalog_missing'}],['action_attempt',{action:'upload_fresh'}],['freshness_ok'],['stage_blocked',{stage:'export',reason:'confirmation_required'}],['stage_recovered',{stage:'export',action:'confirm'}],['action_attempt',{action:'download_update'}],['export_update']])assert.ok(has(event,detail),'missing telemetry event '+event+' '+JSON.stringify(detail));
+ const stringValues=value=>typeof value==='string'?[value]:value&&typeof value==='object'?Object.values(value).flatMap(stringValues):[];
+ const payloadStrings=stringValues(tracked.map(e=>e.details));for(const forbidden of ['catalogue.csv','supplier.csv','fresh.csv','001','20.00','21.00'])assert.equal(payloadStrings.some(value=>value.includes(forbidden)),false,'analytics must not contain '+forbidden);
+
 }));
 test('landing: deep link shows honest proof, sample report matches the preview, focused workbench and feedback',async()=>withPage(1366,900,async page=>{
  await page.goto(base+'/?utm_source=x&utm_campaign=x_safety#workspace');

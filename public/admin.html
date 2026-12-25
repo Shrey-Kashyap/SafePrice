@@ -23,10 +23,16 @@
     <section class="panel"><div class="section-title"><div><h2>Workflow funnel</h2><p class="muted">Distinct sessions reaching each step, not necessarily sequential.</p></div></div><div id="funnel"></div></section>
     <section class="panel"><div class="section-title"><div><h2>Landing actions &amp; product usage</h2><p class="muted">Downloads are client-reported, not confirmed imports.</p></div></div><div id="usageMix"></div></section>
    </div>
+   <section class="panel"><div class="section-title"><div><h2>Merchant intent</h2><p class="muted">Optional one-tap choices from visitors who consented to analytics. These are stated intentions, not inferred from files.</p></div></div><div id="intentMix"></div></section>
    <section class="panel"><div class="section-title"><div><h2>Workflow health</h2><p class="muted">Indicators of data quality and processing time.</p></div></div><div id="qualityMetrics" class="admin-grid secondary-metrics"></div></section>
   </section>
   <section id="view-workflow" role="tabpanel" aria-labelledby="nav-workflow" class="view-panel" hidden>
    <section class="panel"><div class="section-title"><div><h2>Where users get stuck</h2><p class="muted">Reported validation and workflow error categories.</p></div></div><div id="issues" class="table-wrap"></div></section>
+   <section class="panel"><div class="section-title"><div><h2>Blocked stages</h2><p class="muted">Prerequisites that prevented the next action, counted by anonymous journey.</p></div></div><div id="blockers" class="table-wrap"></div></section>
+   <section class="panel"><div class="section-title"><div><h2>Actions users tried</h2><p class="muted">Attempts and distinct journeys, without file contents or personal identity.</p></div></div><div id="attempts" class="table-wrap"></div></section>
+   <section class="panel"><div class="section-title"><div><h2>Failed actions</h2><p class="muted">Bounded technical failure categories; no raw exception text.</p></div></div><div id="failures" class="table-wrap"></div></section>
+   <section class="panel"><div class="section-title"><div><h2>Recovered journeys</h2><p class="muted">Users who continued after a blocked or failed step.</p></div></div><div id="recoveries" class="table-wrap"></div></section>
+   <section class="panel"><div class="section-title"><div><h2>Scan findings</h2><p class="muted">Aggregated row reasons only; no SKU or price values.</p></div></div><div id="findings" class="table-wrap"></div></section>
    <section class="panel"><div class="section-title"><div><h2>Abandonment</h2><p class="muted">Last stage of inactive, non-exporting sessions.</p></div></div><div id="abandonment"></div></section>
    <section class="panel"><h2>Feature usage</h2><div id="events" class="table-wrap"></div></section>
   </section>
@@ -34,7 +40,7 @@
    <section class="panel"><div class="section-title"><div><h2>Traffic sources</h2><p class="muted">Opt-in sessions by source, campaign and device, with landing actions and real usage.</p></div></div><div id="acquisition" class="table-wrap"></div></section>
   </section>
   <section id="view-sessions" role="tabpanel" aria-labelledby="nav-sessions" class="view-panel" hidden>
-   <section class="panel"><div class="section-title"><div><h2>Recent session activity</h2><p class="muted">Up to 100 pseudonymous sessions. Open a timeline to explore individual events.</p></div></div><div id="activity" class="table-wrap"></div></section>
+   <section class="panel"><div class="section-title"><div><h2>Recent session activity</h2><p class="muted">Up to 100 anonymous, session-only journeys. Open a timeline to inspect the sequence of actions; no account identity is attached.</p></div></div><div id="activity" class="table-wrap"></div></section>
   </section>
   <section id="view-inbox" role="tabpanel" aria-labelledby="nav-inbox" class="view-panel" hidden>
    <section class="panel"><div class="section-title"><div><h2>Customer feedback</h2><p class="muted">Most recent 100 submissions in this period. Reply addresses are confidential.</p></div><label>Category<select id="feedbackFilter"><option value="all">All categories</option><option value="workflow">Workflow</option><option value="feature">Feature request</option><option value="bug">Problem</option><option value="general">General</option></select></label></div><div id="feedbackList"></div></section>
@@ -42,5 +48,5 @@
  </div>
 </main>
 <footer><span>SafePrice · Admin workspace</span></footer>
-<dialog id="timelineDialog" class="modal modal-wide" aria-labelledby="timelineTitle"><div class="modal-inner"><div class="modal-head"><h2 id="timelineTitle">Session timeline</h2><button type="button" class="icon-button" data-close aria-label="Close timeline">×</button></div><div class="modal-body"><p class="muted">Up to 300 events for the selected pseudonymous session.</p><div id="timeline" class="table-wrap" aria-live="polite"></div></div></div></dialog>
+<dialog id="timelineDialog" class="modal modal-wide" aria-labelledby="timelineTitle"><div class="modal-inner"><div class="modal-head"><h2 id="timelineTitle">Session timeline</h2><button type="button" class="icon-button" data-close aria-label="Close timeline">×</button></div><div class="modal-body"><p class="muted">Up to 300 bounded events for this anonymous journey. File contents, SKUs and prices are never included.</p><div id="timeline" class="table-wrap" aria-live="polite"></div></div></div></dialog>
 </body></html>
