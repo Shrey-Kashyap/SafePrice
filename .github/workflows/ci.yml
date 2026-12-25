@@ -50,7 +50,7 @@ jobs:
 
       - name: Check Worker and bundled browser modules
         if: matrix.suite == 'worker'
-        run: node --check worker/cloudflare.js && node --check dist/cloudflare/app.js && node --check dist/cloudflare/admin.js
+        run: node --check worker/cloudflare.js && node --check dist/cloudflare/legacy/app.js && node --check dist/cloudflare/legacy/admin.js
 
       - name: Prepare Chromium for browser tests
         if: matrix.suite == 'browser'
