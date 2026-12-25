@@ -15,8 +15,9 @@ function isImageOnly(row, skuIndex, targetIndex, firstOptionValue) {
 }
 
 function variantRows(group, pairs, skuIndex, targetIndex, handle) {
+  const entries = group.filter(({row}) => !isImageOnly(row, skuIndex, targetIndex, pairs[0].value));
   const activePairs = pairs.filter(pair =>
-    group.some(({row}) => value(row, pair.name).trim() || value(row, pair.value).trim())
+    entries.some(({row}) => value(row, pair.name).trim() || value(row, pair.value).trim())
   );
   if (!activePairs.length) throw Error('No supported variant option values for ' + handle + '.');
 
@@ -31,9 +32,8 @@ function variantRows(group, pairs, skuIndex, targetIndex, handle) {
   }
 
   const map = new Map();
-  for (const entry of group) {
+  for (const entry of entries) {
     const {row} = entry;
-    if (isImageOnly(row, skuIndex, targetIndex, pairs[0].value)) continue;
     if (activePairs.some(pair => !value(row, pair.value).trim())) {
       throw Error('Missing variant option value for ' + handle + '.');
     }
