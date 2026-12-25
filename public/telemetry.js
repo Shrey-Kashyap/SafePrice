@@ -1,4 +1,4 @@
-const key='sp.analytics.consent.v1', sessionKey='sp.analytics.session.v1';
+const key='sp.analytics.consent.v1', sessionKey='sp.analytics.session.v1', legacyVisitorKey='sp.analytics.visitor.v1';
 const storage=(area,k,v)=>{try{const s=window[area];if(v===undefined)return s.getItem(k);if(v===null)s.removeItem(k);else s.setItem(k,v);}catch{}};
 export function sourceFor(referrer,query){
  const source=query.get('utm_source')?.toLowerCase()||'';
@@ -11,12 +11,12 @@ let enabled=false,consent=false,visitor=null,session=null,last=0,attribution;
 export function analyticsAllowed(){return enabled&&consent;}
 export function hasAnalyticsPreference(){return storage('localStorage',key)!==null;}
 export function setAnalyticsConsent(value){
- consent=value===true;storage('localStorage',key,consent?'yes':'no');
+ consent=value===true;storage('localStorage',key,consent?'yes':'no');storage('localStorage',legacyVisitorKey,null);
  if(!consent){visitor=null;session=null;last=0;storage('sessionStorage',sessionKey,null);}
  else track('page_view');
 }
 export function initAnalytics(available){
- enabled=available;consent=storage('localStorage',key)==='yes';
+ enabled=available;consent=storage('localStorage',key)==='yes';storage('localStorage',legacyVisitorKey,null);
  if(enabled&&consent)track('page_view');
  return consent;
 }
