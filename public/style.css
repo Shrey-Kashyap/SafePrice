@@ -764,3 +764,83 @@ button:not(:disabled):active{transform:translateY(0) scale(.99)}
 @media(prefers-reduced-motion:reduce){
  .supply-route,.supply-van,.supply-risk,.supply-shield,.supply-parcel{animation:none!important}
 }
+
+
+/* Ambient commerce polish: depth around the story, not movement for movement's sake. */
+.landing{
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(0,128,96,.11),transparent 36%),
+    radial-gradient(ellipse at 88% 82%,rgba(115,174,144,.15),transparent 34%),
+    linear-gradient(135deg,#f7faf6 0%,#fffefa 48%,#f1f7f3 100%);
+  background-size:100% 100%,100% 100%,180% 180%;
+  animation:sp-landing-wash 18s ease-in-out infinite alternate;
+}
+.landing:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  opacity:.48;
+  background:
+    radial-gradient(circle at 72% 16%,rgba(0,128,96,.10) 0 1px,transparent 2px),
+    radial-gradient(circle at 78% 24%,rgba(0,128,96,.08) 0 1px,transparent 2px),
+    radial-gradient(ellipse at 76% 18%,transparent 0 19%,rgba(0,128,96,.07) 19.2% 19.35%,transparent 19.6%),
+    radial-gradient(ellipse at 76% 18%,transparent 0 28%,rgba(0,128,96,.045) 28.2% 28.35%,transparent 28.6%);
+  background-size:100% 100%;
+  animation:sp-ambient-drift 24s ease-in-out infinite alternate;
+}
+.landing-context,.eyebrow{color:#087f5b}
+.landing h1 em{color:#087f5b;text-decoration-color:#a9d8c4}
+.landing-actions #demo{
+  background:#008060!important;
+  border-color:#008060!important;
+  box-shadow:0 3px 0 #006b50;
+}
+.landing-actions #demo:hover{background:#006b50!important;border-color:#006b50!important}
+.landing-privacy .ico,.landing-benefits article>.ico{color:#008060}
+.landing-benefits article:first-child{
+  background:rgba(0,128,96,.045);
+  border:1px solid rgba(0,128,96,.12);
+  border-radius:10px;
+  padding:10px;
+}
+.supply-story{
+  border-color:#cfe2d7;
+  background:
+    radial-gradient(ellipse at 85% 18%,rgba(0,128,96,.12),transparent 36%),
+    linear-gradient(115deg,#f2f8f3 0%,#f8fbf7 52%,#edf6f0 100%);
+  box-shadow:inset 0 1px rgba(255,255,255,.85),0 8px 24px rgba(20,91,67,.045);
+}
+.supply-story:after{
+  content:"";
+  position:absolute;
+  width:260px;height:260px;
+  right:12%;top:-205px;
+  border:1px solid rgba(0,128,96,.12);
+  border-radius:50%;
+  box-shadow:0 0 0 22px rgba(0,128,96,.025),0 0 0 48px rgba(0,128,96,.02);
+  pointer-events:none;
+}
+.supply-story-kicker{color:#008060}
+.supply-story-legend{color:#49675a}
+.dot-flow{background:#008060}
+.supply-route{stroke:#6ba88c}
+.supply-scene-note{color:#087f5b}
+.supply-scene-note>span{background:#d9f0e5;color:#087f5b}
+@keyframes sp-landing-wash{
+  0%{background-position:0 0,0 0,0% 50%}
+  100%{background-position:0 0,0 0,100% 50%}
+}
+@keyframes sp-ambient-drift{
+  from{transform:translate3d(-1%,0,0);opacity:.34}
+  to{transform:translate3d(1%,1%,0);opacity:.58}
+}
+@media(max-width:760px){
+  .landing{background-size:100% 100%,100% 100%,100% 160%}
+  .landing:before{opacity:.3}
+}
+@media(prefers-reduced-motion:reduce){
+  .landing,.landing:before{animation:none!important}
+}
