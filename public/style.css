@@ -605,3 +605,124 @@ button:disabled,.secondary:disabled,.readiness-open:disabled {
   border-color:#145b43;
   color:#103f2c;
 }
+
+
+/* SafePrice UX audit: authoritative accessible palette, workflow controls and motion. */
+:root{
+  color-scheme:light;
+  --ink:#172a24;
+  --muted:#52645b;
+  --brand:#145b43;
+  --brand-dark:#0d4634;
+  --brand-soft:#e5efe8;
+  --line:#cbd6cc;
+  --surface:#fffefa;
+  --canvas:#f3f5ef;
+  --warning:#8a4318;
+  --danger:#a32632;
+  --focus:#1769aa;
+  --shadow:0 5px 18px rgba(23,42,36,.055);
+}
+body{color:var(--ink);background:var(--canvas)}
+.app-header,.workspace,.panel{color:var(--ink)}
+.muted,small{color:var(--muted)}
+a{color:#0d5b43}
+a:hover{color:#093f30}
+
+/* One predictable hierarchy: filled primary, outlined secondary, text-only quiet. */
+button,.primary,.secondary,#headerSignIn,#signIn{
+  min-height:44px;
+  border-radius:8px;
+  font-weight:680;
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+button:not(.secondary):not(.quiet):not(.icon-button):not(.stepper button):not(.review-filter-card):not(.task-options button):not(.survey-options button):not(.readiness-open){
+  color:#fff;background:var(--brand);border:1px solid var(--brand);
+}
+button:not(:disabled):not(.secondary):not(.quiet):not(.icon-button):not(.stepper button):not(.review-filter-card):not(.task-options button):not(.survey-options button):not(.readiness-open):hover{
+  color:#fff;background:var(--brand-dark);border-color:var(--brand-dark);box-shadow:0 2px 7px rgba(13,70,52,.14);transform:translateY(-1px);
+}
+.secondary,#headerSignIn,#signIn{
+  color:#183d2e!important;background:#fff!important;border:1px solid #9eafa2!important;
+}
+.secondary:not(:disabled):hover,#headerSignIn:hover,#signIn:hover{
+  color:#103f2c!important;background:#edf4ee!important;border-color:#527b60!important;
+}
+.quiet{color:#294b3b;background:transparent}
+.quiet:not(:disabled):hover{color:#103f2c;background:#e9efe8}
+button:disabled,.secondary:disabled,.readiness-open:disabled{
+  opacity:1!important;color:#66736a!important;background:#edf0eb!important;border-color:#d4dbd3!important;
+  box-shadow:none!important;transform:none!important;cursor:not-allowed;
+}
+button:focus-visible,.primary:focus-visible,.secondary:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
+  outline:3px solid var(--focus);outline-offset:3px;
+}
+
+/* Workflow tabs must remain legible in pending, current, complete and disabled states. */
+.stepper{background:#f5f7f2;border-bottom-color:#d8e0d7}
+.stepper button{color:#40564a!important;background:transparent!important;border-bottom:3px solid transparent}
+.stepper button span{color:#40564a;background:#e2e9e1}
+.stepper button[aria-current=step]{
+  color:#103f2c!important;background:#e8f1e9!important;border-bottom-color:var(--brand);
+}
+.stepper button[aria-current=step] span,.stepper button.complete span{color:#fff;background:var(--brand)}
+.stepper button:disabled{opacity:1!important;color:#68766d!important;background:transparent!important}
+.stepper button:disabled span{color:#58685d;background:#e5e9e3}
+.stepper button:not(:disabled):hover{color:#103f2c!important;background:#edf4ee!important}
+
+/* Review status cards: clear text hierarchy, visible boundary and unmistakable selection. */
+.review-filter-card{
+  color:#172a24!important;background:#fff!important;border:1px solid #aebdb0!important;
+  box-shadow:none!important;min-height:72px;
+}
+.review-filter-card strong{color:inherit}
+.review-filter-card small{color:#52645b!important}
+.review-filter-card:not(:disabled):hover{
+  color:#103f2c!important;background:#f0f6f0!important;border-color:#527b60!important;
+}
+.review-filter-card[aria-pressed=true]{
+  color:#103f2c!important;background:#e5efe8!important;border:2px solid #145b43!important;
+  box-shadow:inset 0 0 0 1px #145b43!important;
+}
+.review-filter-card[aria-pressed=true] small{color:#294b3b!important}
+.review-selection{background:#f0f5ef;border-color:#cbd9cc}
+.review-selection strong{color:#172a24}
+.review-toolbar label{color:#263e31}
+#skuSearch,#filter,.controls input,.controls select{
+  color:#172a24;background:#fff;border:1px solid #9eafa2;border-radius:7px;
+}
+#skuSearch::placeholder{color:#68766d;opacity:1}
+#skuSearch:focus,#filter:focus,.controls input:focus,.controls select:focus{border-color:#1769aa}
+
+/* Readiness actions should never look like pale disabled primary buttons. */
+.readiness-open{
+  color:#173d2e!important;background:#fff!important;border:1px solid #9eafa2!important;
+  min-height:40px;
+}
+.readiness-open:not(:disabled):hover{color:#103f2c!important;background:#edf4ee!important;border-color:#527b60!important}
+.readiness-open:disabled{color:#66736a!important;background:#edf0eb!important;border-color:#d4dbd3!important}
+
+/* Export actions and safety notes are grouped, not competing for attention. */
+#exportStage .safety-card{background:#f8faf6;border-color:#d2ddd2}
+#exportStage .notice{background:#fff8ed;border-color:#e8d4b8;color:#573b1d}
+#exportStage #download{min-height:48px;padding-inline:20px}
+#exportStage #rollback,#exportStage #downloadManifest{min-height:44px}
+.stats div{background:#fff;border-color:#d5ded5;box-shadow:none}
+.table-wrap{border-color:#cbd6cc}
+th{background:#edf2eb;color:#31483a}
+tbody tr:hover{background:#f3f7f1}
+
+/* Quiet, short feedback. No motion is required to understand state. */
+.panel.stage:not([hidden]){animation:sp-audit-enter .16s ease-out both}
+@keyframes sp-audit-enter{from{opacity:.82;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+button:not(:disabled):active{transform:translateY(0) scale(.99)}
+@media(max-width:760px){
+  .stepper button{font-size:.76rem;white-space:normal;padding-inline:2px}
+  .review-filter-card{min-height:66px;padding:10px}
+  #exportStage #download,#exportStage #rollback,#exportStage #downloadManifest{width:100%;margin:0 0 8px}
+  .review-selection{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
