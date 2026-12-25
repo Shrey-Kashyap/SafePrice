@@ -17,8 +17,8 @@ test('Angular source uses standalone components and real external templates',asy
  const rootTemplate=await read('src/app/app.component.html');
  assert.match(root,/standalone\s*:\s*true/);
  assert.match(root,/changeDetection:\s*ChangeDetectionStrategy\.OnPush/);
- assert.match(rootTemplate,/<sp-header\s*\/>/);
- assert.match(rootTemplate,/<sp-workspace-view\s*\/>/);
+ assert.ok(rootTemplate.includes('<sp-header />'));
+ assert.ok(rootTemplate.includes('<sp-workspace-view />'));
  for(const [name,selector] of components){
   const source=await read(componentRoot+'/'+name+'/'+name+'.component.ts');
   const template=await read(componentRoot+'/'+name+'/'+name+'.component.html');
@@ -45,14 +45,19 @@ test('Angular strict template and TypeScript checks are enabled',async()=>{
 
 test('production artifact statically composes Angular templates and references the Angular bundle',async()=>{
  const html=await read('dist/cloudflare/index.html');
- assert.match(html,/<app-root>[\\s\\S]*<header class="app-header"[\\s\\S]*<section id="view-workspace"[\\s\\S]*<\\/app-root>/);
+ const rootStart=html.indexOf('<app-root>');
+ const header=html.indexOf('<header class="app-header"');
+ const workspace=html.indexOf('<section id="view-workspace"');
+ const rootEnd=html.indexOf('</app-root>');
+ assert.ok(rootStart>=0&&header>rootStart&&workspace>header&&rootEnd>workspace,'production HTML must contain statically composed Angular templates in application order');
  for(const id of ['view-templates','view-tutorial','view-pricing','view-privacy','feedback'])assert.ok(html.includes('id="'+id+'"'),id+' must be present in the production HTML');
- for(const [,selector] of components)assert.doesNotMatch(html,new RegExp('<'+selector+'(?:\\\\s|>)'),selector+' must be expanded during static template composition');
- const scripts=[...html.matchAll(/<script[^>]+src="([^"]+)"[^>]*>/g)].map(m=>m[1]);
+ for(const [,selector] of components)assert.ok(!html.includes('<'+selector),selector+' must be expanded during static template composition');
+ const scripts=[...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m=>m[1]);
  assert.ok(scripts.some(path=>path.includes('/assets/')),'hashed Angular entry bundle must be referenced');
- for(const scriptPath of scripts)await access('dist/cloudflare'+scriptPath.replace(/^\\//,''));
- assert.doesNotMatch(html,/<script[^>]+src="\\/?(?:app|admin)\\.js"/,'unbundled legacy entrypoint must not be loaded directly');
+ for(const scriptPath of scripts)await access('dist/cloudflare/'+(scriptPath.startsWith('/')?scriptPath.slice(1):scriptPath));
+ assert.ok(!scripts.some(path=>path.endsWith('/app.js')||path==='app.js'||path.endsWith('/admin.js')||path==='admin.js'),'unbundled legacy entrypoint must not be loaded directly');
 });
+
 test('Angular bootstrap keeps backend policy authoritative and fails closed',async()=>{
  const service=await read('src/app/core/bootstrap.service.ts');
  assert.match(service,/Promise\.all/);
