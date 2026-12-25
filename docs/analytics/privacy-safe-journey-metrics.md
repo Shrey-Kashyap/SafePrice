@@ -61,7 +61,7 @@ Feedback is a separate, deliberate submission. It may contain text and an option
 
 ## Retention and operations
 
-Analytics records follow the existing 365-day purge policy. Admin access is protected by the existing allow-listed Google subject check. Analytics endpoints retain origin validation, strict schemas and rate limiting.
+Analytics events, sessions, visitor records and admin audit entries are purged after 90 days. Feedback and its delivery records are retained for up to 365 days. Expired authentication sessions are purged. Admin access is protected by the existing allow-listed Google subject check. Analytics endpoints retain origin validation, strict schemas and rate limiting.
 
 ## Interpretation cautions
 
