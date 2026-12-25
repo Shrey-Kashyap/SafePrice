@@ -68,7 +68,7 @@ test('duplicate variant option tuples are blocked even when SKUs differ',()=>{
 });
 
 test('formula-like product identity text is blocked without rewriting the merchant value',()=>{
-  const text=catalogueText.replace('Everyday shirt','=HYPERLINK("https://example.invalid","shirt")');
+  const text=catalogueText.replace('Everyday shirt','"=HYPERLINK(""https://example.invalid"",""shirt"")"');
   const catalogue=parseCSV(text),supplier=parseCSV(supplierText);
   const report=scan(catalogue,supplier,0,1,30,'price');
   assert.throws(()=>prepareExports(catalogue,catalogue,report,new Set([0])),/Spreadsheet-formula-like text in Title/);
