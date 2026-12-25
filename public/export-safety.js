@@ -1,7 +1,7 @@
 import {column,cents,apply} from './engine.js';
 
 const value = (row, index) => String(row[index] ?? '');
-const formulaLike = text => /^[\\u0000-\\u0020]*[=+@-]/.test(String(text ?? ''));
+const formulaLike = text => /^[\u0000-\u0020]*[=+@-]/.test(String(text ?? ''));
 
 function variantLabel(row, pairs) {
   const values = pairs.map(pair => value(row, pair.value).trim()).filter(Boolean);
