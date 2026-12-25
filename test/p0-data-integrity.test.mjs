@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {parseCSV,scan,column,apply} from '../public/engine.js';
-import {prepareExports} from '../public/export-safety.js';
+import {prepareExports,prepareRecovery} from '../public/export-safety.js';
 
 const catalogueText = `Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price,Cost per item
 shirt,Everyday shirt,Size,S,001,10.00,5.00
@@ -99,3 +99,29 @@ test('image-only continuation rows do not appear in the emitted variant footprin
   const pair=prepareExports(catalogue,catalogue,report,new Set([0]));
   assert.equal(pair.footprint.length,2);
 });
+
+const recoveryManifest=()=>({schema:'safeprice-recovery-v1',version:1,operationId:'fixture-operation',
+ update:{header:['Handle','Title','Option1 Name','Option1 Value','Variant SKU','Variant Price'],rows:[
+ ['shirt','Everyday shirt','Size','S','001','12.00'],['shirt','Everyday shirt','Size','M','002','20.00']]},
+ previous:{header:['Handle','Title','Option1 Name','Option1 Value','Variant SKU','Variant Price'],rows:[
+ ['shirt','Everyday shirt','Size','S','001','10.00'],['shirt','Everyday shirt','Size','M','002','20.00']]}
+});
+const currentAfterImport=()=>parseCSV('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price,Cost per item\nshirt,Everyday shirt,Size,S,001,12.00,5.00\nshirt,Everyday shirt,Size,M,002,20.00,8.00\n');
+test('recovery restores only values still matching the expected post-update state',()=>{
+ const result=prepareRecovery(currentAfterImport(),recoveryManifest());
+ assert.equal(result.summary.restoreVariantRows,1);assert.equal(result.summary.carriedVariantRows,1);assert.equal(result.summary.productsBlocked,0);
+ assert.deepEqual(result.file.rows,[['shirt','Everyday shirt','Size','S','001','10.00'],['shirt','Everyday shirt','Size','M','002','20.00']]);
+});
+test('recovery treats already-original values as no-ops and does not emit a file',()=>{
+ const current=parseCSV('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Everyday shirt,Size,S,001,10.00\nshirt,Everyday shirt,Size,M,002,20.00\n');
+ const result=prepareRecovery(current,recoveryManifest());assert.equal(result.summary.productsAlreadyOriginal,1);assert.equal(result.summary.restoreVariantRows,0);assert.equal(result.file.rows.length,0);
+});
+test('recovery blocks the whole product when a target has a later third value',()=>{
+ const current=parseCSV('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Everyday shirt,Size,S,001,13.00\nshirt,Everyday shirt,Size,M,002,20.00\n');
+ const result=prepareRecovery(current,recoveryManifest());assert.equal(result.summary.productsBlocked,1);assert.equal(result.file.rows.length,0);assert.match(result.conflicts[0].reason,/later change/);
+});
+test('recovery blocks a product when a new sibling variant appears',()=>{
+ const current=parseCSV('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Everyday shirt,Size,S,001,12.00\nshirt,Everyday shirt,Size,M,002,20.00\nshirt,Everyday shirt,Size,L,003,25.00\n');
+ const result=prepareRecovery(current,recoveryManifest());assert.equal(result.summary.productsBlocked,1);assert.equal(result.file.rows.length,0);assert.match(result.conflicts[0].reason,/Variant set changed/);
+});
+test('recovery rejects edited or unsupported manifests',()=>assert.throws(()=>prepareRecovery(currentAfterImport(),{...recoveryManifest(),schema:'other'}),/manifest or current catalogue is invalid/));

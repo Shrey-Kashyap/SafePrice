@@ -284,3 +284,19 @@ test('mapping confirmation shows selected raw values and updates when mapping ch
  await page.locator('#price').selectOption('1');assert.equal(await page.locator('#scan').isEnabled(),true);
  await checkWidth(page);
 }));
+
+test('merchant tutorial explains five steps and recovery compares a saved manifest locally',async()=>withPage(390,844,async page=>{
+ await page.goto(base+'/#tutorial');await visible(page.locator('#view-tutorial'));
+ assert.equal(await page.locator('.tutorial-slide:not([hidden])').count(),1);
+ for(let step=1;step<5;step++)await page.locator('#tutorialNext').click();
+ assert.match(await page.locator('.tutorial-slide:not([hidden]) h3').textContent(),/download is not proof/i);
+ const manifest={schema:'safeprice-recovery-v1',version:1,operationId:'browser-fixture',
+  update:{header:['Handle','Title','Option1 Name','Option1 Value','Variant SKU','Variant Price'],rows:[['shirt','Everyday shirt','Size','S','001','12.00'],['shirt','Everyday shirt','Size','M','002','20.00']]},
+  previous:{header:['Handle','Title','Option1 Name','Option1 Value','Variant SKU','Variant Price'],rows:[['shirt','Everyday shirt','Size','S','001','10.00'],['shirt','Everyday shirt','Size','M','002','20.00']]}};
+ await page.locator('#recoveryManifest').setInputFiles({name:'operation.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(manifest))});
+ await page.locator('#recoveryCatalogue').setInputFiles({name:'current.csv',mimeType:'text/csv',buffer:Buffer.from('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Everyday shirt,Size,S,001,12.00\nshirt,Everyday shirt,Size,M,002,20.00\n')});
+ await page.locator('#prepareRecovery').click();await visible(page.locator('#recoveryStatus'));
+ assert.match(await page.locator('#recoveryStatus').textContent(),/1 variant rows can be restored/);await enabled(page.locator('#downloadRecovery'));
+ const download=page.waitForEvent('download');await page.locator('#downloadRecovery').click();const file=await download,path=await file.path(),csv=await readFile(path,'utf8');
+ assert.ok(csv.includes('001,10.00'));await checkWidth(page);
+}));
