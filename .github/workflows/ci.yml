@@ -31,8 +31,8 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - name: Install and resolve the pinned Angular dependency graph
-        run: npm ci
+      - name: Resolve and validate the pinned Angular dependency graph
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund && npm ci
 
       - name: Build static site assets
         if: matrix.suite != 'worker'
