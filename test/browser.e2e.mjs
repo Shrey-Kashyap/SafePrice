@@ -103,7 +103,7 @@ test('mobile: tabs reachable, independent dialog, no document overflow, workspac
 }));
 test('admin: separate overview, traffic, workflow, timeline modal and feedback filter',async()=>withPage(1366,900,async page=>{
  const pageErrors=[],adminResponses=[];page.on('pageerror',e=>pageErrors.push(String(e)));page.on('response',r=>{if(r.url().includes('/api/admin/summary'))adminResponses.push(r.status());});await page.goto(base+'/admin');await page.waitForFunction(()=>document.getElementById('status').textContent!=='Loading…',null,{timeout:5000}).catch(()=>{});const adminStatus=await page.locator('#status').textContent();assert.ok(adminStatus.startsWith('Updated'),'Admin failed to load: '+adminStatus+'; page errors: '+pageErrors.join(' | ')+'; summary HTTP: '+adminResponses.join(','));
- await visible(page.locator('#metrics'));await hidden(page.locator('#view-inbox'));assert.match(await page.locator('#metrics').textContent(),/Opt-in visitors/);
+ await visible(page.locator('#metrics'));await hidden(page.locator('#view-inbox'));assert.match(await page.locator('#metrics').textContent(),/Anonymous journeys/);
  await visible(page.locator('#funnel progress').first());await checkWidth(page);
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/admin-desktop.png'});
  await page.getByRole('tab',{name:'Traffic'}).click();await visible(page.locator('#acquisition table'));await hidden(page.locator('#view-overview'));
