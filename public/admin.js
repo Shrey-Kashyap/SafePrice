@@ -41,7 +41,7 @@ function render(){
  const steps=[['page_view','Visited'],['landing_upload_click','Check my price update clicked'],['workspace_open','Opened workspace'],['upload_ok','Loaded file'],['scan_complete','Scanned'],['freshness_ok','Freshness verified'],['export_update','Update downloaded'],['export_rollback','Rollback downloaded']];
  bars('funnel',steps.map(([k,label])=>[label,report.funnel.find(x=>x.event===k)?.sessions||0]));
  bars('usageMix',[['Landing: check update clicks',count('landing_upload_click')],['Landing: sample clicks',count('landing_demo_click')],['Risk challenge starts',count('challenge_start','sample')],['Challenges completed',count('challenge_complete','sample')],['Example file downloads',count('sample_template_download','sample')],['Real scans',count('scan_complete','real')],['Real update downloads',count('export_update','real')],['Sample downloads',count('export_update','sample')],['Real rollback downloads',count('export_rollback','real')]]);
- bars('intentMix',report.intents.filter(x=>x.mode==='unknown'||x.mode==='real').map(x=>[readable(x.intent),Number(x.sessions)]));
+ bars('intentMix',(Array.isArray(report.intents)?report.intents:[]).filter(x=>x.mode==='unknown'||x.mode==='real').map(x=>[readable(x.intent),Number(x.sessions)]));
  table('acquisition',['Source','Campaign','Device','Sessions','Check clicks','Sample clicks','Real scans','Real downloads'],report.acquisition.map(x=>[readable(x.source),readable(x.campaign),readable(x.device),x.sessions,x.upload_intent??0,x.demo_intent??0,x.real_scans??0,x.real_downloads??0]));
  table('issues',['Event','Category','Count'],report.issues.map(x=>[readable(x.event),readable(x.code),x.total]));
  bars('abandonment',report.abandonment.map(x=>[readable(x.stage),x.sessions]));
