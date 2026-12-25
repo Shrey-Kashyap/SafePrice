@@ -23,8 +23,38 @@ function updateFileStates(){for(const [id,data] of [['catalog',catalog],['suppli
 initializeCore().then(s=>{coreReady=!s.startsWith('Rust core unavailable');$('coreStatus').textContent=coreReady?'Browser processing ready':s;update();});
 let catalog,supplier,report,approved=new Set(),page=0,demo=false,demoKey=null;
 let workbook=null,fresh=null,exportPair=null,rollbackCSV=null,freshVersion=0;
-function clearFresh(){fresh=null;exportPair=null;rollbackCSV=null;freshVersion++;$('freshFile').value='';$('freshStatus').textContent='Awaiting fresh export';$('rollback').disabled=true;}
-function checkFresh(){exportPair=null;try{if(!report||!approved.size||(!demo&&!fresh))return;exportPair=prepareExports(catalog,demo?catalog:fresh,report,approved);event('freshness_ok');$('freshStatus').textContent=demo?'Sample snapshot verified':'Snapshot matches the selected products';}catch(e){event('freshness_error',{code:'freshness'});$('freshStatus').textContent=e.message;}finally{sync();}}
+function clearFresh(){fresh=null;exportPair=null;rollbackCSV=null;freshVersion++;$('freshFile').value='';$('freshStatus').textContent='Awaiting fresh export';$('rollback').disabled=true;$('exportFootprint')?.remove();}
+function renderFootprint(){
+ $('exportFootprint')?.remove();
+ if(!exportPair?.footprint?.length)return;
+ const summary=exportPair.summary;
+ const section=document.createElement('section');section.id='exportFootprint';section.className='safety-card';
+ const heading=document.createElement('h3');heading.textContent='Exactly what the update file contains';
+ const description=document.createElement('p');
+ description.textContent=summary.changedVariantRows+' approved changes across '+summary.affectedProducts+
+  ' products. The update CSV contains '+summary.emittedVariantRows+' variant rows: '+
+  summary.changedVariantRows+' changed and '+summary.carriedVariantRows+
+  ' carried forward unchanged. Review the carried rows too.';
+ section.append(heading,description);
+ const wrapper=document.createElement('div');wrapper.className='table-wrap';wrapper.tabIndex=0;
+ wrapper.setAttribute('role','region');wrapper.setAttribute('aria-label','Every variant row in the update CSV');
+ const table=document.createElement('table'),thead=document.createElement('thead'),headRow=document.createElement('tr');
+ const targetLabel=$('target').value==='cost'?'cost':'price';
+ for(const label of ['Product / handle','Variant','SKU','Previous '+targetLabel,'File '+targetLabel,'Included as']){
+  const th=document.createElement('th');th.textContent=label;headRow.append(th);
+ }
+ thead.append(headRow);table.append(thead);
+ const body=document.createElement('tbody');
+ for(const item of exportPair.footprint){
+  const tr=document.createElement('tr');
+  const cells=[item.title+' / '+item.handle,item.variant,item.sku||'—',item.previousValue||'—',item.proposedValue||'—',item.changed?'Approved change':'Carried forward'];
+  for(const value of cells){const td=document.createElement('td');td.textContent=value;tr.append(td);}
+  tr.lastChild.className=item.changed?'ready':'muted';body.append(tr);
+ }
+ table.append(body);wrapper.append(table);section.append(wrapper);
+ $('selection').after(section);
+}
+function checkFresh(){exportPair=null;$('exportFootprint')?.remove();try{if(!report||!approved.size||(!demo&&!fresh))return;exportPair=prepareExports(catalog,demo?catalog:fresh,report,approved);renderFootprint();event('freshness_ok');$('freshStatus').textContent=demo?'Sample snapshot verified':'Snapshot matches selected product rows in the supplied comparison file; store identity and export time are not verified.';}catch(e){event('freshness_error',{code:'freshness'});$('freshStatus').textContent=e.message;}finally{sync();}}
 
 let account=null,claimId=null,claimReport=null,busy=false;
 async function refreshAccount(){try{const r=await fetch('/api/account',{cache:'no-store'});if(!r.ok)throw Error();account=await r.json();$('accountStatus').textContent=account.betaOne?'FREE BETA':account.signedIn?'SIGNED IN':'PREVIEW';
@@ -40,11 +70,12 @@ async function refreshAccount(){try{const r=await fetch('/api/account',{cache:'n
 const loadVersion={catalog:0,supplier:0};
 function resetPriceSettings(){ for(const [id,value] of Object.entries({locale:'plain',currency:'',priceMode:'retail',target:'price',markup:'25',threshold:'30'}))$(id).value=value; }
 function renderGuidance(){
- const validMapping=$('sku').value!==''&&$('price').value!==''&&$('sku').value!==$('price').value;
+ const validTarget=['price','cost'].includes($('target').value);
+ const validMapping=$('sku').value!==''&&$('price').value!==''&&$('sku').value!==$('price').value&&validTarget;
  const incompatibleTarget=$('target').value==='cost'&&$('priceMode').value==='cost';
  const examples=$('mappingExamples');examples.replaceChildren();
- const targetName=$('target').value==='cost'?'cost per item':'selling price';
- $('mappingCheckText').textContent=validMapping&&supplier?'Match '+supplier.header[Number($('sku').value)]+' to Shopify SKU · update '+targetName+' using '+supplier.header[Number($('price').value)]+'.':'Choose two different supplier columns.';
+ const targetName=$('target').value==='cost'?'cost per item':$('target').value==='price'?'selling price':'a Shopify field';
+ $('mappingCheckText').textContent=validMapping&&supplier?'Match '+supplier.header[Number($('sku').value)]+' to Shopify SKU · update '+targetName+' using '+supplier.header[Number($('price').value)]+'.':!validTarget?'Choose whether this file updates selling price or cost per item.':'Choose two different supplier columns.';
  if(validMapping&&supplier){
   for(const row of supplier.rows.slice(0,3)){const example=document.createElement('div'),sku=document.createElement('span'),value=document.createElement('strong');sku.textContent=row[Number($('sku').value)]||'(blank SKU)';value.textContent=row[Number($('price').value)]||'(blank value)';example.append(sku,value);examples.append(example);}
  }
@@ -62,7 +93,7 @@ function renderGuidance(){
 function invalidate(){clearFresh();report=null;approved.clear();claimId=null;claimReport=null;$('report').hidden=true;$('exportStage').hidden=true;showStep(Math.min(currentStep,catalog&&supplier?2:1),{scroll:false});$('confirm').checked=false;$('download').disabled=true;$('message').textContent='';}
 function update(){$('demo').disabled=$('workspaceDemo').disabled=!coreReady;for(const b of document.querySelectorAll('[data-try-sample]'))b.disabled=!coreReady;const both=!!(catalog&&supplier);$('scan').disabled=!(both&&coreReady);$('toMap').disabled=!both;$('mappingPanel').hidden=!supplier;updateFileStates();showStep(Math.min(currentStep,maxStep({hasFiles:both,hasReport:!!report,selectedCount:approved.size})),{scroll:false});}
 function preview(){const root=$('preview');root.replaceChildren();if(!supplier)return;const table=document.createElement('table');for(const values of [supplier.header,...supplier.rows.slice(0,5)]){const tr=document.createElement('tr');for(const v of values){const td=document.createElement('td');td.textContent=v;tr.append(td);}table.append(tr);}root.append(table);}
-function mapping(){preview();$('mappingPanel').hidden=false;for(const id of ['sku','price']){const el=$(id);el.replaceChildren(new Option('Choose column',''));supplier.header.forEach((h,i)=>el.add(new Option(h,i)));el.disabled=false;const found=column(supplier.header,id==='sku'?['sku','variant sku','item code','product code']:['price','new price','selling price','variant price']);el.value=found>=0?String(found):'';}}
+function mapping(){preview();$('mappingPanel').hidden=false;for(const id of ['sku','price']){const el=$(id);el.replaceChildren(new Option('Choose column',''));supplier.header.forEach((h,i)=>el.add(new Option(h,i)));el.disabled=false;let found=-1;try{found=column(supplier.header,id==='sku'?['sku','variant sku','item code','product code']:['price','new price','selling price','variant price']);}catch{}el.value=found>=0?String(found):'';}}
 async function load(id){
   invalidate();if(demo){catalog=null;supplier=null;workbook=null;demo=false;demoKey=null;resetPriceSettings();$('excel').hidden=true;preview();}
   const version=++loadVersion[id];
@@ -111,8 +142,9 @@ for(const button of document.querySelectorAll('[data-sample-file]'))button.oncli
 };
 initChallenge({onSample:()=>void loadDemo(),onReal:startReal,onEvent:(name,details={})=>track(name,details,'sample')});
 $('scan').onclick=run;
-function run(){const started=performance.now();invalidate();try{if(!coreReady)throw Error('Processing core not ready.');if($('sku').value===''||$('price').value===''||$('sku').value===$('price').value)throw Error('Select different SKU and price columns.');if($('target').value==='cost'&&$('priceMode').value==='cost')throw Error('For cost updates, use the final price input type without markup.');const pc=Number($('price').value);const normalized={...supplier,rows:supplier.rows.map((r,j)=>r.map((v,i)=>{if(i!==pc)return v;const price=supplier.numeric?.[j]?.includes(i)?v:normalizePrice(v,$('locale').value,$('currency').value);return $('priceMode').value==='cost'?withMarkup(price,$('markup').value):price;}))};report=scan(catalog,normalized,Number($('sku').value),pc,Number($('threshold').value),$('target').value);approved=new Set(report.results.filter(r=>r.status==='ready').map(r=>r.id));event('scan_complete',scanMetrics(report,$('target').value,performance.now()-started));page=0;$('filter').value='all';$('skuSearch').value='';$('sampleBadge').hidden=!demo;render();showStep(3);if(!approved.size)$('feedbackPrompt').textContent='No changes ready? Tell us what you expected to happen.';}catch(e){event('scan_error',{code:'mapping'});$('message').textContent=e.message;}}
+function run(){const started=performance.now();invalidate();try{if(!coreReady)throw Error('Processing core not ready.');if(!['price','cost'].includes($('target').value))throw Error('Choose the Shopify field to update.');if(!Number.isFinite(Number($('threshold').value))||Number($('threshold').value)<=0)throw Error('Enter a positive review threshold.');if($('sku').value===''||$('price').value===''||$('sku').value===$('price').value)throw Error('Select different SKU and value columns.');if($('target').value==='cost'&&$('priceMode').value==='cost')throw Error('For cost updates, use the final price input type without markup.');const pc=Number($('price').value);const normalized={...supplier,rows:supplier.rows.map((r,j)=>r.map((v,i)=>{if(i!==pc)return v;const price=supplier.numeric?.[j]?.includes(i)?v:normalizePrice(v,$('locale').value,$('currency').value);return $('priceMode').value==='cost'?withMarkup(price,$('markup').value):price;}))};report=scan(catalog,normalized,Number($('sku').value),pc,Number($('threshold').value),$('target').value);approved=new Set(report.results.filter(r=>r.status==='ready').map(r=>r.id));event('scan_complete',scanMetrics(report,$('target').value,performance.now()-started));page=0;$('filter').value='all';$('skuSearch').value='';$('sampleBadge').hidden=!demo;render();showStep(3);if(!approved.size)$('feedbackPrompt').textContent='No changes ready? Tell us what you expected to happen.';}catch(e){event('scan_error',{code:'mapping'});$('message').textContent=e.message;}}
 function render(){
+  $('report').querySelector('.section-title h2').textContent=$('target').value==='cost'?'Review cost changes':'Review selling-price changes';
   const stats=$('stats');
   if(!stats.children.length){for(const [status,label] of [['ready','Ready'],['review','Review required'],['blocked','Blocked'],['same','Unchanged']]){const button=document.createElement('button'),num=document.createElement('strong'),caption=document.createElement('small');button.type='button';button.className='review-filter-card';button.dataset.status=status;num.className=status;caption.textContent=label;button.append(num,caption);button.onclick=()=>{$('filter').value=$('filter').value===status?'all':status;page=0;render();};stats.append(button);}}
   const counts={ready:0,review:0,blocked:0,same:0};for(const row of report.results)counts[row.status]++;
@@ -127,10 +159,22 @@ $('confirm').onchange=()=>{event('confirmation_changed',{confirmed:$('confirm').
 $('download').onclick=async()=>{if(busy)return;busy=true;sync();try{const current=report;const pair=exportPair;if(!pair)throw Error('Verify the fresh catalogue first.');const csv=toCSV(pair.update);if(!demo){if(!claimId||claimReport!==current){claimId=crypto.randomUUID();claimReport=current;}const response=await fetch('/api/export/claim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({requestId:claimId})});if(!response.ok){const error=await response.json();throw Error(error.error||'Unable to claim export');}if(current!==report||pair!==exportPair)throw Error('Report changed during export.');const granted=await response.json();account={...account,betaOne:!!granted.betaOne,freeExport:!!granted.betaOne};}const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=demo?'SAMPLE-safeprice.csv':'safeprice-updated.csv';a.click();event('export_update',{rows:pair.update.rows.length});$('feedbackPrompt').textContent='Did this export solve your problem? Tell us what could be better.';rollbackCSV=toCSV(pair.rollback);$('rollback').disabled=false;if(!demo){claimId=null;claimReport=null;}setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){event('export_error',{code:'download'});$('message').textContent=e.message;}finally{busy=false;sync();}};
 
 const templateKey='safeprice.mapping.v1';
+const sampleCta=$('demo'),realCta=$('startCheck');
+sampleCta.textContent='Try a sample review';sampleCta.classList.remove('secondary');sampleCta.style.order='1';
+realCta.classList.add('secondary');realCta.style.order='2';
+if(realCta.firstChild?.nodeType===Node.TEXT_NODE)realCta.firstChild.textContent='Check my supplier file ';
+const proofNote=document.querySelector('.proof-foot span');
+if(proofNote)proofNote.textContent='Approved changes and every carried sibling row are shown before download.';
+const recoveryCopy=[...document.querySelectorAll('.landing-benefits p')].find(p=>p.textContent.includes('rollback CSVs'));
+if(recoveryCopy)recoveryCopy.textContent='Download previous target values for review. Compare a new export before attempting recovery.';
+const recoveryHeading=recoveryCopy?.previousElementSibling;
+if(recoveryHeading)recoveryHeading.textContent='Keep prior values';
+$('rollback').textContent='Download previous-values CSV';
+const rollbackCard=document.querySelector('.export-pair .safety-card:nth-child(2)');if(rollbackCard){rollbackCard.querySelector('strong').textContent='Previous values CSV';rollbackCard.querySelector('p').textContent='Prior target values from the catalogue used for this review. This is not a safe one-click restore if the store changes later; compare a new export before recovering.';}
 function templates(){try{return JSON.parse(localStorage.getItem(templateKey)||'[]');}catch{return [];}}
 function refreshTemplates(){ $('templates').replaceChildren(new Option('Choose template',''));templates().forEach((t,i)=>$('templates').add(new Option(t.name,String(i))));}
-$('saveTemplate').onclick=()=>{try{if(!supplier)throw Error('Load a supplier file first.');if($('sku').value===''||$('price').value===''||$('sku').value===$('price').value)throw Error('Select distinct columns first.');const name=$('templateName').value.trim();if(!name)throw Error('Enter a template name.');const list=templates().filter(t=>t.name!==name);list.push({name,sku:supplier.header[Number($('sku').value)],price:supplier.header[Number($('price').value)],locale:$('locale').value,currency:$('currency').value,priceMode:$('priceMode').value,markup:$('markup').value});localStorage.setItem(templateKey,JSON.stringify(list));refreshTemplates();event('template_saved');$('message').textContent='Mapping saved on this browser.';}catch(e){event('template_error');$('message').textContent=e.message;}};
-$('useTemplate').onclick=()=>{try{if(!supplier||$('templates').value==='')throw Error('Load a supplier file and select a template.');const t=templates()[Number($('templates').value)];const sku=supplier.header.indexOf(t.sku),price=supplier.header.indexOf(t.price);if(sku<0||price<0||sku===price)throw Error('Template columns do not match this supplier file.');invalidate();$('sku').value=String(sku);$('price').value=String(price);$('locale').value=t.locale;$('currency').value=t.currency;$('priceMode').value=t.priceMode||'retail';$('markup').value=t.markup||'25';renderGuidance();event('template_used');}catch(e){event('template_error');$('message').textContent=e.message;}};
+$('saveTemplate').onclick=()=>{try{if(!supplier)throw Error('Load a supplier file first.');if($('sku').value===''||$('price').value===''||$('sku').value===$('price').value)throw Error('Select distinct supplier columns first.');if(!['price','cost'].includes($('target').value))throw Error('Choose the Shopify field to update.');if(!Number.isFinite(Number($('threshold').value))||Number($('threshold').value)<=0)throw Error('Enter a positive review threshold.');const name=$('templateName').value.trim();if(!name)throw Error('Enter a template name.');const list=templates().filter(t=>t.name!==name);list.push({version:2,name,sku:supplier.header[Number($('sku').value)],price:supplier.header[Number($('price').value)],target:$('target').value,threshold:String($('threshold').value),locale:$('locale').value,currency:$('currency').value,priceMode:$('priceMode').value,markup:$('markup').value});localStorage.setItem(templateKey,JSON.stringify(list));refreshTemplates();event('template_saved');$('message').textContent='Mapping saved on this browser, including destination and threshold.';}catch(e){event('template_error');$('message').textContent=e.message;}};
+$('useTemplate').onclick=()=>{try{if(!supplier||$('templates').value==='')throw Error('Load a supplier file and select a template.');const t=templates()[Number($('templates').value)];const sku=supplier.header.indexOf(t.sku),price=supplier.header.indexOf(t.price);if(sku<0||price<0||sku===price)throw Error('Template columns do not match this supplier file.');invalidate();$('sku').value=String(sku);$('price').value=String(price);$('locale').value=t.locale||'plain';$('currency').value=t.currency||'';$('priceMode').value=t.priceMode||'retail';$('markup').value=t.markup||'25';const hasIntent=t.version===2&&['price','cost'].includes(t.target)&&Number.isFinite(Number(t.threshold))&&Number(t.threshold)>0;if(hasIntent){$('target').value=t.target;$('threshold').value=String(t.threshold);}else{if(![...$('target').options].some(o=>o.value===''))$('target').insertBefore(new Option('Choose Shopify field',''),$('target').firstChild);$('target').value='';$('threshold').value='';$('message').textContent='This saved mapping is from an older version and does not remember the Shopify destination or threshold. Choose both manually, then save the mapping again.';}renderGuidance();event('template_used');}catch(e){event('template_error');$('message').textContent=e.message;}};
 refreshTemplates();
 
 
@@ -139,7 +183,7 @@ $('clear').onclick=async()=>{if((catalog||supplier)&&!await confirmDialog($('con
 
 $('toMap').onclick=()=>showStep(2);$('toExport').onclick=()=>showStep(4);document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>showStep(Number(b.dataset.step)));document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showStep(Number(b.dataset.back)));update();
 $('freshFile').onchange=async()=>{const version=++freshVersion;fresh=null;exportPair=null;rollbackCSV=null;$('confirm').checked=false;$('rollback').disabled=true;sync();try{const file=$('freshFile').files[0];if(!file)throw Error('Select a fresh catalogue.');if(file.size>10*1024*1024)throw Error('Maximum file size: 10 MB.');const data=parseCSV(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));if(version!==freshVersion)return;fresh=data;event('upload_ok',{kind:'fresh',format:'csv',bytes:file.size,rows:data.rows.length,columns:data.header.length});checkFresh();}catch(e){if(version===freshVersion){event('upload_error',{kind:'fresh',code:'parse'});$('freshStatus').textContent=e.message;}}};
-$('rollback').onclick=()=>{if(!rollbackCSV)return;const url=URL.createObjectURL(new Blob([rollbackCSV],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=demo?'SAMPLE-rollback.csv':'safeprice-rollback.csv';a.click();event('export_rollback',{rows:exportPair?.rollback.rows.length||0});setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('rollback').onclick=()=>{if(!rollbackCSV)return;const url=URL.createObjectURL(new Blob([rollbackCSV],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=demo?'SAMPLE-previous-values.csv':'safeprice-previous-values.csv';a.click();event('export_rollback',{rows:exportPair?.rollback.rows.length||0});setTimeout(()=>URL.revokeObjectURL(url),1000);};
 function chooseAnalytics(value){setAnalyticsConsent(value);$('analyticsConsent').checked=value;$('analyticsChoice').hidden=true;if(value){event('step_view',{stage:['upload','map','review','export'][currentStep-1]});}}
 $('analyticsConsent').onchange=()=>chooseAnalytics($('analyticsConsent').checked);
 $('analyticsAccept').onclick=()=>chooseAnalytics(true);

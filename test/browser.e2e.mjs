@@ -80,7 +80,7 @@ test('sample review, mapping dialogs, safety acknowledgement, update and rollbac
  await page.locator('#toExport').click();await visible(page.locator('#exportStage'));assert.equal(await page.locator('#download').isEnabled(),false);
  await page.locator('#confirm').check();await enabled(page.locator('#download'));
  const download=page.waitForEvent('download');await page.locator('#download').click();assert.match((await download).suggestedFilename(),/^SAMPLE-safeprice\.csv$/);
- const rollback=page.waitForEvent('download');await page.locator('#rollback').click();assert.match((await rollback).suggestedFilename(),/^SAMPLE-rollback\.csv$/);
+ const rollback=page.waitForEvent('download');await page.locator('#rollback').click();assert.match((await rollback).suggestedFilename(),/^SAMPLE-previous-values\.csv$/);
  await page.locator('#clear').click();await visible(page.locator('#confirmDialog'));await page.locator('#confirmDialog [data-close]').filter({hasText:'Cancel'}).click();await hidden(page.locator('#confirmDialog'));await visible(page.locator('#exportStage'));
 }));
 test('mobile: tabs reachable, independent dialog, no document overflow, workspace stays intact',async()=>withPage(390,844,async page=>{
