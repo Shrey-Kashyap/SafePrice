@@ -8,7 +8,7 @@ export function sourceFor(referrer,query){
 }
 export function campaignFor(q){const c=q.get('utm_campaign');return ['x_safety','x_productivity','x_margin','x_free_service','reddit','linkedin'].includes(c)?c:c?'other':'none';}
 let enabled=false, consent=false,visitor=null,session=null,last=0,attribution;
-export function analyticsAllowed(){return consent;}
+export function analyticsAllowed(){return enabled&&consent;}
 export function hasAnalyticsPreference(){return storage('localStorage',key)!==null;}
 export function setAnalyticsConsent(value){
  consent=value===true;storage('localStorage',key,consent?'yes':'no');
@@ -27,6 +27,13 @@ function ids(){
  last=now;storage('sessionStorage',sessionKey,JSON.stringify({id:session,last,attribution}));return {visitor,session,...attribution};
 }
 export function currentAnalyticsSession(){return enabled&&consent?ids().session:null;}
+export async function submitImportOutcome(details){
+ if(!analyticsAllowed()||!window.crypto?.randomUUID)throw Error('Analytics consent is required.');
+ const body={id:crypto.randomUUID(),...ids(),event:'import_outcome',mode:'real',details};
+ const response=await fetch('/api/insights/events',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ if(!response.ok)throw Error('Unable to save outcome');
+ return true;
+}
 export function track(event,details={},mode='unknown'){
  if(!enabled||!consent||!window.crypto?.randomUUID)return;
  try{const body={id:crypto.randomUUID(),...ids(),event,mode,details};void fetch('/api/insights/events',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),keepalive:true}).catch(()=>{});}catch{/* never block a price update */}
