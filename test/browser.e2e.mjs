@@ -57,6 +57,7 @@ async function checkWidth(page){const sizes=await page.evaluate(()=>({viewport:d
 test('desktop: focused workspace tabs, keyboard navigation, dialogs and feedback',async()=>withPage(1366,900,async page=>{
  await page.goto(base);await visible(page.locator('#headerSignIn'));await visible(page.locator('#uploadStage'));
  await visible(page.locator('#readinessPanel'));assert.equal(await page.locator('[data-readiness="files"]').getAttribute('data-state'),'active');assert.equal(await page.locator('[data-readiness="mapping"]').getAttribute('data-state'),'pending');
+ await visible(page.locator('#taskPrompt'));await page.locator('[data-task-intent="cost"]').click();assert.equal(await page.locator('#target').inputValue(),'cost');assert.equal(await page.locator('[data-task-intent="cost"]').getAttribute('aria-pressed'),'true');await page.locator('[data-task-intent="unsure"]').click();assert.equal(await page.locator('#target').inputValue(),'price');await page.locator('[data-task-skip]').click();await hidden(page.locator('#taskPrompt'));
  await hidden(page.locator('#view-pricing'));await hidden(page.locator('#view-privacy'));
  await page.locator('#analyticsDecline').click();await hidden(page.locator('#analyticsChoice'));
  await page.getByRole('tab',{name:'Pricing'}).click();await visible(page.locator('#view-pricing'));await hidden(page.locator('#view-workspace'));assert.equal(await page.locator('#freeTitle').textContent(),'Free public beta');
