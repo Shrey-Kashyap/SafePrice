@@ -280,7 +280,7 @@ test('static GEO article is mobile readable and routes to a relevant sample with
 
 
 test('review filters, SKU search and deltas preserve full-report selection on mobile',async()=>withPage(360,800,async page=>{
- await page.goto(base);await visible(page.locator('#demo'));await page.locator('#demo').click();await visible(page.locator('#report'));
+ await page.goto(base);await page.waitForFunction(()=>document.getElementById('accountStatus')?.textContent.trim()==='FREE BETA'&&!document.getElementById('demo')?.disabled);await visible(page.locator('#demo'));await page.locator('#demo').click();await visible(page.locator('#report'));
  assert.equal(await page.locator('#reviewSelectionCount').textContent(),'2 changes selected');
  await page.locator('#stats [data-status="review"]').click();assert.equal(await page.locator('#filter').inputValue(),'review');
  assert.equal(await page.locator('#rows tr').count(),2);

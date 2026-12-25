@@ -49,5 +49,5 @@ test('LLM discovery index describes actual product boundaries and public docs',a
  assert.match(llms,/raw spreadsheet uploads/i);
  assert.match(llms,/guides\/shopify-price-update\.html/);
  assert.match(llms,/openapi\.json/);
- assert.match(llms,/No tool accepts/);
+ assert.match(llms,/No public tool accepts/);
 });
