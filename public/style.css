@@ -551,3 +551,14 @@ button:not(:disabled):focus-visible,.primary:focus-visible,.secondary:focus-visi
 @keyframes sp-tutorial-in{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.tutorial{padding:18px 15px}.tutorial-track{align-items:flex-start;flex-direction:column;gap:8px}.tutorial-track progress{max-width:none}.tutorial-slide{min-height:0;padding:20px 0}.tutorial-controls{display:grid;grid-template-columns:1fr 1fr}.tutorial-controls #tutorialNext{margin:0}.tutorial-controls #tutorialDemo{grid-column:1/-1}.recovery-heading{display:block}.recovery-local{display:inline-flex;margin-top:8px}.recovery-inputs{grid-template-columns:1fr}.recovery-actions>*{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){.tutorial-slide{animation:none}}
+
+
+/* Optional post-download outcome survey */
+.import-outcome{margin:18px 0;padding:18px;border:1px solid #cbd9c9;border-left:4px solid #c45b2d;border-radius:8px;background:#f5f4ec;animation:sp-stage-in .2s ease-out both}
+.import-outcome-heading{margin-bottom:14px}.import-outcome-heading .eyebrow{margin-bottom:5px}.import-outcome-heading h3{font-size:1rem;color:#172a24;margin-bottom:5px}.import-outcome-heading p:not(.eyebrow){font-size:.82rem;max-width:70ch}
+.import-outcome fieldset{border:0;padding:0;margin:12px 0}.import-outcome legend{font-size:.85rem;font-weight:750;color:#243b30;margin-bottom:8px}
+.survey-options{display:flex;gap:8px;flex-wrap:wrap}.survey-options button{min-height:44px;padding:8px 13px;background:#fffefa;border:1px solid #cbd4c8;color:#334a3c;border-radius:6px;font-size:.82rem}
+.survey-options button[aria-pressed=true]{background:#145b43;border-color:#145b43;color:#fff}
+.import-outcome label{max-width:420px;margin-top:10px}.import-outcome-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.import-outcome-actions button{min-height:44px}
+#importOutcomeStatus{font-size:.82rem;color:#145b43;margin-top:8px}
+@media(prefers-reduced-motion:reduce){.import-outcome{animation:none}}
