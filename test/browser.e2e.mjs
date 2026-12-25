@@ -69,6 +69,12 @@ test('desktop: focused workspace tabs, keyboard navigation, dialogs and feedback
  await page.keyboard.press('Escape');await hidden(page.locator('#feedback'));assert.equal(await page.evaluate(()=>document.activeElement.id),'feedbackNav');await checkWidth(page);
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/workspace-desktop.png'});
 }));
+test('mobile landing: optional task prompt and readiness fit a narrow viewport',async()=>withPage(320,780,async page=>{
+ await page.goto(base);await visible(page.locator('#taskPrompt'));await visible(page.locator('#readinessPanel'));await checkWidth(page);
+ for(const selector of ['[data-task-intent="price"]','[data-task-intent="cost"]','[data-task-intent="unsure"]','[data-task-skip]']){const box=await page.locator(selector).boundingBox();assert.ok(box.height>=44,selector+' target height '+box.height);}
+ await page.locator('[data-task-intent="cost"]').click();assert.equal(await page.locator('#target').inputValue(),'cost');
+ await page.locator('#startCheck').click();await visible(page.locator('#uploadStage'));await checkWidth(page);
+}));
 test('sample review, mapping dialogs, safety acknowledgement, update and rollback downloads',async()=>withPage(1366,900,async page=>{
  await page.goto(base);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsDecline').click();
  await page.locator('#demo').click();await visible(page.locator('#report'));await visible(page.locator('#sampleBadge'));
