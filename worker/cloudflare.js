@@ -6,6 +6,16 @@ const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SH
 const cookie=(name,value,age)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age;
 const getCookie=(request,name)=>request.headers.get('cookie')?.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1);
 const redirect=(url,cookies=[])=>{const headers=new Headers({location:url,'cache-control':'no-store','referrer-policy':'no-referrer','x-robots-tag':'noindex, nofollow'});for(const c of cookies)headers.append('set-cookie',c);return new Response(null,{status:303,headers});};
+const secureResponse=response=>{
+ const headers=new Headers(response.headers);
+ headers.set('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+ headers.set('x-content-type-options','nosniff');
+ headers.set('referrer-policy','no-referrer');
+ headers.set('strict-transport-security','max-age=31536000');
+ headers.set('x-frame-options','DENY');
+ headers.set('permissions-policy','camera=(), microphone=(), geolocation=(), payment=()');
+ return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
+};
 const ready=env=>Boolean(env.DB&&env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET);
 const safeToken=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 async function identity(request,env){const token=getCookie(request,'__Host-sp_session');if(!ready(env)||!safeToken(token))return null;const row=await env.DB.prepare('SELECT user_id FROM sessions WHERE token_hash=? AND expires_at > ?').bind(await hash(token),Date.now()).first();return row?.user_id??null;}
@@ -75,5 +85,5 @@ export async function handle(request,env){
  headers.set('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");headers.set('x-content-type-options','nosniff');headers.set('referrer-policy','no-referrer');if(assetPath==='/admin.html'||/^\/google[A-Za-z0-9_-]{8,128}\.html$/.test(assetPath)){headers.set('cache-control','no-store');headers.set('x-robots-tag','noindex, nofollow');}
  return new Response(response.body,{status:response.status,headers});
 }
-export default {async scheduled(_controller,env,ctx){ctx.waitUntil(purge(env.DB));},async fetch(request,env){try{return await handle(request,env);}catch{return json({error:'Service temporarily unavailable'},503);}}};
+export default {async scheduled(_controller,env,ctx){ctx.waitUntil(purge(env.DB));},async fetch(request,env){try{return secureResponse(await handle(request,env));}catch{return secureResponse(json({error:'Service temporarily unavailable'},503));}}};
 
