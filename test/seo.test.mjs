@@ -13,18 +13,20 @@ test('public homepage has static meaningful content and a single canonical witho
  assert.equal(Array.from(html.matchAll(/rel="canonical" href="([^"]+)"/g),m=>m[1]).join(),home);
  assert.match(html,/<meta name="robots" content="index,follow">/);
  assert.match(html,/Catch risky price changes/);
+ assert.match(html,/<app-root>[\s\S]*<\/app-root>/);
+ assert.match(html,/type="module" src="\/assets\/[a-f0-9]{20}\/main-[^"]+\.js"/);
  assert.match(html,/<meta property="og:url" content="https:\/\/safeprice\.retailops\.workers\.dev\/">/);
  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
- assert.equal(schema['@type'],'WebApplication');assert.equal(schema.url,home);
- for(const key of ['aggregateRating','review','offers'])assert.equal(schema[key],undefined);
+ const software=schema['@graph'].find(x=>x['@type']==='SoftwareApplication');assert.equal(software.url,home);assert.ok(schema['@graph'].some(x=>x['@type']==='Organization'&&x.sameAs.includes('https://www.linkedin.com/company/safeprice-retailops')));
+ for(const key of ['aggregateRating','review','offers'])assert.equal(software[key],undefined);
 });
 
 test('robots allows the public landing page and its rendering assets; sitemap lists canonical public pages only',()=>{
  const robots=read('robots.txt'),sitemap=read('sitemap.xml');
+ const wildcardGroup=robots.slice(0,robots.indexOf('# Allow search discovery'));assert.ok(wildcardGroup.includes('Allow: /'));assert.equal(wildcardGroup.includes('Disallow: /'+String.fromCharCode(10)),false);
  assert.match(robots,/^User-agent: \*\nAllow: \//);
- assert.equal(robots.includes('Disallow: /\n'),false);
- assert.match(robots,/Disallow: \/api\//);assert.match(robots,/Disallow: \/auth\//);
- assert.ok(robots.includes('Sitemap: '+home+'sitemap.xml'));
+ assert.match(robots,/Disallow: \/api\//);assert.match(robots,/Disallow: \/auth\//);assert.match(robots,/User-agent: OAI-SearchBot[\s\S]*Allow: \/[\s\S]*User-agent: GPTBot\nDisallow: \/\n/);
+ assert.ok(robots.includes('Sitemap: '+home+'sitemap.xml'));assert.ok(read('llms.txt').includes(home+'guides/shopify-price-update.html'));assert.ok(JSON.parse(read('openapi.json')).openapi.startsWith('3.1.'));
  assert.deepEqual(Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]),[home,...GUIDE_PATHS.map(p=>PUBLIC_ORIGIN+p)]);
  assert.match(read('admin.html'),/<meta name="robots" content="noindex,nofollow">/);
 });
@@ -60,20 +62,10 @@ test('Search Console file verification requires an exact owner-configured filena
 });
 
 test('owner-provided verification file is built and served even when runtime variable is absent',async()=>{
- const file='google043bf5d045fbf82d.html';
- const expected='google-site-verification: '+file;
+ const file='google043bf5d045fbf82d.html',expected='google-site-verification: '+file;
  assert.equal(read(file),expected);
- const env={ASSETS:{fetch:async req=>{
-  const path=new URL(req.url).pathname.slice(1);
-  return path===file?new Response(req.method==='HEAD'?null:read(path),{headers:{'content-type':'text/html; charset=utf-8'}}):new Response('Not found',{status:404});
- }}};
- for(const suffix of ['', '?utm_source=chatgpt.com']){
-  const response=await app.fetch(new Request(home+file+suffix),env);
-  assert.equal(response.status,200);
-  assert.equal(await response.text(),expected);
-  assert.match(response.headers.get('x-robots-tag'),/noindex/);
-  assert.equal(response.headers.get('cache-control'),'no-store');
- }
+ const env={ASSETS:{fetch:async req=>{const path=new URL(req.url).pathname.slice(1);return path===file?new Response(req.method==='HEAD'?null:read(path),{headers:{'content-type':'text/html; charset=utf-8'}}):new Response('Not found',{status:404});}}};
+ for(const suffix of ['', '?utm_source=chatgpt.com']){const response=await app.fetch(new Request(home+file+suffix),env);assert.equal(response.status,200);assert.equal(await response.text(),expected);assert.match(response.headers.get('x-robots-tag'),/noindex/);assert.equal(response.headers.get('cache-control'),'no-store');}
 });
 
 test('GEO guide pages are static, individually canonical, linked and actionable without scripts',()=>{
@@ -85,19 +77,19 @@ test('GEO guide pages are static, individually canonical, linked and actionable 
   assert.match(guide,/<h1>[^<]+<\/h1>/);
   assert.match(guide,/<meta name="robots" content="index,follow">/);
   assert.match(guide,/help\.shopify\.com/);
-  assert.match(guide,/href="\/\?utm_source=guide#templates"/);
+  assert.match(guide,/href="\/?\?utm_source=guide#templates"/);
   assert.doesNotMatch(guide,/<script\b/);
   for(const other of GUIDE_PATHS.filter(p=>p!==path))assert.ok(guide.includes('href="'+other+'"'));
  }
 });
 
-test('built pages load one content-addressed asset graph with every local module present',()=>{
- const html=read('index.html'),version=html.match(/src="\/assets\/([a-f0-9]{20})\/app.js"/)?.[1];
- assert.ok(version,'versioned app entry point');
+test('built pages load the content-addressed Angular bundle and preserve the browser-only legacy modules',()=>{
+ const html=read('index.html'),version=html.match(/src="\/assets\/([a-f0-9]{20})\/main-[^"]+\.js"/)?.[1];
+ assert.ok(version,'versioned Angular entry point');
  const root='assets/'+version+'/';
  for(const file of ['index.html','admin.html',...GUIDE_PATHS.map(p=>p.slice(1))]){
   const refs=Array.from(read(file).matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g),m=>m[1]);
-  assert.ok(refs.length);
+  assert.ok(refs.length,file+' has local rendering assets');
   for(const ref of refs){assert.ok(ref.startsWith('/'+root),ref);assert.ok(read(ref.slice(1)));}
  }
  const seen=new Set();
@@ -105,8 +97,11 @@ test('built pages load one content-addressed asset graph with every local module
   if(seen.has(file))return;seen.add(file);
   const content=read(root+file);
   assert.equal(content,read(file));
-  for(const dep of content.matchAll(/from ['"]\.\/([^'"]+\.js)['"]/g))check(dep[1]);
+  for(const dep of content.matchAll(/from ['"]\.\/([^'"]+\.js)['"]/g)){
+   const parent=file.includes('/')?file.slice(0,file.lastIndexOf('/')+1):'';
+   check(parent+dep[1]);
+  }
  }
- check('app.js');check('admin.js');
- for(const file of ['workflow.js','samples.js','challenge.js','engine.js','ui.js'])assert.ok(seen.has(file));
+ check('legacy/app.js');check('legacy/admin.js');
+ for(const file of ['legacy/workflow.js','legacy/samples.js','legacy/challenge.js','legacy/engine.js','legacy/ui.js'])assert.ok(seen.has(file),file);
 });

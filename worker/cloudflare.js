@@ -60,6 +60,10 @@ export async function handle(request,env){
  if(['/admin','/admin/','/admin.html'].includes(path)){
   if(!isAdmin(await identity(request,env),env))return json({error:'Forbidden'},403);
  }
+ if(path==='/api/agent/capabilities'){
+  if(request.method!=='GET')return json({error:'Method not allowed'},405);
+  return json({version:1,protocols:['openapi-3.1'],tools:[{name:'get_safeprice_policy',method:'GET',path:'/api/policy',sideEffects:false},{name:'get_safeprice_capabilities',method:'GET',path:'/api/agent/capabilities',sideEffects:false}],constraints:{spreadsheetUploads:false,rawSpreadsheetValues:false,skuOrPricePayloads:false,writeActions:false,merchantApprovalRequired:true},policy:publicPolicy()});
+ }
  if(path==='/api/policy'){
   if(request.method!=='GET')return json({error:'Method not allowed'},405);
   return json(publicPolicy());

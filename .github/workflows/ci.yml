@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: true
-      max-parallel: 4
+      max-parallel: 5
       matrix:
         include:
           - name: Core unit tests
@@ -23,13 +23,16 @@ jobs:
             suite: worker
           - name: Chromium browser end-to-end tests
             suite: browser
+          - name: Angular architecture and production artifact tests
+            suite: angular
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci
+      - name: Resolve and validate the pinned Angular dependency graph
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund && npm ci
 
       - name: Build static site assets
         if: matrix.suite != 'worker'
@@ -49,7 +52,7 @@ jobs:
 
       - name: Check Worker and bundled browser modules
         if: matrix.suite == 'worker'
-        run: node --check worker/cloudflare.js && node --check dist/cloudflare/app.js && node --check dist/cloudflare/admin.js
+        run: node --check worker/cloudflare.js && node --check dist/cloudflare/legacy/app.js && node --check dist/cloudflare/legacy/admin.js
 
       - name: Prepare Chromium for browser tests
         if: matrix.suite == 'browser'
@@ -65,6 +68,18 @@ jobs:
       - name: Run browser end-to-end tests
         if: matrix.suite == 'browser'
         run: npm run test:browser
+
+      - name: Run Angular architecture and production artifact tests
+        if: matrix.suite == 'angular'
+        run: npm run test:angular
+      - name: Preserve resolved npm lockfile for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: angular-package-lock-${{ matrix.suite }}
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 3
 
   ci-gate:
     name: SafePrice CI / required checks

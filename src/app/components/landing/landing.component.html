@@ -1,0 +1,85 @@
+<section class="landing" id="landing" aria-labelledby="landingTitle">
+ <div class="landing-copy">
+  <p class="landing-context">THE MERCHANT PRICE CONTROL DESK</p>
+  <h1 id="landingTitle">Catch risky price changes <em>before you import.</em></h1>
+  <p class="landing-lead">Got a new supplier price or cost list? Match it against your Shopify catalogue, flag suspicious prices and missing SKUs, and review proposed changes.</p>
+  <div class="landing-actions"><button id="startCheck" type="button">Check my price update <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><button id="demo" class="secondary" type="button">Try a sample review</button></div>
+  <p class="landing-access" id="landingAccess">Free price preview · No Shopify credentials needed</p>
+  <div class="task-prompt" id="taskPrompt"><div><strong>What are you updating today?</strong><small>Optional · choose a starting point, or skip</small></div><div class="task-options" role="group" aria-label="Choose the type of update"><button type="button" data-task-intent="price" aria-pressed="false">Selling prices</button><button type="button" data-task-intent="cost" aria-pressed="false">Product costs</button><button type="button" data-task-intent="unsure" aria-pressed="false">Still deciding</button></div><button type="button" class="task-skip" data-task-skip>Skip</button></div>
+  <div class="landing-privacy"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg><span>Your spreadsheet data stays in your browser. <a href="#privacy" id="landingPrivacy">How it works</a></span></div>
+ </div>
+ <div class="proof-card" aria-label="Illustrative sample price review">
+  <div class="proof-head"><div><span class="proof-kicker">SHOPIFY IMPORT PREVIEW</span><h2>Price update review</h2></div><span class="proof-sample">Sample data</span></div>
+  <div class="proof-stats"><div><strong class="ready">2</strong><span>Ready</span></div><div><strong class="review">2</strong><span>Review</span></div><div><strong class="blocked">1</strong><span>Blocked</span></div></div>
+  <div class="proof-table" role="table" aria-label="Three example records from the sample scan">
+   <div class="proof-row proof-labels" role="row"><span role="columnheader">SKU</span><span role="columnheader">Current → new</span><span role="columnheader">Result</span></div>
+   <div class="proof-row proof-risk" role="row"><span role="cell">001</span><span role="cell"><span class="proof-old">129.00</span> → <b>12.90</b></span><span role="cell"><span class="proof-status review">−90% · Review</span></span></div>
+   <div class="proof-row" role="row"><span role="cell">003</span><span role="cell"><span class="proof-old">45.00</span> → <b>49.00</b></span><span role="cell"><span class="proof-status ready">Ready</span></span></div>
+   <div class="proof-row" role="row"><span role="cell">005</span><span role="cell"><span class="proof-old">No match</span></span><span role="cell"><span class="proof-status blocked">Blocked</span></span></div>
+  </div>
+  <div class="proof-foot"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11"/><path d="m9 12 2 2 4-4"/></svg><span>Only approved changes enter your update file.</span></div><button id="challengeOpen" class="quiet challenge-cta" type="button">Test yourself: spot the risky price changes <span aria-hidden="true">→</span></button>
+ </div>
+ <section class="supply-story" aria-labelledby="supplyStoryTitle">
+  <div class="supply-story-copy">
+   <p class="supply-story-kicker">FROM SUPPLIER TO STOREFRONT</p>
+   <h2 id="supplyStoryTitle">A small price error can travel a long way.</h2>
+   <p>Supplier sheets move through trucks, warehouses and product catalogues. SafePrice checks the numbers before the next hand-off.</p>
+   <div class="supply-story-legend"><span><i class="legend-dot dot-flow"></i>Product flow</span><span><i class="legend-dot dot-risk"></i>Price risk caught</span></div>
+  </div>
+  <div class="supply-scene">
+   <svg class="supply-illustration" viewBox="0 0 760 280" role="img" aria-labelledby="supplySvgTitle supplySvgDesc">
+    <title id="supplySvgTitle">Supplier-to-store supply chain protected by SafePrice</title>
+    <desc id="supplySvgDesc">An isometric supplier sends a price list by truck to a warehouse and online store. SafePrice checks a suspicious price change before it reaches the store.</desc>
+    <defs>
+     <linearGradient id="sp-ground" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef4e9"/><stop offset="1" stop-color="#dce9dd"/></linearGradient>
+     <linearGradient id="sp-box" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9bd83"/><stop offset="1" stop-color="#c88c50"/></linearGradient>
+     <linearGradient id="sp-van" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#397e62"/><stop offset="1" stop-color="#145b43"/></linearGradient>
+    </defs>
+    <path d="M28 218 194 130 390 225 555 135 733 220 565 274 197 274Z" fill="url(#sp-ground)" opacity=".9"/>
+    <path class="supply-route" d="M78 192 238 108 389 188 552 102 687 170" fill="none" stroke="#7b9c82" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 10"/>
+    <g class="supply-supplier" transform="translate(48 82)">
+     <path d="m0 46 68-37 72 37-69 39Z" fill="#d5e3d5"/><path d="m0 46 71 39v68L0 113Z" fill="#b9d0bd"/><path d="m71 85 69-39v68l-69 39Z" fill="#8faf99"/>
+     <path d="m20 42 48-26 49 26-48 27Z" fill="#fffefa" stroke="#b7cbb9"/><path d="M37 39h60M37 48h43" stroke="#7e9783" stroke-width="3" stroke-linecap="round"/>
+     <path d="m46 94 25-14 25 14v28l-25 14-25-14Z" fill="url(#sp-box)"/><path d="m71 80 25 14-25 14-25-14Z" fill="#f0d1a8"/><path d="M71 108v28" stroke="#a76b35" stroke-width="2"/>
+     <text x="70" y="177" text-anchor="middle" class="supply-label">SUPPLIER</text>
+    </g>
+    <g class="supply-warehouse" transform="translate(510 26)">
+     <path d="m0 75 92-50 103 50-101 54Z" fill="#e5e9d8"/><path d="m0 75 94 54v93L0 168Z" fill="#cbd8c8"/><path d="m94 129 101-54v93l-101 54Z" fill="#a5bda8"/>
+     <path d="m22 76 70-38 78 38-76 41Z" fill="#f7f4e9" stroke="#9eb39f"/><path d="M47 76v-1l45-24 49 25-49 25Z" fill="#d6e3d5"/>
+     <path d="M34 104v54l60 34v-54Z" fill="#e9eee4"/><path d="m94 138 77-42v53l-77 43Z" fill="#759c80"/>
+     <path d="m112 144 24-13 23 13-24 14Z" fill="#f0c68f"/><path d="m112 144 23 14v27l-23-14Z" fill="#c58b52"/><path d="m135 158 24-14v27l-24 14Z" fill="#b97d43"/>
+     <text x="97" y="239" text-anchor="middle" class="supply-label">WAREHOUSE</text>
+    </g>
+    <g class="supply-van" transform="translate(244 139)">
+     <path d="m0 28 55-29 91 0 49 27-54 31H51Z" fill="#b8cdb8"/>
+     <path d="m8 21 49-27 82 0 0 50-82 0Z" fill="url(#sp-van)"/><path d="m139-6 39 22v28h-39Z" fill="#216b4e"/>
+     <path d="m147 1 22 13v12h-22Z" fill="#d7e9e2"/><path d="M17 22h38v17H17Z" fill="#eaf2e9"/>
+     <circle cx="48" cy="48" r="12" fill="#263c32"/><circle cx="48" cy="48" r="5" fill="#dce7dd"/><circle cx="151" cy="48" r="12" fill="#263c32"/><circle cx="151" cy="48" r="5" fill="#dce7dd"/>
+     <path d="M68 7h53" stroke="#d7e9e2" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g class="supply-store" transform="translate(640 90)">
+     <path d="m0 37 50-27 55 27-55 30Z" fill="#e9d7bd"/><path d="m0 37 50 30v61L0 98Z" fill="#c6d8c7"/><path d="m50 67 55-30v61l-55 30Z" fill="#91b49a"/>
+     <path d="m15 37 35-19 39 19-39 21Z" fill="#fffefa"/><path d="M23 43h55v9H23Z" fill="#c45b2d"/><path d="M23 52h55v7H23Z" fill="#f0c28f"/>
+     <path d="M25 69h20v27H25Z" fill="#fffefa"/><path d="M57 75h28v22H57Z" fill="#dce9dc"/><path d="M65 81h12" stroke="#527b60" stroke-width="2"/>
+     <text x="52" y="145" text-anchor="middle" class="supply-label">YOUR STORE</text>
+    </g>
+    <g class="supply-risk" transform="translate(372 38)">
+     <path d="m0 10 36-19 36 19-36 20Z" fill="#fff1e5" stroke="#d8a16f"/><path d="m0 10 36 20v42L0 52Z" fill="#f4d9c2" stroke="#d8a16f"/><path d="m36 30 36-20v42L36 72Z" fill="#e9bd99" stroke="#d8a16f"/>
+     <path d="M19 16h35" stroke="#a65b2c" stroke-width="3" stroke-linecap="round"/><path d="M19 26h24" stroke="#a65b2c" stroke-width="3" stroke-linecap="round"/>
+     <circle cx="59" cy="2" r="17" fill="#fff7ed" stroke="#c45b2d" stroke-width="2"/><path d="M59-7v11m0 6v1" stroke="#a84420" stroke-width="3" stroke-linecap="round"/>
+     <rect x="-8" y="79" width="88" height="24" rx="12" fill="#fff2e8" stroke="#e6c3a5"/><text x="36" y="95" text-anchor="middle" class="supply-callout">PRICE CHECK</text>
+    </g>
+    <g class="supply-shield" transform="translate(365 183)">
+     <circle cx="0" cy="0" r="29" fill="#fffefa" stroke="#9dbba2" stroke-width="2"/><path d="M0-18 15-12v12c0 10-9 17-15 20C-6 17-15 10-15 0v-12Z" fill="#145b43"/><path d="m-7 0 5 5 10-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g class="supply-parcel" transform="translate(207 207)"><path d="m0 10 19-10 20 10-20 11Z" fill="#f0d1a8"/><path d="m0 10 19 11v21L0 31Z" fill="#c58b52"/><path d="m19 21 20-11v21L19 42Z" fill="#b97d43"/><path d="M19 0v21" stroke="#9d6739" stroke-width="2"/></g>
+   </svg>
+   <span class="supply-scene-note"><span aria-hidden="true">✓</span> Check the change before it reaches your catalogue</span>
+  </div>
+ </section>
+ <div class="landing-benefits">
+  <article><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/><path d="m15 17 2 2 4-4"/></svg><div><h2>Match, don't guess</h2><p>Map supplier columns by SKU; flag duplicates and missing matches.</p></div></article>
+  <article><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-6 8"/><path d="M20 4v7h-7m3 8 2 2 4-4"/></svg><div><h2>Check for stale exports</h2><p>Recheck selected prices and variant identity against a fresh export.</p></div></article>
+  <article><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/></svg><div><h2>Keep a way back</h2><p>Prepare focused price or cost update and rollback CSVs. You import them.</p></div></article>
+ </div>
+<section class="guide-links" aria-label="Practical Shopify CSV guides"><h2>Practical guides</h2><div class="guide-link-grid"><a href="/guides/shopify-price-update.html">Limit Shopify CSV updates to prices <span aria-hidden="true">→</span></a><a href="/guides/supplier-sku-matching.html">Match supplier Excel files to Shopify SKUs <span aria-hidden="true">→</span></a><a href="/guides/stale-export-rollback.html">Check stale exports and prepare rollback files <span aria-hidden="true">→</span></a></div></section></section>

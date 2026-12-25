@@ -1,0 +1,3 @@
+export interface AccountSnapshot { signedIn:boolean; freeExport:boolean; checkoutEnabled:boolean; authEnabled:boolean; betaOne:boolean; admin:boolean; insightsAvailable:boolean; [key:string]:unknown; }
+export interface PolicyContract { version:1; privacy:{spreadsheetProcessing:'browser-only';rawSpreadsheetUploads:false;spreadsheetValuesInTelemetry:false}; limits:{catalogueRows:number;supplierRows:number;recoveryRows:number;recoveryFileBytes:number}; workflow:{freshCatalogueRequired:boolean;explicitExportConfirmation:boolean;recoveryMode:'local-compare-only'}; capabilities:{priceUpdates:boolean;costUpdates:boolean;recovery:boolean}; }
+export interface BootstrapSnapshot { account:AccountSnapshot; policy:PolicyContract; }
