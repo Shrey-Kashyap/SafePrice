@@ -77,7 +77,7 @@ test('production Angular header renders the complete approved SafePrice logo',as
  const styles=await read('src/styles.css');
  const angular=JSON.parse(await read('angular.json'));
  const assets=angular.projects.safeprice.architect.build.options.assets;
- assert.ok(header.includes('class="brand-logo" src="/SafePrice.svg?v=20261226-2" alt="SafePrice" width="56" height="56"'),'header must render the full approved artwork');
+ assert.ok(header.includes('class="brand-logo" src="/SafePrice.svg?v=20261226-2" alt="SafePrice" width="68" height="68"'),'header must render the full approved artwork');
  assert.doesNotMatch(header,/brand-mark|brand-name/,'the approved artwork already includes the SafePrice wordmark');
  assert.ok(styles.includes('.app-header .brand-logo')&&styles.includes('object-fit:contain'),'logo must use its full intrinsic artwork');
  assert.ok(!styles.includes('clip-path:inset(0 0 30%)'),'logo must not be cropped to an icon');
