@@ -387,7 +387,7 @@ browserTest('landing actions stay disabled until the workspace script has bound 
 }));
 
 browserTest('browser Back walks the steps one screen at a time and ends on the landing page',async()=>withPage(390,844,async page=>{
- await page.goto(base);await page.locator('#demo').click();await visible(page.locator('#report'));await hidden(page.locator('#landing'));
+ await gotoReady(page);await page.locator('#demo').click();await visible(page.locator('#report'));await hidden(page.locator('#landing'));
  await page.locator('#toExport').click();await visible(page.locator('#exportStage'));
  await page.goBack();await visible(page.locator('#report'));await hidden(page.locator('#exportStage'));
  await page.goBack();await visible(page.locator('#landing'));await hidden(page.locator('#workbench'));
@@ -396,12 +396,12 @@ browserTest('browser Back walks the steps one screen at a time and ends on the l
 }));
 
 browserTest('phone review shows each result without sideways scrolling',async()=>withPage(360,800,async page=>{
- await page.goto(base);await page.locator('#demo').click();await visible(page.locator('#report'));
+ await gotoReady(page);await page.locator('#demo').click();await visible(page.locator('#report'));
  for(const cell of await page.locator('#rows tr td:nth-child(6)').all()){const box=await cell.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=361,JSON.stringify(box));}
 }));
 
 browserTest('footer keeps dynamic copyright and accessible LinkedIn company link',async()=>withPage(390,844,async page=>{
- await page.goto(base);
+ await gotoReady(page);
  const footer=page.locator('footer');
  const linkedin=footer.locator('a.linkedin-link');
  assert.equal(await footer.locator('a').count(),1);
@@ -421,7 +421,7 @@ browserTest('capture desktop and mobile UI previews for pull request review',asy
  await mkdir('artifacts',{recursive:true});
  for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
   await withPage(width,height,async page=>{
-   await page.goto(base);
+   await gotoReady(page);
    await page.evaluate(()=>document.fonts.ready);
    await page.screenshot({path:'artifacts/safeprice-'+name+'.png',fullPage:true});
    await page.locator('footer').screenshot({path:'artifacts/safeprice-'+name+'-footer.png'});
@@ -430,7 +430,7 @@ browserTest('capture desktop and mobile UI previews for pull request review',asy
 });
 
 browserTest('mapping confirmation shows selected raw values and updates when mapping changes',async()=>withPage(390,844,async page=>{
- await page.goto(base);await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));await visible(page.locator('#uploadStage'));
+ await gotoReady(page);await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));await visible(page.locator('#uploadStage'));
  await page.locator('.file-help summary').click();await visible(page.locator('.file-help ol'));
  const {sample}=await import('../public/samples.js');const fixture=sample('risks');
  await page.locator('#catalog').setInputFiles({name:'catalogue.csv',mimeType:'text/csv',buffer:Buffer.from(fixture.catalogue)});
@@ -461,7 +461,7 @@ browserTest('merchant tutorial explains five steps and recovery compares a saved
 }));
 
 browserTest('phone: keyboard practice, actionable review and non-destructive upload re-entry',async()=>withPage(390,844,async page=>{
- await page.goto(base);
+ await gotoReady(page);
  await page.locator('#challengeOpen:enabled').press('Enter');
  await page.keyboard.press('Tab');
  await page.keyboard.press('Enter');
@@ -494,7 +494,7 @@ browserTest('real workflow: retry in dialog, optional metrics and recovery inval
  page.on('request',r=>{if(r.url().endsWith('/api/insights/events'))events.push(r.postDataJSON());});
  const file=body=>({name:'private-supplier.csv',mimeType:'text/csv',buffer:Buffer.from(body)});
  const catalog=file('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,SecretProduct,Size,S,PrivateSKU,17.78\n');
- await page.goto(base);
+ await gotoReady(page);
  assert.match(await page.locator('.fresh-note').innerText(),/two files.*fresh Shopify export/);
  await page.click('#analyticsAccept');
  await page.click('#startCheck');
@@ -528,7 +528,7 @@ browserTest('real workflow: retry in dialog, optional metrics and recovery inval
 }));
 
 browserTest('short workflow reveals secondary controls only when relevant',async()=>withPage(390,844,async page=>{
- await page.goto(base);
+ await gotoReady(page);
  await visible(page.locator('#analyticsChoice'));
  await hidden(page.locator('#landing .guide-link-grid'));
  await page.locator('#landing .guide-links summary').press('Enter');
@@ -559,7 +559,7 @@ browserTest('short workflow reveals secondary controls only when relevant',async
 }));
 
 browserTest('tablet keeps row decisions and carried variants within the workspace',async()=>withPage(820,940,async page=>{
- await page.goto(base);
+ await gotoReady(page);
  await page.click('#demo');
  await visible(page.locator('#rows tr').first());
  const assertFits=async selector=>{
@@ -576,7 +576,7 @@ browserTest('tablet keeps row decisions and carried variants within the workspac
 
 for(const [width,height] of [[320,780],[390,844],[820,940],[1280,800],[1440,900]]){
  browserTest('responsive workspace at '+width+'px keeps navigation and first actions in view',async()=>withPage(width,height,async page=>{
-  await page.goto(base);
+  await gotoReady(page);
   await visible(page.locator('#analyticsChoice'));
   await checkWidth(page);
   const phone=width<=760;
@@ -608,7 +608,7 @@ for(const [width,height] of [[320,780],[390,844],[820,940],[1280,800],[1440,900]
 
 for(const width of [320,1440]){
  browserTest('optional login at '+width+'px supports Skip and Escape without redirecting',async()=>withPage(width,844,async page=>{
-  await page.goto(base);
+  await gotoReady(page);
   const login=page.getByRole('button',{name:'Log in',exact:true});
   await visible(login);
   await hidden(page.locator('#loginDialog'));
@@ -639,7 +639,7 @@ browserTest('closed upload resumes both files and login preserves a quota-limite
  await page.context().route('**/auth/google',r=>r.fulfill({contentType:'text/html',body:'Fixture login'}));
  const csv=body=>({name:'products.csv',mimeType:'text/csv',buffer:Buffer.from(body)});
  const file=csv('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Test,Size,S,001,10.00\n');
- await page.goto(base);await visible(page.locator('#headerSignIn'));
+ await gotoReady(page);await visible(page.locator('#headerSignIn'));
  await page.click('#startCheck');await page.locator('#catalog').setInputFiles(file);
  await visible(page.locator('#catalogState.loaded'));
  await page.keyboard.press('Escape');
@@ -669,7 +669,7 @@ browserTest('closed upload resumes both files and login preserves a quota-limite
 
 browserTest('login is absent when the provider is unavailable',async()=>withPage(390,844,async page=>{
  await page.route('**/api/account',r=>r.fulfill({json:{signedIn:false,authEnabled:false,betaOne:true,insightsAvailable:true}}));
- await page.goto(base);await visible(page.locator('#analyticsChoice'));
+ await gotoReady(page);await visible(page.locator('#analyticsChoice'));
  await hidden(page.locator('#headerSignIn'));await hidden(page.locator('#loginDialog'));
  await page.click('#startCheck');await visible(page.locator('#catalog'));
 }));
@@ -706,7 +706,7 @@ for(const [path,width] of [['/',390],['/admin',1366]]){
 browserTest('supplier identifiers render as literal text during mapping and review',async()=>withPage(390,844,async page=>{
  const sku='A&B <small>Blue</small>';
  const file=body=>({name:'items.csv',mimeType:'text/csv',buffer:Buffer.from(body)});
- await page.goto(base);
+ await gotoReady(page);
  await page.click('#startCheck');
  await page.locator('#catalog').setInputFiles(file('Handle,Title,Variant SKU,Variant Price\nshirt,Shirt,'+sku+',10.00\n'));
  await page.locator('#supplier').setInputFiles(file('SKU,Price\n'+sku+',11.00\n'));
@@ -719,7 +719,7 @@ browserTest('supplier identifiers render as literal text during mapping and revi
 
 browserTest('advanced settings are drafted, validated, saved and reflected in review',async()=>withPage(390,844,async page=>{
  const file=body=>({name:'items.csv',mimeType:'text/csv',buffer:Buffer.from(body)});
- await page.goto(base);
+ await gotoReady(page);
  await page.click('#startCheck');
  await page.locator('#catalog').setInputFiles(file('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Test shirt,Size,S,001,10.00\n'));
  await page.locator('#supplier').setInputFiles(file('SKU,Price\n001,10.00\n'));
@@ -775,7 +775,7 @@ browserTest('advanced settings are drafted, validated, saved and reflected in re
 
 browserTest('advanced settings warn before discarding a dirty draft',async()=>withPage(390,844,async page=>{
  const file=body=>({name:'items.csv',mimeType:'text/csv',buffer:Buffer.from(body)});
- await page.goto(base);
+ await gotoReady(page);
  await page.click('#startCheck');
  await page.locator('#catalog').setInputFiles(file('Handle,Title,Variant SKU,Variant Price\nshirt,Test,001,10.00\n'));
  await page.locator('#supplier').setInputFiles(file('SKU,Price\n001,11.00\n'));
@@ -792,7 +792,7 @@ browserTest('advanced settings warn before discarding a dirty draft',async()=>wi
 browserTest('feedback retains entered text after a failed submission and supports retry',async()=>withPage(390,844,async page=>{
  let fail=true;
  await page.route('**/api/insights/feedback',route=>fail?route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({saved:false})}):route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({saved:true,delivery:'sent'})}));
- await page.goto(base);
+ await gotoReady(page);
  await visible(page.locator('#feedbackLauncher'));
  await page.locator('#feedbackLauncher').click();
  await visible(page.locator('#feedback'));
@@ -809,7 +809,7 @@ browserTest('feedback retains entered text after a failed submission and support
 
 browserTest('feedback launcher respects reduced motion and hides while a dialog is open',async()=>withPage(390,844,async page=>{
  await page.emulateMedia({reducedMotion:'reduce'});
- await page.goto(base);
+ await gotoReady(page);
  await visible(page.locator('#feedbackLauncher'));
  assert.equal(await page.locator('#feedbackLauncher').evaluate(el=>getComputedStyle(el).animationName),'none');
  await page.locator('#feedbackLauncher').click();
