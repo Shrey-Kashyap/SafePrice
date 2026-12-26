@@ -1,4 +1,4 @@
-import {initTabs,openDialog,wireDialogs,confirmDialog} from './ui.js';
+import {initTabs,openDialog,wireLogout,wireDialogs,confirmDialog} from './ui.js';
 import {initAnalytics,setAnalyticsConsent,hasAnalyticsPreference,currentAnalyticsSession,track,scanMetrics,analyticsAllowed,submitImportOutcome} from './telemetry.js';
 import {prepareExports,prepareRecovery} from './export-safety.js';
 import {maxStep,resolveStep,nextActions} from './workflow.js';
@@ -32,6 +32,7 @@ document.addEventListener('click',e=>{
  event('nav_click',{from,to,control,sequence:++navSequence,elapsedMs:lastNavAt?Math.max(0,now-lastNavAt):0,clientAt:now});
  lastNavAt=now;
 },true);
+wireLogout();
 wireDialogs();
 let coreReady=false;
 let currentStep=1, landingStarted=false;
