@@ -240,9 +240,8 @@ $('saveAdvancedSettings').addEventListener('click',()=>{
  if(!changed)return;
  try{localStorage.setItem(advancedSettingsKey,JSON.stringify(next));}catch{$('advancedSaveStatus').textContent='Could not save settings in this browser. Your changes are still here.';return;}
  savedAdvanced={...next};advancedDraft={...next};
- $('message').textContent='Advanced price settings saved.';
  event('mapping_changed',{field:'advanced_settings'});
- invalidate();renderAdvancedDraft();$('advancedDialog').close();
+ invalidate();renderAdvancedDraft();$('message').textContent='Advanced price settings saved.';$('advancedDialog').close();
 });
 $('cancelAdvancedSettings').addEventListener('click',()=>{discardAdvancedDraft();$('advancedDialog').close();});
 $('closeAdvancedSettings').addEventListener('click',closeAdvanced);
