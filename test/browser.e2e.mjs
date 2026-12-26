@@ -397,6 +397,39 @@ browserTest('gallery: downloading CSV/XLSX is non-destructive and actual file up
  await page.getByRole('tab',{name:'Sample files'}).click();await page.locator('[data-try-sample="risks"]').click();await page.locator('#confirmAction').click();await visible(page.locator('#sampleBadge'));assert.deepEqual(await page.locator('#stats strong').allTextContents(),['2','2','1','0']);await checkWidth(page);
 }));
 
+// Independent XLSX writer fixtures (namespace-prefixed SpreadsheetML, not ExcelJS output).
+browserTest('external XLSX upload: selling and cost mappings, risk counts, corrupt file recovery',async()=>withPage(1366,900,async page=>{
+ const fixtureDir=resolve('test/fixtures/supplier-xlsx');
+ for(const [name,intent,valueColumn,counts,sku,proposed] of [
+  ['01-northline','selling','New Selling Price (USD)',['4','2','1','1'],'NL-JKT-S-SGE','12.90'],
+  ['02-harbor','cost','Wholesale Cost (USD)',['4','1','3','0'],'HH-BWL-IVY','12.20']
+ ]){
+  await gotoReady(page);
+  if(await page.locator('#analyticsDecline').isVisible())await page.locator('#analyticsDecline').click();
+  await page.getByRole('button',{name:intent==='selling'?'Check selling prices':'Check supplier costs',exact:true}).click();
+  await page.locator('#catalog').setInputFiles(fixtureDir+'/'+name+'-shopify-catalogue.csv');
+  await page.locator('#supplier').setInputFiles(fixtureDir+'/'+name+'-supplier.xlsx');
+  await page.waitForFunction(()=>!document.getElementById('toMap').disabled,null,{timeout:5000});
+  assert.match(await page.locator('#supplierState').textContent(),/8 rows/);
+  assert.equal(await page.locator('#sheet option').first().textContent(),'Price List');
+  await page.locator('#toMap').click();
+  await page.locator('#price').selectOption({label:valueColumn});
+  assert.equal(await page.locator('#target option:checked').textContent(),intent==='selling'?'Selling price':'Cost per item');
+  await page.locator('#scan').click();
+  await visible(page.locator('#report'));
+  assert.deepEqual(await page.locator('#stats strong').allTextContents(),counts);
+  const row=page.locator('#rows tr').filter({hasText:sku}).filter({hasText:proposed}).first();
+  assert.match(await row.textContent(),intent==='selling'?/90\.0%/:/Duplicate SKU/);
+  assert.equal(await row.getByRole('checkbox').isChecked(),false);
+  if(intent==='selling'){
+   await page.getByRole('button',{name:'Replace files',exact:true}).click();
+   await page.locator('#supplier').setInputFiles({name:'broken.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from('not an XLSX')});
+   await page.waitForFunction(()=>document.getElementById('supplierState').textContent.includes('Could not read this Excel workbook'));
+   assert.equal(await page.locator('#toMap').isEnabled(),false);
+  }
+ }
+}));
+
 browserTest('static GEO article is mobile readable and routes to a relevant sample without login',async()=>withPage(320,844,async page=>{
  await page.goto(base+'/guides/supplier-sku-matching.html');
  await visible(page.getByRole('heading',{level:1}));await checkWidth(page);
