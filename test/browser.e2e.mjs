@@ -3,7 +3,7 @@
 import test,{before,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {resolve,extname} from 'node:path';
@@ -359,14 +359,34 @@ test('phone review shows each result without sideways scrolling',async()=>withPa
  for(const cell of await page.locator('#rows tr td:nth-child(6)').all()){const box=await cell.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=361,JSON.stringify(box));}
 }));
 
-test('footer is a single dynamic copyright line',async()=>withPage(390,844,async page=>{
+test('footer keeps dynamic copyright and accessible LinkedIn company link',async()=>withPage(390,844,async page=>{
  await page.goto(base);
  const footer=page.locator('footer');
- assert.equal(await footer.locator('a').count(),0);
- assert.equal(await footer.innerText(),'© '+new Date().getFullYear()+' SafePrice');
+ const linkedin=footer.locator('a.linkedin-link');
+ assert.equal(await footer.locator('a').count(),1);
+ assert.equal(await footer.locator('.site-copyright').innerText(),'© '+new Date().getFullYear()+' SafePrice');
  assert.equal(await footer.locator('#currentYear').innerText(),String(new Date().getFullYear()));
+ assert.equal(await linkedin.getAttribute('href'),'https://www.linkedin.com/company/safeprice-retailops');
+ assert.equal(await linkedin.getAttribute('target'),'_blank');
+ assert.equal(await linkedin.getAttribute('rel'),'noopener noreferrer');
+ assert.equal(await linkedin.getAttribute('aria-label'),'Follow SafePrice on LinkedIn');
+ assert.equal(await linkedin.getAttribute('title'),'Follow SafePrice on LinkedIn');
+ await linkedin.focus();
+ assert.equal(await linkedin.evaluate(el=>getComputedStyle(el).outlineStyle!=='none'),true);
  await checkWidth(page);
 }));
+
+test('capture desktop and mobile UI previews for pull request review',async()=>{
+ await mkdir('artifacts',{recursive:true});
+ for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
+  await withPage(width,height,async page=>{
+   await page.goto(base);
+   await page.evaluate(()=>document.fonts.ready);
+   await page.screenshot({path:'artifacts/safeprice-'+name+'.png',fullPage:true});
+   await page.locator('footer').screenshot({path:'artifacts/safeprice-'+name+'-footer.png'});
+  });
+ }
+});
 
 test('mapping confirmation shows selected raw values and updates when mapping changes',async()=>withPage(390,844,async page=>{
  await page.goto(base);await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));await visible(page.locator('#uploadStage'));
