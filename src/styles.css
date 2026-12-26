@@ -262,3 +262,30 @@ app-root .sample-icon svg{width:22px;height:22px}
  #landing .landing-actions button{font-size:13px}
  #workbench .stepper button{flex-direction:column}
 }
+
+/* Compact feedback control and settings confirmation actions. */
+app-root footer{display:flex;justify-content:center;align-items:center;min-height:42px;padding:8px 16px;font-size:.76rem}
+app-root footer>span{white-space:nowrap}
+app-root #feedbackLauncher{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:30;width:48px;height:48px;min-width:48px;min-height:48px;display:grid;place-items:center;padding:0;border:1px solid #087f5b;border-radius:50%;background:#087f5b;color:#fff;box-shadow:0 4px 14px rgba(8,91,65,.2);transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+app-root #feedbackLauncher[hidden]{display:none!important}
+app-root #feedbackLauncher svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+app-root #feedbackLauncher:hover{transform:scale(1.04);background:#066b4d;box-shadow:0 7px 18px rgba(8,91,65,.25)}
+app-root #feedbackLauncher:active{transform:scale(.96)}
+app-root #feedbackLauncher:focus-visible{outline:3px solid #69b994;outline-offset:4px}
+app-root #feedbackLauncher.attention{animation:sp-feedback-bob 2.2s ease-in-out 1}
+app-root #feedbackLauncher.attention:before,app-root #feedbackLauncher.attention:after{content:"";position:absolute;inset:-6px;border:1.5px solid rgba(8,127,91,.34);border-radius:50%;pointer-events:none;animation:sp-feedback-wave 2.1s ease-out 1}
+app-root #feedbackLauncher.attention:after{animation-delay:.7s}
+@keyframes sp-feedback-wave{0%{transform:scale(.86);opacity:0}18%{opacity:.5}100%{transform:scale(1.48);opacity:0}}
+@keyframes sp-feedback-bob{0%,100%{transform:translateY(0)}25%{transform:translateY(-2px)}50%{transform:translateY(0)}}
+app-root #feedback .modal-body form{gap:12px}
+app-root #feedback .modal-body label{display:grid;gap:6px;font-size:.84rem;font-weight:650}
+app-root #feedback input,app-root #feedback select,app-root #feedback textarea{width:100%;min-width:0;border:1px solid #c9d5d1;border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink);font:inherit}
+app-root #feedback input:focus-visible,app-root #feedback select:focus-visible,app-root #feedback textarea:focus-visible{outline:3px solid #9bcbb4;outline-offset:1px;border-color:#087f5b}
+app-root #feedback textarea{resize:vertical;min-height:104px}
+app-root #feedbackStatus,app-root #advancedSaveStatus{min-height:1.3em;font-size:.84rem}
+app-root .active-settings-summary{margin:8px 0 14px;padding:8px 10px;border-left:3px solid #087f5b;border-radius:0 6px 6px 0;background:#f5faf7;font-size:.8rem}
+app-root #advancedValidation{color:#b42318;font-size:.82rem;min-height:1.2em}
+app-root #advancedDialog .dialog-actions{position:sticky;bottom:-22px;padding:12px 0 0;background:var(--surface)}
+app-root #advancedDialog .dialog-actions button{min-width:112px}
+@media(max-width:760px){app-root footer{min-height:38px;padding:7px 12px}app-root #feedbackLauncher{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:48px;height:48px}}
+@media(prefers-reduced-motion:reduce){app-root #feedbackLauncher.attention,app-root #feedbackLauncher.attention:before,app-root #feedbackLauncher.attention:after{animation:none!important}app-root #feedbackLauncher{transition:none}}
