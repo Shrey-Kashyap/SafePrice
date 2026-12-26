@@ -58,8 +58,8 @@ async function withPage(width,height,fn){
 async function checkWidth(page){const sizes=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));assert.ok(sizes.content<=sizes.viewport+1,JSON.stringify(sizes));}
 test('desktop: focused workspace tabs, keyboard navigation, dialogs and feedback',async()=>withPage(1366,900,async page=>{
  await page.goto(base);await visible(page.locator('sp-header .app-header'));await visible(page.locator('sp-sidebar .sidebar'));await visible(page.locator('sp-workspace-view #view-workspace'));for(const selector of ['sp-samples-view #view-templates','sp-tutorial-view #view-tutorial','sp-pricing-view #view-pricing','sp-privacy-view #view-privacy'])assert.equal(await page.locator(selector).count(),1,selector+' should be mounted by Angular even while its tab is inactive');await page.waitForFunction(()=>Boolean(window.__SAFEPRICE_BOOTSTRAP__));await visible(page.locator('#headerSignIn'));await hidden(page.locator('#uploadDialog'));await hidden(page.locator('#uploadStage'));
- await visible(page.locator('#readinessPanel'));assert.equal(await page.locator('[data-readiness="files"]').getAttribute('data-state'),'active');assert.equal(await page.locator('[data-readiness="mapping"]').getAttribute('data-state'),'pending');
- await visible(page.locator('#taskPrompt'));const priceFlip=page.locator('.task-card-price .task-flip-toggle');await priceFlip.click();assert.equal(await priceFlip.getAttribute('aria-expanded'),'true');assert.equal(await page.locator('.task-card-price .task-card-back').getAttribute('aria-hidden'),'false');await priceFlip.click();assert.equal(await priceFlip.getAttribute('aria-expanded'),'false');await page.locator('[data-task-skip]').click();await hidden(page.locator('#taskPrompt'));
+ await hidden(page.locator('#workbench'));
+ await visible(page.locator('#taskPrompt'));await page.locator('[data-task-skip]').click();await hidden(page.locator('#taskPrompt'));
  await hidden(page.locator('#view-pricing'));await hidden(page.locator('#view-privacy'));
  await page.locator('#analyticsDecline').click();await hidden(page.locator('#analyticsChoice'));
  await page.getByRole('tab',{name:'Pricing'}).click();await visible(page.locator('#view-pricing'));await hidden(page.locator('#view-workspace'));assert.equal(await page.locator('#freeTitle').textContent(),'Free public beta');
@@ -71,8 +71,8 @@ test('desktop: focused workspace tabs, keyboard navigation, dialogs and feedback
  await page.keyboard.press('Escape');await hidden(page.locator('#feedback'));assert.equal(await page.evaluate(()=>document.activeElement.id),'feedbackNav');await checkWidth(page);
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/workspace-desktop.png'});
 }));
-test('mobile landing: optional task prompt and readiness fit a narrow viewport',async()=>withPage(320,780,async page=>{
- await page.goto(base);await visible(page.locator('#taskPrompt'));await visible(page.locator('#readinessPanel'));await checkWidth(page);const costFlip=page.locator('.task-card-cost .task-flip-toggle');await costFlip.click();assert.equal(await costFlip.getAttribute('aria-expanded'),'true');await checkWidth(page);
+test('mobile landing: optional task prompt fits a narrow viewport',async()=>withPage(320,780,async page=>{
+ await page.goto(base);await visible(page.locator('#taskPrompt'));await checkWidth(page);
  for(const selector of ['[data-task-intent="price"]','[data-task-intent="cost"]','[data-task-intent="unsure"]','[data-task-skip]']){const box=await page.locator(selector).boundingBox();assert.ok(box.height>=44,selector+' target height '+box.height);}
  await page.locator('[data-task-intent="cost"]').click();assert.equal(await page.locator('#target').inputValue(),'cost');
  await visible(page.locator('#uploadDialog'));await visible(page.locator('#uploadStage'));await checkWidth(page);
@@ -87,13 +87,13 @@ test('task chooser: explore workflow opens the tutorial',async()=>withPage(390,8
  await page.goto(base);await page.locator('[data-task-intent="unsure"]').click();
  await visible(page.locator('#view-tutorial'));await hidden(page.locator('#uploadDialog'));
 }));
-test('upload dialog opens from the primary action and readiness checklist, closes accessibly, and continues after valid files',async()=>withPage(390,844,async page=>{
+test('upload dialog opens from the primary action and header button, closes accessibly, and continues after valid files',async()=>withPage(390,844,async page=>{
  await page.goto(base);await page.locator('#analyticsDecline').click();
  await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));await visible(page.locator('#catalog'));
  await page.locator('[data-upload-close]').click();await hidden(page.locator('#uploadDialog'));
  await page.locator('#openUploadDialog').click();await visible(page.locator('#uploadDialog'));
  await page.locator('[data-upload-close]').click();await hidden(page.locator('#uploadDialog'));
- await page.locator('[data-readiness-go="1"]').click();await visible(page.locator('#uploadDialog'));
+ await page.locator('[data-step="1"]').click();await visible(page.locator('#uploadDialog'));
  const catalogue='Handle,Title,Variant SKU,Variant Price\nitem-one,Test item,001,10.00\n';
  const supplier='SKU,New Price\n001,12.00\n';
  await page.locator('#catalog').setInputFiles({name:'catalogue.csv',mimeType:'text/csv',buffer:Buffer.from(catalogue)});
@@ -101,7 +101,7 @@ test('upload dialog opens from the primary action and readiness checklist, close
  await page.locator('#supplier').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from(supplier)});
  await page.waitForFunction(()=>document.getElementById('supplierState').classList.contains('loaded'));
  await enabled(page.locator('#toMap'));
- assert.equal(await page.locator('[data-readiness-status="files"]').textContent(),'Complete');
+ assert.match(await page.locator('#catalogState').textContent(),/row/);
  await page.locator('#toMap').click();await hidden(page.locator('#uploadDialog'));await visible(page.locator('#mapStage'));
 }));
 test('upload cards accept dropped CSV files and show completion state',async()=>withPage(390,844,async page=>{
@@ -124,7 +124,7 @@ test('upload cards accept dropped CSV files and show completion state',async()=>
 test('sample review, mapping dialogs, safety acknowledgement, update and rollback downloads',async()=>withPage(1366,900,async page=>{
  await page.goto(base);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsDecline').click();
  await page.locator('#demo').click();await visible(page.locator('#report'));await visible(page.locator('#sampleBadge'));
- await page.waitForFunction(()=>document.querySelector('[data-readiness="files"]').dataset.state==='complete'&&document.querySelector('[data-readiness="mapping"]').dataset.state==='complete'&&document.querySelector('[data-readiness="review"]').dataset.state==='complete');
+ await page.waitForFunction(()=>[1,2,3].every(n=>document.querySelector('[data-step="'+n+'"]').classList.contains('complete')));
  await page.locator('[data-back="2"]').click();await visible(page.locator('#mapStage'));
  await page.locator('[data-dialog="advancedDialog"]').click();await visible(page.locator('#advancedDialog'));await page.locator('#advancedDialog [data-close]').click();
  await page.locator('[data-dialog="mappingDialog"]').click();await visible(page.locator('#mappingDialog'));await page.locator('#templateName').fill('Synthetic supplier');await page.locator('#saveTemplate').click();await page.waitForFunction(()=>document.getElementById('mappingStatus').textContent.includes('Mapping saved'));await page.keyboard.press('Escape');
@@ -133,7 +133,7 @@ test('sample review, mapping dialogs, safety acknowledgement, update and rollbac
  const noOverlap=await page.evaluate(()=>document.querySelector('.app-nav').getBoundingClientRect().bottom<=document.querySelector('.sidebar-note').getBoundingClientRect().top);assert.ok(noOverlap);
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/review-desktop.png'});
  await page.locator('#toExport').click();await visible(page.locator('#exportStage'));assert.equal(await page.locator('#download').isEnabled(),false);
- await page.locator('#confirm').check();await enabled(page.locator('#download'));assert.equal(await page.locator('[data-readiness="export"]').getAttribute('data-state'),'complete');
+ await page.locator('#confirm').check();await enabled(page.locator('#download'));assert.match(await page.locator('[data-step="4"]').getAttribute('class'),/complete/);
  const download=page.waitForEvent('download');await page.locator('#download').click();assert.match((await download).suggestedFilename(),/^SAMPLE-safeprice\.csv$/);
  const rollback=page.waitForEvent('download');await page.locator('#rollback').click();assert.match((await rollback).suggestedFilename(),/^SAMPLE-previous-values\.csv$/);
  await page.locator('#clear').click();await visible(page.locator('#confirmDialog'));await page.locator('#confirmDialog [data-close]').filter({hasText:'Cancel'}).click();await hidden(page.locator('#confirmDialog'));await visible(page.locator('#exportStage'));
@@ -343,12 +343,23 @@ test('landing actions stay disabled until the workspace script has bound them',a
  await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));
 }));
 
-test('upload dialog keeps its file fields when reopened from the review step',async()=>withPage(390,844,async page=>{
+test('browser Back walks the steps one screen at a time and ends on the landing page',async()=>withPage(390,844,async page=>{
+ await page.goto(base);await page.locator('#demo').click();await visible(page.locator('#report'));await hidden(page.locator('#landing'));
+ await page.locator('#toExport').click();await visible(page.locator('#exportStage'));
+ await page.goBack();await visible(page.locator('#report'));await hidden(page.locator('#exportStage'));
+ await page.goBack();await visible(page.locator('#landing'));await hidden(page.locator('#workbench'));
+ await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));
+ await page.goBack();await hidden(page.locator('#uploadDialog'));await visible(page.locator('#landing'));
+}));
+
+test('phone review shows each result without sideways scrolling',async()=>withPage(360,800,async page=>{
  await page.goto(base);await page.locator('#demo').click();await visible(page.locator('#report'));
- for(const opener of ['#openUploadDialog','[data-readiness-go="1"]','[data-step="1"]']){
-  await page.locator(opener).first().click();await visible(page.locator('#uploadDialog'));await visible(page.locator('#catalog'));await visible(page.locator('#supplier'));
-  await page.locator('#uploadDialog [data-upload-close]').click();await hidden(page.locator('#uploadDialog'));await visible(page.locator('#report'));
- }
+ for(const cell of await page.locator('#rows tr td:nth-child(6)').all()){const box=await cell.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=361,JSON.stringify(box));}
+}));
+
+test('footer links to the SafePrice LinkedIn page',async()=>withPage(390,844,async page=>{
+ await page.goto(base);const link=page.locator('footer').getByRole('link',{name:'LinkedIn'});await visible(link);
+ assert.equal(await link.getAttribute('href'),'https://www.linkedin.com/company/safeprice-retailops');await checkWidth(page);
 }));
 
 test('mapping confirmation shows selected raw values and updates when mapping changes',async()=>withPage(390,844,async page=>{
