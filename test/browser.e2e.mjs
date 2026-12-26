@@ -89,18 +89,43 @@ browserTest('desktop: focused workspace tabs, keyboard navigation, dialogs and f
 }));
 browserTest('mobile landing: optional task prompt fits a narrow viewport',async()=>withPage(320,780,async page=>{
  await gotoReady(page);await visible(page.locator('#taskPrompt'));await checkWidth(page);
- for(const selector of ['[data-task-intent="price"]','[data-task-intent="cost"]','[data-task-intent="unsure"]','[data-task-skip]']){const box=await page.locator(selector).boundingBox();assert.ok(box.height>=44,selector+' target height '+box.height);}
+ for(const selector of ['[data-task-intent="price"]','[data-task-intent="cost"]','[data-task-skip]']){const box=await page.locator(selector).boundingBox();assert.ok(box.height>=44,selector+' target height '+box.height);}
  await page.locator('[data-task-intent="cost"]').click();assert.equal(await page.locator('#target').inputValue(),'cost');
+ await hidden(page.locator('#uploadDialog'));
+ await page.locator('[data-task-skip]').click();
+ await page.locator('#showQuickStart').click();
+ assert.equal(await page.locator('[data-task-intent="cost"]').getAttribute('aria-pressed'),'true');
+ await page.locator('#startCheck').click();
  await visible(page.locator('#uploadDialog'));await visible(page.locator('#uploadStage'));await checkWidth(page);
 }));
 for(const [intent,target] of [['price','price'],['cost','cost']]){
- browserTest('task chooser: '+intent+' opens the upload dialog with that update type',async()=>withPage(390,844,async page=>{
+ browserTest('task chooser: '+intent+' configures the next upload',async()=>withPage(390,844,async page=>{
   await gotoReady(page);await page.locator('[data-task-intent="'+intent+'"]').click();
+  await hidden(page.locator('#uploadDialog'));
+  await page.locator('#startCheck').click();
   await visible(page.locator('#uploadDialog'));assert.equal(await page.locator('#target').inputValue(),target);
+  assert.match(await page.locator('#uploadDialogTitle').textContent(),/Your files/);
  }));
 }
-browserTest('task chooser: explore workflow opens the tutorial',async()=>withPage(390,844,async page=>{
- await gotoReady(page);await page.locator('[data-task-intent="unsure"]').click();
+browserTest('quick start dismissal survives reload and cost samples stay separate',async()=>withPage(390,844,async page=>{
+ await gotoReady(page);
+ await page.locator('[data-task-skip]').click();
+ await gotoReady(page);
+ await hidden(page.locator('#taskPrompt'));
+ await page.locator('#showQuickStart').click();
+ await page.locator('[data-task-intent="cost"]').click();
+ await page.locator('#demo').click();
+ await visible(page.locator('#report'));
+ assert.equal(await page.locator('#fileSource').textContent(),'Sample');
+ assert.equal(await page.locator('#target').inputValue(),'cost');
+ await page.locator('#exitSample').click();
+ await visible(page.locator('#uploadDialog'));
+ assert.equal(await page.locator('#fileSource').textContent(),'Your files');
+ await hidden(page.locator('#report'));
+ assert.equal(await page.locator('#target').inputValue(),'cost');
+}));
+browserTest('navigation opens the quick guide',async()=>withPage(390,844,async page=>{
+ await gotoReady(page);await page.locator('#nav-tutorial').click();
  await visible(page.locator('#view-tutorial'));await hidden(page.locator('#uploadDialog'));
 }));
 browserTest('primary upload action and secondary replace-files action open the upload dialog accessibly',async()=>withPage(390,844,async page=>{
@@ -262,7 +287,7 @@ for(const [width,height] of [[390,844],[1440,1000]]){
   await gotoReady(page);
   const action=page.locator('#challengeOpen');
   await visible(action);
-  assert.equal((await action.innerText()).replace(/\s+/g,' ').trim(),'Spot the risk Can you catch the risky changes?');
+  assert.equal((await action.innerText()).replace(/\s+/g,' ').trim(),'Spot the risk Can you identify the risky change?');
   const box=await action.boundingBox();
   assert.ok(box && box.height>=(width<760?88:100));
   assert.equal(await action.locator('.risk-scan-icon').count(),1);
@@ -596,9 +621,9 @@ for(const [width,height] of [[320,780],[390,844],[820,940],[1280,800],[1440,900]
   const preview=await page.locator('.proof-card').boundingBox();
   if(width>=1280)assert.ok(preview.x>=copy.x+copy.width && preview.y<copy.y+copy.height);
   else assert.ok(preview.y>=copy.y+copy.height);
-  await page.locator('#demo').focus();
+  await page.locator('#startCheck').focus();
   await page.keyboard.press('Tab');
-  assert.ok(await page.locator('#startCheck').evaluate(el=>el.matches(':focus-visible') && parseFloat(getComputedStyle(el).outlineWidth)>=2));
+  assert.ok(await page.locator('#demo').evaluate(el=>el.matches(':focus-visible') && parseFloat(getComputedStyle(el).outlineWidth)>=2));
   await page.locator('#demo').click();
   await visible(page.locator('#rows'));
   assert.match(await page.locator('#rows td').first().evaluate(el=>getComputedStyle(el).fontVariantNumeric),/tabular-nums/);

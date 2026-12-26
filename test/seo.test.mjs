@@ -12,7 +12,7 @@ test('public homepage has static meaningful content and a single canonical witho
  assert.match(html,/<meta name="description" content="Preview Shopify CSV and Excel supplier price or cost updates\./);
  assert.equal(Array.from(html.matchAll(/rel="canonical" href="([^"]+)"/g),m=>m[1]).join(),home);
  assert.match(html,/<meta name="robots" content="index,follow">/);
- assert.match(html,/Catch risky price changes/);
+ assert.match(html,/Check before you <em>change prices/);
  assert.match(html,/<app-root>[\s\S]*<\/app-root>/);
  assert.match(html,/type="module" src="\/assets\/[a-f0-9]{20}\/main-[^"]+\.js"/);
  assert.match(html,/<meta property="og:url" content="https:\/\/safeprice\.retailops\.workers\.dev\/">/);
