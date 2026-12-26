@@ -219,7 +219,7 @@ function renderGuidance(){
  $('scan').textContent=costs?'Check cost changes':'Check price changes';
  $('exportExpectation').hidden=demo;
  $('downloadLabel').textContent=demo?'Download sample CSV':'Download CSV';
- $('exportDescription').textContent=demo?'Practice only. Never import sample files into Shopify.':'Download your selected changes, then import the CSV in Shopify. Downloading alone leaves your store unchanged.';
+ $('exportDescription').textContent=demo?'Practice only. Never import sample files into Shopify.':'Downloading creates a CSV file. It does not update your Shopify store.';
 }
 function invalidate(){clearFresh();report=null;approved.clear();claimId=null;claimReport=null;$('report').hidden=true;$('exportStage').hidden=true;showStep(Math.min(currentStep,catalog&&supplier?2:1),{scroll:false});$('confirm').checked=false;$('download').disabled=true;$('message').textContent='';}
 function update(){if(catalog||supplier)$('workspaceDemo').hidden=true;$('demo').disabled=$('workspaceDemo').disabled=!coreReady;for(const b of document.querySelectorAll('[data-try-sample]'))b.disabled=!coreReady;const both=!!(catalog&&supplier);$('scan').disabled=!(both&&coreReady);$('toMap').disabled=!both;$('mappingPanel').hidden=!supplier;updateFileStates();showStep(Math.min(currentStep,maxStep({hasFiles:both,hasReport:!!report,selectedCount:approved.size})),{scroll:false});}
