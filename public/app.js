@@ -149,9 +149,7 @@ const advancedDefaults={priceMode:'retail',markup:'25',locale:'plain',currency:'
 const advancedSettingsKey='safeprice.price-settings.v1';
 let savedAdvanced={...advancedDefaults},advancedDraft={...advancedDefaults};
 function readAdvanced(){return Object.fromEntries(advancedIds.map(id=>[id,$(id).value]));}
-function persistedAdvanced(){try{const value=JSON.parse(localStorage.getItem(advancedSettingsKey)||'null');return advancedValid(value)?{...value}: {...advancedDefaults};}catch{return {...advancedDefaults};}}
-function writeAdvanced(values){for(const id of advancedIds)$(id).value=values[id];}
-function advancedValid(values){return ['retail','cost'].includes(values.priceMode)&&['plain','us','eu'].includes(values.locale)&&['','
+function advancedValid(values){return !!values&&['retail','cost'].includes(values.priceMode)&&['plain','us','eu'].includes(values.locale)&&['','
 function renderGuidance(){
  const validTarget=['price','cost'].includes($('target').value);
  const validMapping=$('sku').value!==''&&$('price').value!==''&&$('sku').value!==$('price').value&&validTarget;
@@ -229,7 +227,6 @@ $('saveAdvancedSettings').addEventListener('click',()=>{
  if(!changed)return;
  try{localStorage.setItem(advancedSettingsKey,JSON.stringify(next));}catch{$('advancedSaveStatus').textContent='Could not save settings in this browser. Your changes are still here.';return;}
  savedAdvanced={...next};advancedDraft={...next};
- $('advancedSaveStatus').textContent='Settings saved for this workspace.';
  $('message').textContent='Advanced price settings saved.';
  event('mapping_changed',{field:'advanced_settings'});
  invalidate();renderAdvancedDraft();$('advancedDialog').close();
@@ -238,6 +235,7 @@ $('cancelAdvancedSettings').addEventListener('click',()=>{discardAdvancedDraft()
 $('closeAdvancedSettings').addEventListener('click',closeAdvanced);
 $('advancedDialog').addEventListener('cancel',e=>{e.preventDefault();closeAdvanced();});
 $('advancedDialog').addEventListener('click',e=>{if(e.target===$('advancedDialog')){e.preventDefault();e.stopImmediatePropagation();closeAdvanced();}},true);
+window.addEventListener('beforeunload',e=>{if($('advancedDialog').open&&advancedChanged()){e.preventDefault();e.returnValue='';}});
 async function loadDemo(key='risks'){
  if(!coreReady){$('message').textContent='Please wait for the processing engine.';return;}
  const fixture=sample(key);
@@ -291,7 +289,7 @@ function run(){event('action_attempt',{action:'scan'});restoringStep=true;invali
 function render(){
   $('report').querySelector('.section-title h2').textContent=$('target').value==='cost'?'Review cost changes':'Review price changes';
   const field=$('target').value==='cost'?'cost per item':'selling price';
-  $('activeSettingsSummary').textContent='Active: '+($('locale').value.toUpperCase())+' format'+($('currency').value?' · '+$('currency').value+' prefix':'')+' · '+($('priceMode').value==='cost'?'Cost + '+$('markup').value+'% markup':'Final price')+' · Flag above '+$('threshold').value+'%';
+  $('activeSettingsSummary').textContent='Active: '+$('locale').value.toUpperCase()+' format'+($('currency').value?' · '+$('currency').value+' prefix':'')+' · '+($('priceMode').value==='cost'?'Cost + '+$('markup').value+'% markup':'Final price')+' · Flag above '+$('threshold').value+'%';
   $('exportStage').querySelector('h2').textContent='Export reviewed '+(field==='cost per item'?'costs':'selling prices');
   document.querySelector('.review-table').setAttribute('aria-label',field+' change results');
   const stats=$('stats');
@@ -386,7 +384,6 @@ function updateFeedbackLauncherVisibility(){
 }
 window.addEventListener('scroll',updateFeedbackLauncherVisibility,{passive:true});
 window.addEventListener('resize',updateFeedbackLauncherVisibility);
-window.addEventListener('beforeunload',e=>{if($('advancedDialog').open&&advancedChanged()){e.preventDefault();e.returnValue='';}});
 new MutationObserver(updateFeedbackLauncherVisibility).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden']});
 $('feedbackLauncher').addEventListener('click',e=>{$('feedbackLauncher').classList.remove('attention');openFeedback(e);});
 $('analyticsDetails').onclick=e=>{e.preventDefault();tabs.select('privacy');$('privacy').querySelector('details').open=true;};
@@ -500,7 +497,9 @@ document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault()
 showTutorial();
 refreshAccount();
 
-,'€','£'].includes(values.currency)&&Number.isFinite(Number(values.markup))&&Number(values.markup)>=0&&Number(values.markup)<=10000;}
+,'€','£'].includes(values.currency)&&String(values.markup??'').trim()!==''&&Number.isFinite(Number(values.markup))&&Number(values.markup)>=0&&Number(values.markup)<=10000;}
+function persistedAdvanced(){try{const value=JSON.parse(localStorage.getItem(advancedSettingsKey)||'null');return advancedValid(value)?{...value}:{...advancedDefaults};}catch{return {...advancedDefaults};}}
+function writeAdvanced(values){for(const id of advancedIds)$(id).value=values[id];}
 function advancedChanged(){return advancedIds.some(id=>String(advancedDraft[id])!==String(savedAdvanced[id]));}
 function renderAdvancedDraft(){
  const valid=advancedValid(advancedDraft);
@@ -633,7 +632,9 @@ function run(){event('action_attempt',{action:'scan'});restoringStep=true;invali
 function render(){
   $('report').querySelector('.section-title h2').textContent=$('target').value==='cost'?'Review cost changes':'Review price changes';
   const field=$('target').value==='cost'?'cost per item':'selling price';
-  $('activeSettingsSummary').textContent='Active: '+($('locale').value.toUpperCase())+' format'+($('currency').value?' · '+$('currency').value+' prefix':'')+' · '+($('priceMode').value==='cost'?'Cost + '+$('markup').value+'% markup':'Final price')+' · Flag above '+$('threshold').value+'%';
+  $('reviewScope').textContent=supplier.header[Number($('price').value)]+
+   ($('priceMode').value==='cost'?' + '+$('markup').value+'% markup':'')+
+   ' → '+field+' · Flag above '+$('threshold').value+'% or zero · Ready preselected';
   $('exportStage').querySelector('h2').textContent='Export reviewed '+(field==='cost per item'?'costs':'selling prices');
   document.querySelector('.review-table').setAttribute('aria-label',field+' change results');
   const stats=$('stats');
