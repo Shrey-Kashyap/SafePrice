@@ -70,3 +70,15 @@ test('Angular bootstrap keeps backend policy authoritative and fails closed',asy
  assert.match(app,/snapshot\)window\.__SAFEPRICE_BOOTSTRAP__=snapshot/);
  assert.match(app,/\/legacy\/app\.js/);
 });
+
+
+test('production Angular header renders the approved SafePrice logo asset',async()=>{
+ const header=await read('src/app/components/header/header.component.html');
+ const angular=JSON.parse(await read('angular.json'));
+ const assets=angular.projects.safeprice.architect.build.options.assets;
+ assert.match(header,/<img[^>]+class="brand-logo"[^>]+src="\/SafePrice\.svg/);
+ assert.ok(assets.some(asset=>asset.input==='public'&&asset.output==='/'),'public brand assets must be copied to the site root');
+ const productionHtml=await read('dist/cloudflare/index.html');
+ assert.match(productionHtml,/<img[^>]+class="brand-logo"[^>]+src="\/SafePrice\.svg/);
+ await access('dist/cloudflare/SafePrice.svg');
+});
