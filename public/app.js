@@ -511,6 +511,7 @@ function beginAdvancedDraft(){savedAdvanced=readAdvanced();advancedDraft={...sav
 function discardAdvancedDraft(){advancedDraft={...savedAdvanced};writeAdvanced(savedAdvanced);$('advancedSaveStatus').textContent='';renderAdvancedDraft();}
 function closeAdvanced(){if(advancedChanged()&&!window.confirm('Discard unsaved price settings?'))return;discardAdvancedDraft();$('advancedDialog').close();}
 function resetPriceSettings(){const values=persistedAdvanced();for(const [id,value] of Object.entries({...values,target:'price',threshold:'30'}))$(id).value=value;savedAdvanced={...values};advancedDraft={...values};renderAdvancedDraft();}
+writeAdvanced(persistedAdvanced());savedAdvanced=readAdvanced();advancedDraft={...savedAdvanced};renderAdvancedDraft();
 function renderGuidance(){
  const validTarget=['price','cost'].includes($('target').value);
  const validMapping=$('sku').value!==''&&$('price').value!==''&&$('sku').value!==$('price').value&&validTarget;
