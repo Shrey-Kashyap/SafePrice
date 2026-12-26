@@ -112,7 +112,6 @@ app-root #landing{
 #landing .proof-status.review{color:var(--warning);background:#ffd6a4}
 #landing .proof-status.ready{color:var(--verified);background:#affebf}
 #landing .proof-status.blocked{color:var(--danger);background:#fed1d7}
-#landing #challengeOpen{margin:10px 0 -8px;padding-inline:0;color:#414141;font-size:14px;font-weight:550}
 #landing #taskPrompt{border-color:#d9d9d9;margin-top:10px;padding-top:20px}
 #landing #taskPrompt .task-options button{color:var(--ink)!important;background:white!important;border:1px solid #d5d5d5!important;font-size:13px!important}
 #landing #taskPrompt .task-options button:is(:hover,[aria-pressed=true]){border-color:#444!important;background:#f7f7f7!important}
