@@ -230,7 +230,7 @@ $('saveAdvancedSettings').addEventListener('click',()=>{
  event('mapping_changed',{field:'advanced_settings'});
  invalidate();renderAdvancedDraft();
 });
-$('cancelAdvancedSettings').addEventListener('click',closeAdvanced);
+$('cancelAdvancedSettings').addEventListener('click',()=>{discardAdvancedDraft();$('advancedDialog').close();});
 $('closeAdvancedSettings').addEventListener('click',closeAdvanced);
 $('advancedDialog').addEventListener('cancel',e=>{e.preventDefault();closeAdvanced();});
 $('advancedDialog').addEventListener('click',e=>{if(e.target===$('advancedDialog')){e.preventDefault();e.stopImmediatePropagation();closeAdvanced();}},true);
@@ -287,10 +287,7 @@ function run(){event('action_attempt',{action:'scan'});restoringStep=true;invali
 function render(){
   $('report').querySelector('.section-title h2').textContent=$('target').value==='cost'?'Review cost changes':'Review price changes';
   const field=$('target').value==='cost'?'cost per item':'selling price';
-  $('reviewScope').textContent=supplier.header[Number($('price').value)]+
-   ($('priceMode').value==='cost'?' + '+$('markup').value+'% markup':'')+
-   ' → '+field+' · Flag above '+$('threshold').value+'% or zero · Ready preselected';
-  $('activeSettingsSummary').textContent='Active: '+($('locale').value.toUpperCase())+' format'+($('currency').value?' · '+$('currency').value+' prefix':'')+' · '+($('priceMode').value==='cost'?'Cost + '+$('markup').value+'% markup':'Final price');
+  $('activeSettingsSummary').textContent='Active: '+($('locale').value.toUpperCase())+' format'+($('currency').value?' · '+$('currency').value+' prefix':'')+' · '+($('priceMode').value==='cost'?'Cost + '+$('markup').value+'% markup':'Final price')+' · Flag above '+$('threshold').value+'%';
   $('exportStage').querySelector('h2').textContent='Export reviewed '+(field==='cost per item'?'costs':'selling prices');
   document.querySelector('.review-table').setAttribute('aria-label',field+' change results');
   const stats=$('stats');
@@ -385,6 +382,7 @@ function updateFeedbackLauncherVisibility(){
 }
 window.addEventListener('scroll',updateFeedbackLauncherVisibility,{passive:true});
 window.addEventListener('resize',updateFeedbackLauncherVisibility);
+window.addEventListener('beforeunload',e=>{if($('advancedDialog').open&&advancedChanged()){e.preventDefault();e.returnValue='';}});
 new MutationObserver(updateFeedbackLauncherVisibility).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden']});
 $('feedbackLauncher').addEventListener('click',e=>{$('feedbackLauncher').classList.remove('attention');openFeedback(e);});
 $('analyticsDetails').onclick=e=>{e.preventDefault();tabs.select('privacy');$('privacy').querySelector('details').open=true;};
