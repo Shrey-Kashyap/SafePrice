@@ -89,18 +89,43 @@ browserTest('desktop: focused workspace tabs, keyboard navigation, dialogs and f
 }));
 browserTest('mobile landing: optional task prompt fits a narrow viewport',async()=>withPage(320,780,async page=>{
  await gotoReady(page);await visible(page.locator('#taskPrompt'));await checkWidth(page);
- for(const selector of ['[data-task-intent="price"]','[data-task-intent="cost"]','[data-task-intent="unsure"]','[data-task-skip]']){const box=await page.locator(selector).boundingBox();assert.ok(box.height>=44,selector+' target height '+box.height);}
+ for(const selector of ['[data-task-intent="price"]','[data-task-intent="cost"]','[data-task-skip]']){const box=await page.locator(selector).boundingBox();assert.ok(box.height>=44,selector+' target height '+box.height);}
  await page.locator('[data-task-intent="cost"]').click();assert.equal(await page.locator('#target').inputValue(),'cost');
+ await hidden(page.locator('#uploadDialog'));
+ await page.locator('[data-task-skip]').click();
+ await page.locator('#showQuickStart').click();
+ assert.equal(await page.locator('[data-task-intent="cost"]').getAttribute('aria-pressed'),'true');
+ await page.locator('#startCheck').click();
  await visible(page.locator('#uploadDialog'));await visible(page.locator('#uploadStage'));await checkWidth(page);
 }));
 for(const [intent,target] of [['price','price'],['cost','cost']]){
- browserTest('task chooser: '+intent+' opens the upload dialog with that update type',async()=>withPage(390,844,async page=>{
+ browserTest('task chooser: '+intent+' configures the next upload',async()=>withPage(390,844,async page=>{
   await gotoReady(page);await page.locator('[data-task-intent="'+intent+'"]').click();
+  await hidden(page.locator('#uploadDialog'));
+  await page.locator('#startCheck').click();
   await visible(page.locator('#uploadDialog'));assert.equal(await page.locator('#target').inputValue(),target);
+  assert.match(await page.locator('#uploadDialogTitle').textContent(),/Your files/);
  }));
 }
-browserTest('task chooser: explore workflow opens the tutorial',async()=>withPage(390,844,async page=>{
- await gotoReady(page);await page.locator('[data-task-intent="unsure"]').click();
+browserTest('quick start dismissal survives reload and cost samples stay separate',async()=>withPage(390,844,async page=>{
+ await gotoReady(page);
+ await page.locator('[data-task-skip]').click();
+ await gotoReady(page);
+ await hidden(page.locator('#taskPrompt'));
+ await page.locator('#showQuickStart').click();
+ await page.locator('[data-task-intent="cost"]').click();
+ await page.locator('#demo').click();
+ await visible(page.locator('#report'));
+ assert.equal(await page.locator('#fileSource').textContent(),'Sample');
+ assert.equal(await page.locator('#target').inputValue(),'cost');
+ await page.locator('#exitSample').click();
+ await visible(page.locator('#uploadDialog'));
+ assert.equal(await page.locator('#fileSource').textContent(),'Your files');
+ await hidden(page.locator('#report'));
+ assert.equal(await page.locator('#target').inputValue(),'cost');
+}));
+browserTest('navigation opens the quick guide',async()=>withPage(390,844,async page=>{
+ await gotoReady(page);await page.locator('#nav-tutorial').click();
  await visible(page.locator('#view-tutorial'));await hidden(page.locator('#uploadDialog'));
 }));
 browserTest('primary upload action and secondary replace-files action open the upload dialog accessibly',async()=>withPage(390,844,async page=>{
@@ -161,7 +186,7 @@ browserTest('mobile: tabs reachable, independent dialog, no document overflow, w
  await page.getByRole('tab',{name:'Pricing'}).click();await visible(page.locator('#view-pricing'));await checkWidth(page);
  await page.getByRole('tab',{name:'Workspace'}).click();await visible(page.locator('#report'));await checkWidth(page);
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/review-mobile.png'});
- await visible(page.locator('#feedbackLauncher'));await page.locator('#feedbackLauncher').click();await visible(page.locator('#feedback'));await checkWidth(page);await page.locator('#feedback [data-close]').click();
+ await hidden(page.locator('#feedbackLauncher'));await page.locator('#feedbackNav').click();await visible(page.locator('#feedback'));await checkWidth(page);await page.locator('#feedback [data-close]').click();
 }));
 browserTest('admin: separate overview, traffic, workflow, timeline modal and feedback filter',async()=>withPage(1366,900,async page=>{
  const pageErrors=[],adminResponses=[];page.on('pageerror',e=>pageErrors.push(String(e)));page.on('response',r=>{if(r.url().includes('/api/admin/summary'))adminResponses.push(r.status());});await page.goto(base+'/admin');await page.waitForFunction(()=>document.getElementById('status').textContent!=='Loading…',null,{timeout:5000}).catch(()=>{});const adminStatus=await page.locator('#status').textContent();assert.ok(adminStatus.startsWith('Updated'),'Admin failed to load: '+adminStatus+'; page errors: '+pageErrors.join(' | ')+'; summary HTTP: '+adminResponses.join(','));
@@ -592,13 +617,17 @@ for(const [width,height] of [[320,780],[390,844],[820,940],[1280,800],[1440,900]
     return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
    }),'control is unobstructed');
   }
+  assert.equal(await page.locator('.app-header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(26, 26, 26)');
+  assert.equal(await page.locator('#startCheck').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(48, 48, 48)');
+  assert.equal(await page.locator('#demo').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
+  if(phone){await hidden(page.locator('#feedbackLauncher'));await visible(page.locator('#feedbackNav'));}
   const copy=await page.locator('.landing-copy').boundingBox();
   const preview=await page.locator('.proof-card').boundingBox();
   if(width>=1280)assert.ok(preview.x>=copy.x+copy.width && preview.y<copy.y+copy.height);
   else assert.ok(preview.y>=copy.y+copy.height);
-  await page.locator('#demo').focus();
+  await page.locator('#startCheck').focus();
   await page.keyboard.press('Tab');
-  assert.ok(await page.locator('#startCheck').evaluate(el=>el.matches(':focus-visible') && parseFloat(getComputedStyle(el).outlineWidth)>=2));
+  assert.ok(await page.locator('#demo').evaluate(el=>el.matches(':focus-visible') && parseFloat(getComputedStyle(el).outlineWidth)>=2));
   await page.locator('#demo').click();
   await visible(page.locator('#rows'));
   assert.match(await page.locator('#rows td').first().evaluate(el=>getComputedStyle(el).fontVariantNumeric),/tabular-nums/);
@@ -795,8 +824,8 @@ browserTest('feedback retains entered text after a failed submission and support
  let fail=true;
  await page.route('**/api/insights/feedback',route=>fail?route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({saved:false})}):route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({saved:true,delivery:'sent'})}));
  await gotoReady(page);
- await visible(page.locator('#feedbackLauncher'));
- await page.locator('#feedbackLauncher').click();
+ await hidden(page.locator('#feedbackLauncher'));
+ await page.locator('#feedbackNav').click();
  await visible(page.locator('#feedback'));
  await page.locator('#feedbackMessage').fill('Please improve the supplier mapping workflow.');
  await page.locator('#feedbackForm').evaluate(form=>form.requestSubmit());
@@ -809,7 +838,7 @@ browserTest('feedback retains entered text after a failed submission and support
  await checkWidth(page);
 }));
 
-browserTest('feedback launcher respects reduced motion and hides while a dialog is open',async()=>withPage(390,844,async page=>{
+browserTest('desktop feedback launcher respects reduced motion and hides while a dialog is open',async()=>withPage(1440,900,async page=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await gotoReady(page);
  await visible(page.locator('#feedbackLauncher'));

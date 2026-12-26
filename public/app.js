@@ -38,7 +38,12 @@ wireDialogs();
 let coreReady=false;
 let currentStep=1, landingStarted=false;
 let navKey='1|false',restoringStep=false;
-let taskIntent=null;
+let taskIntent='price';
+function syncPreset(){
+ for(const button of document.querySelectorAll('[data-task-intent]')){
+  button.setAttribute('aria-pressed',String(button.dataset.taskIntent===taskIntent));
+ }
+}
 const stages=['uploadStage','mapStage','report','exportStage'];
 $('uploadDialog').addEventListener('close',()=>{
  $('uploadStage').hidden=currentStep!==1;
@@ -206,14 +211,22 @@ function renderGuidance(){
  $('exportNext').hidden=!exportPair||(!rollbackCSV&&!$('confirm').checked);
 
  if(demo&&demoKey)$('sampleName').textContent=sample(demoKey).name;
- $('workspaceTitle').textContent=demo?'Practice':'Price update';
+ const costs=$('target').value==='cost';
+ if(!demo&&validTarget){taskIntent=$('target').value;syncPreset();}
+ $('workspaceTitle').textContent=costs?'Cost update':'Price update';
+ $('fileSource').textContent=demo?'Sample':'Your files';
+ $('uploadDialogTitle').textContent=demo?'Sample · Choosing a file clears both sample files':'Your files · '+(costs?'Supplier costs':'Selling prices');
+ $('scan').textContent=costs?'Check cost changes':'Check price changes';
+ $('exportExpectation').hidden=demo;
+ $('downloadLabel').textContent=demo?'Download sample CSV':'Download CSV';
+ $('exportDescription').textContent=demo?'Practice only. Never import sample files into Shopify.':'Downloading creates a CSV file. It does not update your Shopify store.';
 }
 function invalidate(){clearFresh();report=null;approved.clear();claimId=null;claimReport=null;$('report').hidden=true;$('exportStage').hidden=true;showStep(Math.min(currentStep,catalog&&supplier?2:1),{scroll:false});$('confirm').checked=false;$('download').disabled=true;$('message').textContent='';}
 function update(){if(catalog||supplier)$('workspaceDemo').hidden=true;$('demo').disabled=$('workspaceDemo').disabled=!coreReady;for(const b of document.querySelectorAll('[data-try-sample]'))b.disabled=!coreReady;const both=!!(catalog&&supplier);$('scan').disabled=!(both&&coreReady);$('toMap').disabled=!both;$('mappingPanel').hidden=!supplier;updateFileStates();showStep(Math.min(currentStep,maxStep({hasFiles:both,hasReport:!!report,selectedCount:approved.size})),{scroll:false});}
 function preview(){const root=$('preview');root.replaceChildren();if(!supplier)return;const table=document.createElement('table');for(const values of [supplier.header,...supplier.rows.slice(0,5)]){const tr=document.createElement('tr');for(const v of values){const td=document.createElement('td');td.textContent=v;tr.append(td);}table.append(tr);}root.append(table);}
 function mapping(){preview();$('mappingPanel').hidden=false;for(const id of ['sku','price']){const el=$(id);el.replaceChildren(new Option('Choose column',''));supplier.header.forEach((h,i)=>el.add(new Option(h,i)));el.disabled=false;let found=-1;try{found=column(supplier.header,id==='sku'?['sku','variant sku','item code','product code']:['price','new price','selling price','variant price']);}catch{}el.value=found>=0?String(found):'';}}
 async function load(id){
-  invalidate();if(demo){catalog=null;supplier=null;workbook=null;demo=false;demoKey=null;resetPriceSettings();$('excel').hidden=true;preview();}
+  invalidate();if(demo){catalog=null;supplier=null;workbook=null;demo=false;demoKey=null;resetPriceSettings();$('target').value=taskIntent;$('excel').hidden=true;preview();}
   const version=++loadVersion[id];
   fileNotice[id]='';
   if(id==='catalog')catalog=null;else{supplier=null;workbook=null;$('excel').hidden=true;preview();}
@@ -269,23 +282,43 @@ async function loadDemo(key='risks'){
  $('priceMode').value=fixture.priceMode;$('target').value=fixture.target;$('markup').value=fixture.markup;savedAdvanced=readAdvanced();advancedDraft={...savedAdvanced};renderAdvancedDraft();
  $('catalog').value='';$('supplier').value='';catalog=parseCSV(fixture.catalogue);supplier=parseCSV(fixture.supplier);mapping();update();restoringStep=false;run();
 }
-document.querySelectorAll('[data-task-intent]').forEach(button=>{button.addEventListener('click',()=>{taskIntent=button.dataset.taskIntent;document.querySelectorAll('[data-task-intent]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));event('task_intent',{intent:taskIntent});renderGuidance();
- if(taskIntent==='unsure'){location.hash='tutorial';return;}
- const field=taskIntent==='cost'?'cost':'price';
- if(demo)$('exitSample').click();
- if($('target').value!==field){$('target').value=field;invalidate();}
- landingStarted=true;showStep(1);openUploadDialog();});button.disabled=false;});
-document.querySelector('[data-task-skip]').addEventListener('click',()=>{$('taskPrompt').hidden=true;taskIntent=null;});
+for(const button of document.querySelectorAll('[data-task-intent]')){
+ button.disabled=false;
+ button.addEventListener('click',()=>{
+  taskIntent=button.dataset.taskIntent;
+  syncPreset();
+  event('task_intent',{intent:taskIntent});
+  // Keep the active practice report intact until the merchant chooses a new workflow.
+  if(!demo&&$('target').value!==taskIntent){
+   $('target').value=taskIntent;
+   invalidate();
+  }
+ });
+}
+function setQuickStartHidden(hidden,moveFocus=false){
+ $('taskPrompt').hidden=hidden;
+ $('showQuickStart').hidden=!hidden;
+ if(moveFocus){
+  const target=hidden?$('showQuickStart'):$('taskPrompt').querySelector('[aria-pressed="true"]');
+  target.focus();
+  try{sessionStorage.setItem('safeprice.quickStartHidden',String(hidden));}catch{}
+ }
+}
+let quickStartHidden=false;
+try{quickStartHidden=sessionStorage.getItem('safeprice.quickStartHidden')==='true';}catch{}
+setQuickStartHidden(quickStartHidden);
+document.querySelector('[data-task-skip]').onclick=()=>setQuickStartHidden(true,true);
+$('showQuickStart').onclick=()=>setQuickStartHidden(false,true);
 function startReal(){event('landing_upload_click');if(demo){$('exitSample').click();return;}landingStarted=true;showStep(1);openUploadDialog();}
 $('startCheck').onclick=startReal;$('startCheck').disabled=false;
-$('demo').onclick=()=>{event('landing_demo_click');void loadDemo();};
+$('demo').onclick=()=>{event('landing_demo_click');void loadDemo(taskIntent==='cost'?'cost':'risks');};
 $('demo').disabled=false;
 $('workspaceDemo').onclick=()=>void loadDemo();
 $('exitSample').onclick=()=>{
  if(!demo)return;
  landingStarted=true;
  track('sample_exit',{},'sample');loadVersion.catalog++;loadVersion.supplier++;catalog=null;supplier=null;workbook=null;demo=false;demoKey=null;
- $('catalog').value='';$('supplier').value='';$('excel').hidden=true;resetPriceSettings();preview();invalidate();update();showStep(1);openUploadDialog();
+ $('catalog').value='';$('supplier').value='';$('excel').hidden=true;resetPriceSettings();$('target').value=taskIntent;preview();invalidate();update();showStep(1);openUploadDialog();
 };
 for(const button of document.querySelectorAll('[data-try-sample]'))button.onclick=()=>{track('sample_template_click',{template:button.dataset.trySample},'sample');void loadDemo(button.dataset.trySample);};
 for(const button of document.querySelectorAll('[data-sample-file]'))button.onclick=async()=>{

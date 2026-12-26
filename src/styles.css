@@ -87,10 +87,10 @@ app-root #landing{
 #landing .landing-lead{max-width:50ch;margin:18px 0 24px;font-size:16px;color:#535353;line-height:1.5}
 #landing .landing-actions{gap:10px}
 #landing .landing-actions button{font-size:14px;min-height:44px;padding:10px 16px;border-radius:9px}
-#landing #demo{background:var(--brand)!important;border:1px solid #161616!important;color:white!important;box-shadow:inset 0 1px 0 #ffffff42,0 1px 2px #0001}
-#landing #demo:hover{background:#161616!important;transform:none}
-#landing #startCheck{border-color:#c9c9c9!important;color:var(--ink)!important;background:white!important}
-#landing #startCheck:hover{background:var(--subtle)!important}
+#landing #startCheck{background:var(--brand)!important;border:1px solid #161616!important;color:white!important;box-shadow:inset 0 1px 0 #ffffff42,0 1px 2px #0001}
+#landing #startCheck:hover{background:#161616!important;transform:none}
+#landing #demo{box-shadow:none;border-color:#c9c9c9!important;color:var(--ink)!important;background:white!important}
+#landing #demo:hover{background:var(--subtle)!important}
 #landing #landingAccess{font-weight:500}
 #landing .fresh-note{max-width:52ch}
 #landing .proof-table,#landing .proof-stats{font-variant-numeric:tabular-nums}
@@ -529,4 +529,26 @@ app-root .landing .spot-risk-trigger .risk-scan-line {
   .landing .spot-risk-trigger .risk-scan-corners,
   .landing .spot-risk-trigger .risk-scan-lens,
   .landing .spot-risk-trigger .risk-scan-line { animation: none; }
+}
+
+#landing #taskPrompt .task-options{grid-template-columns:repeat(2,minmax(0,1fr));max-width:340px}
+#landing #taskPrompt .task-choice[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--brand);color:var(--ink)!important}
+#landing #showQuickStart{grid-column:1/-1;justify-self:start;min-height:44px}
+#landing .guide-link-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+#landing .guide-link-grid a{display:grid;grid-template-rows:auto 1fr auto;align-items:start;padding:18px;font-weight:400;line-height:1.5}
+#landing .guide-link-grid strong{font-size:15px}
+#landing .guide-link-grid b{color:var(--ink);margin-top:8px;white-space:nowrap}
+#landing .guide-link-grid a:hover{border-color:var(--brand)}
+#landing .proof-head{align-items:center}
+#landing .proof-stats>div{min-width:0;flex-wrap:wrap}
+app-root .file-source{display:inline-block;background:var(--brand-soft);color:var(--ink);border-radius:14px;padding:3px 10px;font:600 12px/1.5 system-ui;margin-bottom:6px}
+app-root .mapping-options button{display:grid;flex:1 1 180px;text-align:left;gap:4px;align-content:start;white-space:normal}
+app-root .mapping-options small{font-weight:400;line-height:1.4;color:var(--muted)}
+@media (max-width:760px){
+ app-root .mapping-options button{display:block}
+ app-root .mapping-options small{display:block;margin-top:4px}
+}
+
+@media(max-width:760px){
+ app-root #feedbackLauncher{display:none!important}
 }
