@@ -163,7 +163,7 @@ function renderAdvancedDraft(){
  $('advancedValidation').textContent=valid?'':'Enter a valid markup from 0 to 10000 and choose supported format options.';
  $('saveAdvancedSettings').disabled=!advancedChanged()||!valid;
 }
-function beginAdvancedDraft(){savedAdvanced=readAdvanced();advancedDraft={...savedAdvanced};$('advancedSaveStatus').textContent='';renderAdvancedDraft();}
+function beginAdvancedDraft(){advancedDraft=readAdvanced();$('advancedSaveStatus').textContent='';renderAdvancedDraft();}
 function discardAdvancedDraft(){advancedDraft={...savedAdvanced};writeAdvanced(savedAdvanced);$('advancedSaveStatus').textContent='';renderAdvancedDraft();}
 function closeAdvanced(){if(advancedChanged()&&!window.confirm('Discard unsaved price settings?'))return;discardAdvancedDraft();$('advancedDialog').close();}
 function resetPriceSettings(){const values=persistedAdvanced();for(const [id,value] of Object.entries({...values,target:'price',threshold:'30'}))$(id).value=value;savedAdvanced={...values};advancedDraft={...values};renderAdvancedDraft();}
@@ -260,7 +260,7 @@ async function loadDemo(key='risks'){
  if(hasRealInput&&!await confirmDialog($('confirmDialog'),'Your current files and review will be replaced with sample data.','Load sample data'))return;
  tabs?.select('workspace',{hash:false});restoringStep=true;landingStarted=true;invalidate();loadVersion.catalog++;loadVersion.supplier++;fileNotice.catalog=fileNotice.supplier='';operationStarted=false;demo=true;demoKey=key;
  event('demo_start');event('workspace_open');workbook=null;$('excel').hidden=true;resetPriceSettings();
- $('priceMode').value=fixture.priceMode;$('target').value=fixture.target;$('markup').value=fixture.markup;
+ $('priceMode').value=fixture.priceMode;$('target').value=fixture.target;$('markup').value=fixture.markup;savedAdvanced=readAdvanced();advancedDraft={...savedAdvanced};renderAdvancedDraft();
  $('catalog').value='';$('supplier').value='';catalog=parseCSV(fixture.catalogue);supplier=parseCSV(fixture.supplier);mapping();update();restoringStep=false;run();
 }
 document.querySelectorAll('[data-task-intent]').forEach(button=>{button.addEventListener('click',()=>{taskIntent=button.dataset.taskIntent;document.querySelectorAll('[data-task-intent]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));event('task_intent',{intent:taskIntent});renderGuidance();
