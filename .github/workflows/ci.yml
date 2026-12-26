@@ -34,27 +34,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
       - name: Install the committed dependency graph
         run: npm ci
-
-      - name: Cache Angular build outputs
-        if: matrix.suite != 'worker'
-        uses: actions/cache@v4
-        with:
-          path: .angular/cache
-          key: angular-${{ runner.os }}-node24-${{ hashFiles('package-lock.json') }}-${{ hashFiles('angular.json', 'tsconfig*.json', 'src/**/*.ts', 'src/**/*.html', 'src/**/*.scss') }}
-          restore-keys: |
-            angular-${{ runner.os }}-node24-${{ hashFiles('package-lock.json') }}-
-
-      - name: Cache Playwright browser binaries
-        if: matrix.suite == 'browser'
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            playwright-${{ runner.os }}-
 
       - name: Build static site assets
         if: matrix.suite != 'worker'
