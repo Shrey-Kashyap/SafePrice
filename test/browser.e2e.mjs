@@ -663,6 +663,9 @@ test('advanced settings are drafted, validated, saved and reflected in review',a
  await page.locator('#catalog').setInputFiles(file('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Test shirt,Size,S,001,10.00\n'));
  await page.locator('#supplier').setInputFiles(file('SKU,Price\n001,10.00\n'));
  await page.click('#toMap');
+ await page.locator('#threshold').fill('0');
+ assert.equal(await page.isDisabled('#scan'),true);
+ await page.locator('#threshold').fill('30');
  await page.locator('[data-dialog="advancedDialog"]').click();
  await visible(page.locator('#advancedDialog'));
  assert.equal(await page.isDisabled('#saveAdvancedSettings'),true);
