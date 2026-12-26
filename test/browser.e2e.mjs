@@ -544,6 +544,7 @@ for(const [width,height] of [[320,780],[360,800],[390,844],[768,940],[820,940],[
   await visible(page.locator('#rows'));
   assert.match(await page.locator('#rows td').first().evaluate(el=>getComputedStyle(el).fontVariantNumeric),/tabular-nums/);
   await checkWidth(page);
+  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/merchant-'+width+'.png',fullPage:true});
  }));
 }
 
