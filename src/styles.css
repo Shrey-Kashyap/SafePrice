@@ -301,3 +301,7 @@ app-root .linkedin-link:before{content:attr(data-tooltip);position:absolute;left
 app-root .linkedin-link:hover:before,app-root .linkedin-link:focus-visible:before{opacity:1;visibility:visible;transform:translate(-50%,0)}
 @media(max-width:760px){app-root .site-footer{min-height:48px;gap:10px;padding:4px 12px}app-root .linkedin-link{width:44px;height:44px;min-width:44px;min-height:44px}}
 @media(prefers-reduced-motion:reduce){app-root .linkedin-link:before{transition:none}}
+
+/* Keep the Spot the Risk card at its designed height over the shared button target size. */
+app-root .risk-scan-action{min-height:112px}
+@media(max-width:760px){app-root .risk-scan-action{min-height:92px}}

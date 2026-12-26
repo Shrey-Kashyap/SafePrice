@@ -235,6 +235,7 @@ for(const id of ['catalog','supplier']){
 }
 function readSheet(){if(!workbook)return;fileNotice.supplier='';invalidate();supplier=null;try{supplier=extractSheet(workbook.getWorksheet(Number($('sheet').value)),Number($('headerRow').value));mapping();}catch(e){event('upload_error',{kind:'supplier',code:'parse'});event('action_failed',{action:'upload_supplier',code:'parse'});fileError('supplier',e.message);preview();}update();}
 $('extract').onclick=readSheet;for(const id of ['sheet','headerRow'])$(id).onchange=()=>{invalidate();supplier=null;preview();update();};
+$('threshold').addEventListener('input',()=>renderGuidance());
 for(const id of ['sku','price','threshold','target'])$(id).addEventListener('change',()=>{event('mapping_changed',{field:id});invalidate();renderGuidance();});
 for(const id of advancedIds){$(id).addEventListener('input',()=>{advancedDraft[id]=$(id).value;renderAdvancedDraft();});$(id).addEventListener('change',()=>{advancedDraft[id]=$(id).value;renderAdvancedDraft();});}
 document.querySelector('[data-dialog="advancedDialog"]').addEventListener('click',beginAdvancedDraft);
