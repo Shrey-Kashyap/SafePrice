@@ -21,9 +21,9 @@
   </div>
   <button id="challengeOpen" class="risk-scan-action spot-risk-trigger" type="button" disabled aria-label="Spot the risk. Can you catch the risky changes?"><svg class="risk-scan-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><path class="risk-scan-corners" d="M8 23V10a2 2 0 0 1 2-2h13M41 8h13a2 2 0 0 1 2 2v13M56 41v13a2 2 0 0 1-2 2H41M23 56H10a2 2 0 0 1-2-2V41"/><g class="risk-scan-lens"><circle cx="29" cy="28" r="11"/><path d="m37 36 11 11"/></g><path class="risk-scan-line" d="M14 28h36"/></svg><span class="risk-scan-copy"><strong>Spot the risk</strong><span>Can you catch the risky changes?</span></span><svg class="risk-scan-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
  </div>
-  <div class="task-prompt" id="taskPrompt"><div><strong>Quick start</strong></div><div class="task-options" role="group" aria-label="Choose the type of update">
-   <button class="task-choice" type="button" data-task-intent="price" aria-pressed="true" disabled>Selling prices</button>
-   <button class="task-choice" type="button" data-task-intent="cost" aria-pressed="false" disabled>Supplier costs</button>
+  <div class="task-prompt" id="taskPrompt"><div><strong>Quick start</strong></div><div class="task-options" role="group" aria-label="Start an update">
+   <button class="task-choice" type="button" data-task-intent="price" aria-haspopup="dialog" aria-controls="uploadDialog" disabled>Check selling prices</button>
+   <button class="task-choice" type="button" data-task-intent="cost" aria-haspopup="dialog" aria-controls="uploadDialog" disabled>Check supplier costs</button>
   </div><button type="button" class="task-skip quiet" data-task-skip aria-label="Hide quick start">×</button></div>
  <button type="button" class="quiet" id="showQuickStart" hidden>Show quick start</button>
  <details class="guide-links"><summary>Shopify CSV guides</summary>

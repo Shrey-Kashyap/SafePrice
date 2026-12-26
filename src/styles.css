@@ -114,7 +114,7 @@ app-root #landing{
 #landing .proof-status.blocked{color:var(--danger);background:#fed1d7}
 #landing #taskPrompt{border-color:#d9d9d9;margin-top:10px;padding-top:20px}
 #landing #taskPrompt .task-options button{color:var(--ink)!important;background:white!important;border:1px solid #d5d5d5!important;font-size:13px!important}
-#landing #taskPrompt .task-options button:is(:hover,[aria-pressed=true]){border-color:#444!important;background:#f7f7f7!important}
+#landing #taskPrompt .task-options button:hover{border-color:#444!important;background:#f7f7f7!important}
 #landing #taskPrompt .task-skip,#landing .guide-links summary{color:#505050!important}
 #landing .guide-links{margin-top:-18px}
 #landing .guide-link-grid a{border-color:var(--line);color:#404040;background:white}
@@ -190,6 +190,9 @@ app-root .sample-icon svg{width:22px;height:22px}
 #uploadResume{padding:32px 20px;text-align:center}
 #uploadResume h2{font-size:20px;margin:0}
 #uploadResume p{margin:6px auto 14px}
+#uploadResume .upload-resume-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin-top:18px}
+#uploadResume .upload-resume-actions button{min-height:44px}
+#uploadResume .upload-resume-actions #resumeUpload{min-width:156px}
 #workbench #uploadStage .section-title{display:none}
 #workbench .file-help{margin:14px 0 4px}
 #workbench #filePrivacy summary,#workbench .file-help summary{min-height:44px;line-height:44px}
@@ -235,7 +238,6 @@ app-root .sample-icon svg{width:22px;height:22px}
  #workbench .workspace-head{padding:12px}
  #workbench .workspace-head h2{font-size:21px}
  #workbench .workspace-head{gap:6px}
- #workbench .workspace-head:has(#workspaceDemo:not([hidden])) .workspace-actions{flex-wrap:nowrap}
  #workbench .workspace-actions button{padding-inline:8px}
  #workbench .workspace-head #progressLabel{white-space:nowrap}
  #workbench .stepper{padding:0 4px}
@@ -531,8 +533,7 @@ app-root .landing .spot-risk-trigger .risk-scan-line {
   .landing .spot-risk-trigger .risk-scan-line { animation: none; }
 }
 
-#landing #taskPrompt .task-options{grid-template-columns:repeat(2,minmax(0,1fr));max-width:340px}
-#landing #taskPrompt .task-choice[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--brand);color:var(--ink)!important}
+#landing #taskPrompt .task-options{grid-template-columns:repeat(2,minmax(0,1fr));max-width:400px}
 #landing #showQuickStart{grid-column:1/-1;justify-self:start;min-height:44px}
 #landing .guide-link-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
 #landing .guide-link-grid a{display:grid;grid-template-rows:auto 1fr auto;align-items:start;padding:18px;font-weight:400;line-height:1.5}

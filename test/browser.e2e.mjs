@@ -90,19 +90,16 @@ browserTest('desktop: focused workspace tabs, keyboard navigation, dialogs and f
 browserTest('mobile landing: optional task prompt fits a narrow viewport',async()=>withPage(320,780,async page=>{
  await gotoReady(page);await visible(page.locator('#taskPrompt'));await checkWidth(page);
  for(const selector of ['[data-task-intent="price"]','[data-task-intent="cost"]','[data-task-skip]']){const box=await page.locator(selector).boundingBox();assert.ok(box.height>=44,selector+' target height '+box.height);}
- await page.locator('[data-task-intent="cost"]').click();assert.equal(await page.locator('#target').inputValue(),'cost');
- await hidden(page.locator('#uploadDialog'));
- await page.locator('[data-task-skip]').click();
+ await page.locator('[data-task-skip]').click();await hidden(page.locator('#taskPrompt'));
  await page.locator('#showQuickStart').click();
- assert.equal(await page.locator('[data-task-intent="cost"]').getAttribute('aria-pressed'),'true');
- await page.locator('#startCheck').click();
+ await visible(page.locator('#taskPrompt'));
+ await page.locator('[data-task-intent="cost"]').click();
  await visible(page.locator('#uploadDialog'));await visible(page.locator('#uploadStage'));await checkWidth(page);
+ assert.equal(await page.locator('#target').inputValue(),'cost');
 }));
 for(const [intent,target] of [['price','price'],['cost','cost']]){
- browserTest('task chooser: '+intent+' configures the next upload',async()=>withPage(390,844,async page=>{
+ browserTest('task chooser: '+intent+' opens the configured upload directly',async()=>withPage(390,844,async page=>{
   await gotoReady(page);await page.locator('[data-task-intent="'+intent+'"]').click();
-  await hidden(page.locator('#uploadDialog'));
-  await page.locator('#startCheck').click();
   await visible(page.locator('#uploadDialog'));assert.equal(await page.locator('#target').inputValue(),target);
   assert.match(await page.locator('#uploadDialogTitle').textContent(),/Your files/);
  }));
@@ -114,7 +111,8 @@ browserTest('quick start dismissal survives reload and cost samples stay separat
  await hidden(page.locator('#taskPrompt'));
  await page.locator('#showQuickStart').click();
  await page.locator('[data-task-intent="cost"]').click();
- await page.locator('#demo').click();
+ await visible(page.locator('#uploadDialog'));
+ await page.keyboard.press('Escape');await page.locator('#workspaceDemo').click();
  await visible(page.locator('#report'));
  assert.equal(await page.locator('#fileSource').textContent(),'Sample');
  assert.equal(await page.locator('#target').inputValue(),'cost');
@@ -122,6 +120,30 @@ browserTest('quick start dismissal survives reload and cost samples stay separat
  await visible(page.locator('#uploadDialog'));
  assert.equal(await page.locator('#fileSource').textContent(),'Your files');
  await hidden(page.locator('#report'));
+ assert.equal(await page.locator('#target').inputValue(),'cost');
+ await page.keyboard.press('Escape');await page.locator('#workspaceDemo').click();
+ await visible(page.locator('#report'));
+ assert.equal(await page.locator('#target').inputValue(),'cost');
+ assert.equal(await page.locator('#fileSource').textContent(),'Sample');
+}));
+browserTest('switching the quick start target protects a completed review and keeps the files',async()=>withPage(820,940,async page=>{
+ await gotoReady(page);
+ await page.locator('#startCheck').click();
+ const {sample}=await import('../public/samples.js');const fixture=sample('cost');
+ await page.locator('#catalog').setInputFiles({name:'catalogue.csv',mimeType:'text/csv',buffer:Buffer.from(fixture.catalogue)});
+ await page.locator('#supplier').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from(fixture.supplier)});
+ await page.locator('#toMap').click();await page.locator('#scan').click();await visible(page.locator('#report'));
+ await page.locator('.brand').click();await visible(page.locator('#landing'));
+ await page.locator('[data-task-intent="cost"]').click();await visible(page.locator('#confirmDialog'));
+ await page.locator('#confirmDialog [data-close]').filter({hasText:'Cancel'}).click();await hidden(page.locator('#confirmDialog'));
+ assert.equal(await page.locator('#target').inputValue(),'price');
+ assert.ok(await page.locator('[data-step="3"]').isEnabled());
+ await page.locator('[data-task-intent="cost"]').click();await visible(page.locator('#confirmDialog'));
+ await page.locator('#confirmAction').click();await visible(page.locator('#uploadDialog'));
+ assert.equal(await page.locator('#target').inputValue(),'cost');
+ await visible(page.locator('#catalogState.loaded'));await visible(page.locator('#supplierState.loaded'));
+ assert.ok(await page.locator('[data-step="3"]').isDisabled());
+ await page.locator('#toMap').click();await visible(page.locator('#mapStage'));
  assert.equal(await page.locator('#target').inputValue(),'cost');
 }));
 browserTest('navigation opens the quick guide',async()=>withPage(390,844,async page=>{
@@ -132,7 +154,10 @@ browserTest('primary upload action and secondary replace-files action open the u
  await gotoReady(page);await page.locator('#analyticsDecline').click();
  await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));await visible(page.locator('#catalog'));
  await page.locator('[data-upload-close]').click();await hidden(page.locator('#uploadDialog'));
- await page.locator('#openUploadDialog').click();await visible(page.locator('#uploadDialog'));
+ await hidden(page.locator('#openUploadDialog'));await visible(page.locator('#uploadResume #resumeUpload'));
+ await visible(page.locator('#uploadResume #workspaceDemo'));await hidden(page.locator('#resumeFiles'));
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'resumeUpload');
+ await page.locator('#resumeUpload').click();await visible(page.locator('#uploadDialog'));
  await page.locator('[data-upload-close]').click();await hidden(page.locator('#uploadDialog'));
  await page.locator('[data-step="1"]').click();await visible(page.locator('#uploadDialog'));
  const catalogue='Handle,Title,Variant SKU,Variant Price\nitem-one,Test item,001,10.00\n';
@@ -144,6 +169,10 @@ browserTest('primary upload action and secondary replace-files action open the u
  await enabled(page.locator('#toMap'));
  assert.match(await page.locator('#catalogState').textContent(),/row/);
  await page.locator('#toMap').click();await hidden(page.locator('#uploadDialog'));await visible(page.locator('#mapStage'));
+ await visible(page.locator('#openUploadDialog'));assert.equal(await page.locator('#openUploadDialog').innerText(),'Replace files');
+ assert.ok(await page.locator('#openUploadDialog').evaluate(el=>el.classList.contains('secondary')));
+ await page.locator('#openUploadDialog').click();await visible(page.locator('#uploadDialog'));
+ await page.keyboard.press('Escape');await visible(page.locator('#mapStage'));
 }));
 browserTest('upload cards accept dropped CSV files and show completion state',async()=>withPage(390,844,async page=>{
  await gotoReady(page);await page.locator('#analyticsDecline').click();await page.locator('#startCheck').click();
@@ -450,6 +479,15 @@ browserTest('capture desktop and mobile UI previews for pull request review',asy
    await page.evaluate(()=>document.fonts.ready);
    await page.screenshot({path:'artifacts/safeprice-'+name+'.png',fullPage:true});
    await page.locator('footer').screenshot({path:'artifacts/safeprice-'+name+'-footer.png'});
+   await page.locator('#analyticsDecline').click();
+   await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));
+   await page.keyboard.press('Escape');await visible(page.locator('#resumeUpload'));await hidden(page.locator('#openUploadDialog'));
+   await page.screenshot({path:'artifacts/safeprice-'+name+'-upload.png',fullPage:true});
+   await page.locator('#resumeUpload').click();await visible(page.locator('#uploadDialog'));
+   await page.locator('#catalog').setInputFiles({name:'catalogue.csv',mimeType:'text/csv',buffer:Buffer.from('Handle,Title,Variant SKU,Variant Price\nitem-one,Test item,001,10.00\n')});
+   await visible(page.locator('#catalogState.loaded'));
+   await page.keyboard.press('Escape');await visible(page.locator('#resumeUpload'));
+   await page.screenshot({path:'artifacts/safeprice-'+name+'-upload-partial.png',fullPage:true});
   });
  }
 });
@@ -673,11 +711,16 @@ browserTest('closed upload resumes both files and login preserves a quota-limite
  await visible(page.locator('#catalogState.loaded'));
  await page.keyboard.press('Escape');
  assert.match(await page.innerText('#resumeHint'),/supplier/);
- await page.click('#openUploadDialog');
+ await hidden(page.locator('#openUploadDialog'));await hidden(page.locator('#workspaceDemo'));
+ assert.equal(await page.locator('#resumeUpload').innerText(),'Add supplier file');
+ await page.click('#resumeUpload');
  assert.equal(await page.evaluate(()=>document.activeElement.id),'supplier');
  await page.locator('#supplier').setInputFiles(csv('SKU,Price\n001,11.00\n'));
  await visible(page.locator('#supplierState.loaded'));
- await page.keyboard.press('Escape');await page.click('#resumeFiles');
+ await page.keyboard.press('Escape');
+ await hidden(page.locator('#resumeUpload'));await visible(page.locator('#resumeFiles'));await visible(page.locator('#openUploadDialog'));
+ assert.equal(await page.locator('#openUploadDialog').innerText(),'Change files');
+ await page.click('#resumeFiles');
  await page.click('#scan');await page.click('#toExport');
  await page.locator('#freshFile').setInputFiles(file);
  await visible(page.locator('#exportFootprint'));await page.check('#confirm');
