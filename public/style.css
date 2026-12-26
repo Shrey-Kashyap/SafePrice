@@ -516,7 +516,7 @@ button:not(:disabled):active{transform:translateY(0) scale(.985)}
 /* Accessible commerce palette and decisive CTA hierarchy. */
 :root{--ink:#172a24;--muted:#52645b;--brand:#145b43;--brand-dark:#0d4634;--brand-soft:#e5efe8;--line:#d9dfd5;--surface:#fffefa;--canvas:#f3f1e8;--warning:#9a4b1e;--danger:#a83235;--paper:#f7f5ec;color:var(--ink);background:var(--canvas)}
 body{color:var(--ink);background:var(--canvas)}.app-header,footer{background:#fffefa}
-button:not(.secondary):not(.quiet):not(.icon-button){color:#fff}
+button:not(.secondary):not(.quiet):not(.icon-button):not(.spot-risk-trigger){color:#fff}
 button:not(:disabled):focus-visible,.primary:focus-visible,.secondary:focus-visible{outline:3px solid #2878a8;outline-offset:3px}
 .secondary,#headerSignIn,#signIn{background:#fffefa;color:#172a24;border-color:#cbd5c9}
 .secondary:not(:disabled):hover,#headerSignIn:hover,#signIn:hover{background:#eaf0e8;color:#104c38;border-color:#aebfac}
@@ -565,12 +565,12 @@ button:not(:disabled):focus-visible,.primary:focus-visible,.secondary:focus-visi
 
 
 /* Consistent, accessible action contrast across the workspace. */
-button:not(.secondary):not(.quiet):not(.icon-button):not(.stepper button):not(.review-filter-card):not(.task-options button):not(.survey-options button):not(.readiness-open) {
+button:not(.secondary):not(.quiet):not(.icon-button):not(.spot-risk-trigger):not(.stepper button):not(.review-filter-card):not(.task-options button):not(.survey-options button):not(.readiness-open) {
   background:var(--brand);
   color:#fff;
   border-color:var(--brand);
 }
-button:not(.secondary):not(.quiet):not(.icon-button):not(.stepper button):not(.review-filter-card):not(.task-options button):not(.survey-options button):not(.readiness-open):not(:disabled):hover {
+button:not(.secondary):not(.quiet):not(.icon-button):not(.spot-risk-trigger):not(.stepper button):not(.review-filter-card):not(.task-options button):not(.survey-options button):not(.readiness-open):not(:disabled):hover {
   background:var(--brand-dark);
   border-color:var(--brand-dark);
   color:#fff;
@@ -636,10 +636,10 @@ button,.primary,.secondary,#headerSignIn,#signIn{
   font-weight:680;
   transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease;
 }
-button:not(.secondary):not(.quiet):not(.icon-button):not(.stepper button):not(.review-filter-card):not(.task-options button):not(.survey-options button):not(.readiness-open){
+button:not(.secondary):not(.quiet):not(.icon-button):not(.spot-risk-trigger):not(.stepper button):not(.review-filter-card):not(.task-options button):not(.survey-options button):not(.readiness-open){
   color:#fff;background:var(--brand);border:1px solid var(--brand);
 }
-button:not(:disabled):not(.secondary):not(.quiet):not(.icon-button):not(.stepper button):not(.review-filter-card):not(.task-options button):not(.survey-options button):not(.readiness-open):hover{
+button:not(:disabled):not(.secondary):not(.quiet):not(.icon-button):not(.spot-risk-trigger):not(.stepper button):not(.review-filter-card):not(.task-options button):not(.survey-options button):not(.readiness-open):hover{
   color:#fff;background:var(--brand-dark);border-color:var(--brand-dark);box-shadow:0 2px 7px rgba(13,70,52,.14);transform:translateY(-1px);
 }
 .secondary,#headerSignIn,#signIn{
