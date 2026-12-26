@@ -302,15 +302,39 @@ app-root a:focus-visible {
  outline-offset:2px;
 }
 app-root :is(.secondary,#signIn,.task-options .task-choice,.option-button).destructive,
-app-root :is(.secondary,#signIn,.task-options .task-choice,.option-button)[data-variant="destructive"] {
+app-root :is(.secondary,#signIn,.task-options .task-choice,.option-button)[data-variant="destructive"],
+app-root button.quiet.destructive,
+app-root button.destructive:not(.secondary):not(.quiet) {
  background:var(--danger);
  border-color:var(--danger);
  color:#fff;
 }
 app-root :is(.secondary,#signIn,.task-options .task-choice,.option-button).destructive:hover,
-app-root :is(.secondary,#signIn,.task-options .task-choice,.option-button)[data-variant="destructive"]:hover {
+app-root :is(.secondary,#signIn,.task-options .task-choice,.option-button)[data-variant="destructive"]:hover,
+app-root button.quiet.destructive:hover,
+app-root button.destructive:not(.secondary):not(.quiet):hover {
  background:#700b1b;
  border-color:#700b1b;
+}
+app-root button.quiet.destructive {
+ background:transparent;
+ border-color:transparent;
+ color:var(--danger);
+}
+app-root button.quiet.destructive:hover {
+ background:#fff1f1;
+ border-color:transparent;
+ color:#700b1b;
+}
+app-root :is(.secondary,#signIn,.task-options .task-choice,.option-button).destructive {
+ background:#fff;
+ border-color:#d7a5ae;
+ color:var(--danger);
+}
+app-root :is(.secondary,#signIn,.task-options .task-choice,.option-button).destructive:hover {
+ background:#fff4f4;
+ border-color:var(--danger);
+ color:#700b1b;
 }
 app-root .notice {
  border-radius:var(--control-radius);
