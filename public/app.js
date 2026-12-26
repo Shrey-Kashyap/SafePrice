@@ -174,6 +174,14 @@ async function loadDemo(key='risks'){
  $('priceMode').value=fixture.priceMode;$('target').value=fixture.target;$('markup').value=fixture.markup;
  $('catalog').value='';$('supplier').value='';catalog=parseCSV(fixture.catalogue);supplier=parseCSV(fixture.supplier);mapping();update();run();
 }
+document.querySelectorAll('.task-flip-toggle').forEach(button=>button.addEventListener('click',()=>{
+ const card=button.closest('.task-card');
+ const flipped=card.classList.toggle('is-flipped');
+ button.setAttribute('aria-expanded',String(flipped));
+ const back=card.querySelector('.task-card-back');
+ if(back)back.setAttribute('aria-hidden',String(!flipped));
+ button.setAttribute('aria-label',(flipped?'Show front of ':'Show details for ')+(card.classList.contains('task-card-price')?'selling prices':card.classList.contains('task-card-cost')?'product costs':'still deciding'));
+}));
 document.querySelectorAll('[data-task-intent]').forEach(button=>button.addEventListener('click',()=>{taskIntent=button.dataset.taskIntent;$('target').value=taskIntent==='cost'?'cost':'price';document.querySelectorAll('[data-task-intent]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));event('task_intent',{intent:taskIntent});renderGuidance();}));
 document.querySelector('[data-task-skip]').addEventListener('click',()=>{$('taskPrompt').hidden=true;taskIntent=null;});
 function startReal(){event('landing_upload_click');landingStarted=true;showStep(1);openUploadDialog();}
