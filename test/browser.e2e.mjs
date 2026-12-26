@@ -359,9 +359,13 @@ test('phone review shows each result without sideways scrolling',async()=>withPa
  for(const cell of await page.locator('#rows tr td:nth-child(6)').all()){const box=await cell.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=361,JSON.stringify(box));}
 }));
 
-test('footer links to the SafePrice LinkedIn page',async()=>withPage(390,844,async page=>{
- await page.goto(base);const link=page.locator('footer').getByRole('link',{name:'LinkedIn'});await visible(link);
- assert.equal(await link.getAttribute('href'),'https://www.linkedin.com/company/safeprice-retailops');await checkWidth(page);
+test('footer is a single dynamic copyright line',async()=>withPage(390,844,async page=>{
+ await page.goto(base);
+ const footer=page.locator('footer');
+ assert.equal(await footer.locator('a').count(),0);
+ assert.equal(await footer.innerText(),'© '+new Date().getFullYear()+' SafePrice');
+ assert.equal(await footer.locator('#currentYear').innerText(),String(new Date().getFullYear()));
+ await checkWidth(page);
 }));
 
 test('mapping confirmation shows selected raw values and updates when mapping changes',async()=>withPage(390,844,async page=>{
