@@ -796,6 +796,7 @@ button:not(:disabled):active{transform:translateY(0) scale(.99)}
 #feedback input:focus-visible,#feedback select:focus-visible,#feedback textarea:focus-visible{outline:3px solid #9bcbb4;outline-offset:1px;border-color:#087f5b}
 #feedback textarea{resize:vertical;min-height:104px}
 #feedbackStatus,#advancedSaveStatus{min-height:1.3em;font-size:.84rem}
+.active-settings-summary{margin:8px 0 14px;padding:8px 10px;border-left:3px solid #087f5b;border-radius:0 6px 6px 0;background:#f5faf7;font-size:.8rem}
 #advancedValidation{color:#b42318;font-size:.82rem;min-height:1.2em}
 #advancedDialog .dialog-actions{position:sticky;bottom:-22px;padding:12px 0 0;background:var(--surface)}
 #advancedDialog .dialog-actions button{min-width:112px}
