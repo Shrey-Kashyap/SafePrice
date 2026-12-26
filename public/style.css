@@ -1003,3 +1003,9 @@ sp-footer footer{color:#495a54}
 }
 
 #logoutError{margin:0;padding:12px 16px;background:#fff4f4;color:#8e0b21;text-align:center}
+/* Keep standalone help articles within narrow viewports while preserving the table's own scroll area. */
+.guide-page{max-width:100%;overflow-x:clip}
+.guide-page .guide-header,.guide-page .guide-main,.guide-page .guide-article,.guide-page .guide-invitation{min-width:0;max-width:100%}
+.guide-page .guide-header>*{min-width:0}
+.guide-page .guide-article :where(h1,h2,h3,p,li,a){overflow-wrap:anywhere}
+.guide-page .guide-table{max-width:100%;min-width:0;overflow-x:auto}
