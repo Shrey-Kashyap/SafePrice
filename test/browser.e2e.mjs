@@ -103,7 +103,7 @@ browserTest('task chooser: explore workflow opens the tutorial',async()=>withPag
  await gotoReady(page);await page.locator('[data-task-intent="unsure"]').click();
  await visible(page.locator('#view-tutorial'));await hidden(page.locator('#uploadDialog'));
 }));
-browserTest('upload dialog opens from the primary action and header button, closes accessibly, and continues after valid files',async()=>withPage(390,844,async page=>{
+browserTest('primary upload action and secondary replace-files action open the upload dialog accessibly',async()=>withPage(390,844,async page=>{
  await gotoReady(page);await page.locator('#analyticsDecline').click();
  await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));await visible(page.locator('#catalog'));
  await page.locator('[data-upload-close]').click();await hidden(page.locator('#uploadDialog'));
