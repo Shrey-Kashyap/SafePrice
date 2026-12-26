@@ -256,27 +256,30 @@ browserTest('landing flag off: no promise of unlimited free exports; declined an
  assert.equal(events.length,0);
 }));
 
-browserTest('Spot the Risk landing action is prominent, accessible and opens the existing challenge',async()=>withPage(390,844,async page=>{
- await page.goto(base);
- const action=page.locator('#challengeOpen');
- await visible(action);
- assert.equal((await action.innerText()).replace(/\\s+/g,' ').trim(),'Spot the risk Can you catch the risky changes?');
- assert.ok((await action.boundingBox()).height>=88);
- assert.ok(await action.locator('.risk-scan-icon').count()===1);
- assert.equal(await action.evaluate(el=>el.matches('button')),true);
- await action.focus();
- assert.ok(await action.evaluate(el=>el.matches(':focus-visible')));
- assert.ok(parseFloat(await action.evaluate(el=>getComputedStyle(el).outlineWidth))>=2);
- await action.press('Enter');
- await visible(page.locator('#challengeDialog'));
- assert.equal(await page.locator('#challengeProgress').textContent(),'Check 1 of 3');
- await page.keyboard.press('Escape');
- await hidden(page.locator('#challengeDialog'));
- await page.emulateMedia({reducedMotion:'reduce'});
- assert.equal(await page.locator('.risk-scan-lens').evaluate(el=>getComputedStyle(el).animationName),'none');
- assert.equal(await page.locator('.risk-scan-line').evaluate(el=>getComputedStyle(el).animationName),'none');
- await checkWidth(page);
-}));
+for(const [width,height] of [[390,844],[1440,1000]]){
+ browserTest('Spot the Risk landing action is prominent and accessible at '+width+'px',async()=>withPage(width,height,async page=>{
+  await page.goto(base);
+  const action=page.locator('#challengeOpen');
+  await visible(action);
+  assert.equal((await action.innerText()).replace(/\\s+/g,' ').trim(),'Spot the risk Can you catch the risky changes?');
+  const box=await action.boundingBox();
+  assert.ok(box && box.height>=(width<760?88:100));
+  assert.equal(await action.locator('.risk-scan-icon').count(),1);
+  assert.equal(await action.evaluate(el=>el.matches('button')),true);
+  await action.focus();
+  assert.ok(await action.evaluate(el=>el.matches(':focus-visible')));
+  assert.ok(parseFloat(await action.evaluate(el=>getComputedStyle(el).outlineWidth))>=2);
+  await action.press('Enter');
+  await visible(page.locator('#challengeDialog'));
+  assert.equal(await page.locator('#challengeProgress').textContent(),'Check 1 of 3');
+  await page.keyboard.press('Escape');
+  await hidden(page.locator('#challengeDialog'));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await page.locator('.risk-scan-lens').evaluate(el=>getComputedStyle(el).animationName),'none');
+  assert.equal(await page.locator('.risk-scan-line').evaluate(el=>getComputedStyle(el).animationName),'none');
+  await checkWidth(page);
+ }));
+}
 
 browserTest('mobile risk challenge: skip, reveal, back, completion, sample-only events, and return to real upload',async()=>withPage(320,820,async page=>{
  const events=[];page.on('request',r=>{if(r.url().endsWith('/api/insights/events'))events.push(r.postDataJSON());});
