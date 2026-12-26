@@ -146,8 +146,10 @@ async function refreshAccount(reload=false){try{const bootstrap=!reload&&window.
 const loadVersion={catalog:0,supplier:0};
 const advancedIds=['priceMode','markup','locale','currency'];
 const advancedDefaults={priceMode:'retail',markup:'25',locale:'plain',currency:''};
+const advancedSettingsKey='safeprice.price-settings.v1';
 let savedAdvanced={...advancedDefaults},advancedDraft={...advancedDefaults};
 function readAdvanced(){return Object.fromEntries(advancedIds.map(id=>[id,$(id).value]));}
+function persistedAdvanced(){try{const value=JSON.parse(localStorage.getItem(advancedSettingsKey)||'null');return advancedValid(value)?{...value}: {...advancedDefaults};}catch{return {...advancedDefaults};}}
 function writeAdvanced(values){for(const id of advancedIds)$(id).value=values[id];}
 function advancedValid(values){return ['retail','cost'].includes(values.priceMode)&&['plain','us','eu'].includes(values.locale)&&['','
 function renderGuidance(){
@@ -225,6 +227,7 @@ $('saveAdvancedSettings').addEventListener('click',()=>{
  if(!advancedValid(next)){advancedDraft=next;renderAdvancedDraft();return;}
  const changed=advancedIds.some(id=>String(next[id])!==String(savedAdvanced[id]));
  if(!changed)return;
+ try{localStorage.setItem(advancedSettingsKey,JSON.stringify(next));}catch{$('advancedSaveStatus').textContent='Could not save settings in this browser. Your changes are still here.';return;}
  savedAdvanced={...next};advancedDraft={...next};
  $('advancedSaveStatus').textContent='Settings saved for this workspace.';
  $('message').textContent='Advanced price settings saved.';
@@ -507,7 +510,7 @@ function renderAdvancedDraft(){
 function beginAdvancedDraft(){savedAdvanced=readAdvanced();advancedDraft={...savedAdvanced};$('advancedSaveStatus').textContent='';renderAdvancedDraft();}
 function discardAdvancedDraft(){advancedDraft={...savedAdvanced};writeAdvanced(savedAdvanced);$('advancedSaveStatus').textContent='';renderAdvancedDraft();}
 function closeAdvanced(){if(advancedChanged()&&!window.confirm('Discard unsaved price settings?'))return;discardAdvancedDraft();$('advancedDialog').close();}
-function resetPriceSettings(){for(const [id,value] of Object.entries({...advancedDefaults,target:'price',threshold:'30'}))$(id).value=value;savedAdvanced={...advancedDefaults};advancedDraft={...advancedDefaults};renderAdvancedDraft();}
+function resetPriceSettings(){const values=persistedAdvanced();for(const [id,value] of Object.entries({...values,target:'price',threshold:'30'}))$(id).value=value;savedAdvanced={...values};advancedDraft={...values};renderAdvancedDraft();}
 function renderGuidance(){
  const validTarget=['price','cost'].includes($('target').value);
  const validMapping=$('sku').value!==''&&$('price').value!==''&&$('sku').value!==$('price').value&&validTarget;
