@@ -59,7 +59,7 @@ These are proposed milestones. Each one needs merchant testing before release.
 | Then | Repeat a supplier update with confidence | Detect a changed header or currency before reusing a mapping |
 | Later | Check what Shopify actually applied | Compare a new export with the approved changes and isolate discrepancies |
 
-[Product decisions, alternatives and pilot plan](docs/product-and-launch.md)
+[Product decisions, alternatives and self-service launch plan](docs/product-and-launch.md)
 
 ## Run locally
 
