@@ -371,7 +371,7 @@ test('footer keeps dynamic copyright and accessible LinkedIn company link',async
  assert.equal(await linkedin.getAttribute('rel'),'noopener noreferrer');
  assert.equal(await linkedin.getAttribute('aria-label'),'Follow SafePrice on LinkedIn');
  assert.equal(await linkedin.getAttribute('data-tooltip'),'Follow SafePrice on LinkedIn');
- await linkedin.focus();
+ await linkedin.evaluate(el=>el.focus({focusVisible:true}));
  assert.equal(await linkedin.evaluate(el=>getComputedStyle(el).outlineStyle!=='none'),true);
  await checkWidth(page);
 }));
