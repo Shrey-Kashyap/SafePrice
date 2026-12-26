@@ -460,3 +460,50 @@ test('real workflow: retry in dialog, optional metrics and recovery invalidation
  assert.doesNotMatch(JSON.stringify(events),/PrivateSKU|SecretProduct|private-supplier|17\.78|18\.02/);
  await checkWidth(page);
 }));
+
+test('short workflow reveals secondary controls only when relevant',async()=>withPage(390,844,async page=>{
+ await page.goto(base);
+ await visible(page.locator('#analyticsChoice'));
+ await hidden(page.locator('#landing .guide-link-grid'));
+ await page.locator('#landing .guide-links summary').press('Enter');
+ await visible(page.locator('#landing .guide-link-grid'));
+ await page.getByRole('tab',{name:'Pricing'}).click();
+ await hidden(page.locator('.future-plan').first());
+ await page.locator('.planned-options summary').click();
+ await visible(page.locator('.future-plan').first());
+ await page.getByRole('tab',{name:'Workspace'}).click();
+ await page.click('#demo');await visible(page.locator('#report'));
+ await hidden(page.locator('#pagination'));
+ await hidden(page.locator('#clearReviewFilters'));
+ await page.fill('#skuSearch','missing');
+ await visible(page.locator('#clearReviewFilters'));
+ assert.match(await page.innerText('#pageInfo'),/No matching records/);
+ await page.click('#clearReviewFilters');
+ assert.equal(await page.locator('#rows tr').count(),5);
+ await page.click('#toExport');
+ await hidden(page.locator('#rollback'));
+ await hidden(page.locator('#downloadManifest'));
+ assert.match(await page.innerText('#sampleContext'),/Never import/);
+ await page.check('#confirm');
+ const download=page.waitForEvent('download');
+ await page.click('#download');await download;
+ await visible(page.locator('#rollback'));
+ await hidden(page.locator('#downloadManifest'));
+ await checkWidth(page);
+}));
+
+test('tablet keeps row decisions and carried variants within the workspace',async()=>withPage(820,940,async page=>{
+ await page.goto(base);
+ await page.click('#demo');
+ await visible(page.locator('#rows tr').first());
+ const assertFits=async selector=>{
+  const region=page.locator(selector);
+  assert.ok(await region.evaluate(el=>el.scrollWidth<=el.clientWidth+1),selector);
+ };
+ await assertFits('#report .review-table');
+ await page.getByRole('checkbox',{name:'Apply price for 001'}).check();
+ await page.click('#toExport');
+ await visible(page.locator('#exportFootprint'));
+ await assertFits('#exportFootprint .table-wrap');
+ assert.match(await page.innerText('#exportFootprint'),/Carried forward/);
+}));
