@@ -501,6 +501,28 @@ app-root .workspace-head #openUploadDialog[hidden]{display:none!important}
     height: 20px;
   }
 }
+/* Keep the Spot the Risk surface above legacy/global button styling.
+   The production cascade was allowing the global brand button background to
+   win, leaving the dark scanner artwork with insufficient contrast. */
+app-root .landing .spot-risk-trigger {
+  background-color: var(--surface);
+  color: var(--ink);
+}
+app-root .landing .spot-risk-trigger:hover {
+  background-color: #f7f7f3;
+  color: var(--ink);
+}
+app-root .landing .spot-risk-trigger:active {
+  background-color: #eeefe9;
+  color: var(--ink);
+}
+app-root .landing .spot-risk-trigger .risk-scan-icon {
+  color: var(--ink);
+}
+app-root .landing .spot-risk-trigger .risk-scan-line {
+  stroke: var(--ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .landing .spot-risk-trigger,
   .landing .spot-risk-trigger .risk-scan-arrow { transition: none; }
