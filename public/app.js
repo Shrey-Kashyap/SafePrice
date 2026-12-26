@@ -633,9 +633,7 @@ function run(){event('action_attempt',{action:'scan'});restoringStep=true;invali
 function render(){
   $('report').querySelector('.section-title h2').textContent=$('target').value==='cost'?'Review cost changes':'Review price changes';
   const field=$('target').value==='cost'?'cost per item':'selling price';
-  $('reviewScope').textContent=supplier.header[Number($('price').value)]+
-   ($('priceMode').value==='cost'?' + '+$('markup').value+'% markup':'')+
-   ' → '+field+' · Flag above '+$('threshold').value+'% or zero · Ready preselected';
+  $('activeSettingsSummary').textContent='Active: '+($('locale').value.toUpperCase())+' format'+($('currency').value?' · '+$('currency').value+' prefix':'')+' · '+($('priceMode').value==='cost'?'Cost + '+$('markup').value+'% markup':'Final price')+' · Flag above '+$('threshold').value+'%';
   $('exportStage').querySelector('h2').textContent='Export reviewed '+(field==='cost per item'?'costs':'selling prices');
   document.querySelector('.review-table').setAttribute('aria-label',field+' change results');
   const stats=$('stats');
