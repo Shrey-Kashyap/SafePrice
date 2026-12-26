@@ -660,8 +660,8 @@ test('advanced settings are drafted, validated, saved and reflected in review',a
  const file=body=>({name:'items.csv',mimeType:'text/csv',buffer:Buffer.from(body)});
  await page.goto(base);
  await page.click('#startCheck');
- await page.locator('#catalog').setInputFiles(file('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\\nshirt,Test shirt,Size,S,001,10.00\\n'));
- await page.locator('#supplier').setInputFiles(file('SKU,Price\\n001,10.00\\n'));
+ await page.locator('#catalog').setInputFiles(file('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Test shirt,Size,S,001,10.00\n'));
+ await page.locator('#supplier').setInputFiles(file('SKU,Price\n001,10.00\n'));
  await page.click('#toMap');
  await page.locator('[data-dialog="advancedDialog"]').click();
  await visible(page.locator('#advancedDialog'));
@@ -685,7 +685,7 @@ test('advanced settings are drafted, validated, saved and reflected in review',a
  await page.click('#scan');
  await visible(page.locator('#report'));
  assert.equal((await page.locator('#rows tr').first().locator('td').nth(3).innerText()).trim(),'14.00');
- assert.match(await page.locator('#activeSettingsSummary').innerText(),/COST \\+ 40% MARKUP/i);
+ assert.match(await page.locator('#activeSettingsSummary').innerText(),/COST \+ 40% MARKUP/i);
  await checkWidth(page);
 }));
 
@@ -693,8 +693,8 @@ test('advanced settings warn before discarding a dirty draft',async()=>withPage(
  const file=body=>({name:'items.csv',mimeType:'text/csv',buffer:Buffer.from(body)});
  await page.goto(base);
  await page.click('#startCheck');
- await page.locator('#catalog').setInputFiles(file('Handle,Title,Variant SKU,Variant Price\\nshirt,Test,001,10.00\\n'));
- await page.locator('#supplier').setInputFiles(file('SKU,Price\\n001,11.00\\n'));
+ await page.locator('#catalog').setInputFiles(file('Handle,Title,Variant SKU,Variant Price\nshirt,Test,001,10.00\n'));
+ await page.locator('#supplier').setInputFiles(file('SKU,Price\n001,11.00\n'));
  await page.click('#toMap');
  await page.locator('[data-dialog="advancedDialog"]').click();
  await page.locator('#markup').fill('33');
