@@ -51,9 +51,9 @@ app-root :is(input:not([type=checkbox]):not([type=file]),select,textarea){border
 app-root :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 
 /* Stable frame, with a single dark account bar. */
-app-root .app-header{background:#1a1a1a;border:0;min-height:72px;padding:var(--space-2) var(--space-5);gap:10px}
+app-root .app-header{background:#1a1a1a;border:0;min-height:80px;padding:6px var(--space-5);gap:10px}
 .app-header .brand{display:inline-flex;align-items:center;gap:0;color:white;line-height:0}
-.app-header .brand-logo{display:block;width:56px;height:56px;max-width:100%;object-fit:contain;position:static;clip-path:none;border-radius:0}
+.app-header .brand-logo{display:block;width:68px;height:68px;max-width:100%;object-fit:contain;position:static;clip-path:none;border-radius:0}
 .app-header .header-actions :is(.secondary,#headerSignIn){
  background:#303030;border:1px solid #545454;color:white;
  min-height:36px;font-size:13px;padding:7px 12px;box-shadow:none;
@@ -210,8 +210,8 @@ app-root .sample-icon svg{width:22px;height:22px}
 }
 @media(max-width:760px){
  app-root{--target-height:44px}
- app-root .app-header{min-height:60px;padding:6px 14px;gap:6px;flex-wrap:nowrap}
- .app-header .brand-logo{width:48px;height:48px}
+ app-root .app-header{min-height:64px;padding:4px 14px;gap:6px;flex-wrap:nowrap}
+ .app-header .brand-logo{width:56px;height:56px}
  .app-header .header-actions{gap:4px;flex-wrap:wrap}
  .app-header .header-actions :is(.secondary,#headerSignIn){padding:6px 9px;min-height:44px;font-size:12px}
  .app-header #feedbackNav{width:44px}
@@ -301,14 +301,14 @@ app-root a:focus-visible {
  outline:2px solid var(--focus);
  outline-offset:2px;
 }
-app-root :is(button,.secondary,.quiet,.upload-button,.icon-button).destructive,
-app-root button[data-variant="destructive"] {
+app-root :is(.secondary,#signIn,.task-options .task-choice,.option-button).destructive,
+app-root :is(.secondary,#signIn,.task-options .task-choice,.option-button)[data-variant="destructive"] {
  background:var(--danger);
  border-color:var(--danger);
  color:#fff;
 }
-app-root :is(button,.secondary,.quiet,.upload-button,.icon-button).destructive:hover,
-app-root button[data-variant="destructive"]:hover {
+app-root :is(.secondary,#signIn,.task-options .task-choice,.option-button).destructive:hover,
+app-root :is(.secondary,#signIn,.task-options .task-choice,.option-button)[data-variant="destructive"]:hover {
  background:#700b1b;
  border-color:#700b1b;
 }
@@ -324,7 +324,10 @@ app-root .modal {
 }
 @media(max-width:760px) {
  app-root :is(button,.secondary,.quiet,.upload-button,.icon-button),
- app-root :is(input,select,textarea) {
+ app-root :is(input:not([type=checkbox]):not([type=file]),select,textarea) {
+  min-height:var(--touch-target);
+ }
+ app-root input[type=file]::file-selector-button {
   min-height:var(--touch-target);
  }
 }
