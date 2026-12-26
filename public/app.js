@@ -87,7 +87,7 @@ function updateFileStates(){
  }
 }
 
-initializeCore().then(s=>{coreReady=!s.startsWith('Rust core unavailable');$('coreStatus').hidden=coreReady;$('coreStatus').textContent=coreReady?'':s;update();});
+const coreInitialization=initializeCore().then(s=>{coreReady=!s.startsWith('Rust core unavailable');$('coreStatus').hidden=coreReady;$('coreStatus').textContent=coreReady?'':s;update();});
 let catalog,supplier,report,approved=new Set(),page=0,demo=false,demoKey=null,riskRevealPending=false;
 let workbook=null,fresh=null,exportPair=null,rollbackCSV=null,freshVersion=0,operationManifest=null;
 const manifestHelp=$('manifestStatus').textContent;
@@ -512,5 +512,7 @@ tabs=initTabs(document.querySelector('.app-nav'),{aliases:{terms:'privacy',refun
 document.querySelectorAll('a[href="#tutorial"]:not([data-tab])').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();closeUploadDialog();tabs.select('tutorial');}));
 document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();tabs.select('workspace');landingStarted=false;showStep(1,{scroll:false});recordLanding();window.scrollTo(0,0);});
 showTutorial();
-refreshAccount();
+await Promise.all([coreInitialization,refreshAccount()]);
+window.__SAFEPRICE_WORKSPACE_READY__=true;
+document.documentElement.dataset.safepriceReady='true';
 
