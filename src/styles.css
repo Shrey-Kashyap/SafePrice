@@ -355,6 +355,7 @@ app-root .workspace-head #openUploadDialog[hidden]{display:none!important}
   gap: 16px;
   width: 100%;
   min-height: 112px;
+  flex: 0 0 112px;
   margin: 13px 0 -8px;
   padding: 17px 18px;
   border: 1px solid var(--line);
@@ -480,6 +481,7 @@ app-root .workspace-head #openUploadDialog[hidden]{display:none!important}
 @media (max-width: 760px) {
   .landing .spot-risk-trigger {
     min-height: 92px;
+    flex-basis: 92px;
     gap: 12px;
     padding: 14px;
   }
