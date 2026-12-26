@@ -343,6 +343,14 @@ test('landing actions stay disabled until the workspace script has bound them',a
  await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));
 }));
 
+test('upload dialog keeps its file fields when reopened from the review step',async()=>withPage(390,844,async page=>{
+ await page.goto(base);await page.locator('#demo').click();await visible(page.locator('#report'));
+ for(const opener of ['#openUploadDialog','[data-readiness-go="1"]','[data-step="1"]']){
+  await page.locator(opener).first().click();await visible(page.locator('#uploadDialog'));await visible(page.locator('#catalog'));await visible(page.locator('#supplier'));
+  await page.locator('#uploadDialog [data-upload-close]').click();await hidden(page.locator('#uploadDialog'));await visible(page.locator('#report'));
+ }
+}));
+
 test('mapping confirmation shows selected raw values and updates when mapping changes',async()=>withPage(390,844,async page=>{
  await page.goto(base);await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));await visible(page.locator('#uploadStage'));
  await page.locator('.file-help summary').click();await visible(page.locator('.file-help ol'));
