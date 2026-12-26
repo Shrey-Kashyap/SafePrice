@@ -90,19 +90,16 @@ browserTest('desktop: focused workspace tabs, keyboard navigation, dialogs and f
 browserTest('mobile landing: optional task prompt fits a narrow viewport',async()=>withPage(320,780,async page=>{
  await gotoReady(page);await visible(page.locator('#taskPrompt'));await checkWidth(page);
  for(const selector of ['[data-task-intent="price"]','[data-task-intent="cost"]','[data-task-skip]']){const box=await page.locator(selector).boundingBox();assert.ok(box.height>=44,selector+' target height '+box.height);}
- await page.locator('[data-task-intent="cost"]').click();assert.equal(await page.locator('#target').inputValue(),'cost');
- await hidden(page.locator('#uploadDialog'));
- await page.locator('[data-task-skip]').click();
+ await page.locator('[data-task-skip]').click();await hidden(page.locator('#taskPrompt'));
  await page.locator('#showQuickStart').click();
- assert.equal(await page.locator('[data-task-intent="cost"]').getAttribute('aria-pressed'),'true');
- await page.locator('#startCheck').click();
+ await visible(page.locator('#taskPrompt'));
+ await page.locator('[data-task-intent="cost"]').click();
  await visible(page.locator('#uploadDialog'));await visible(page.locator('#uploadStage'));await checkWidth(page);
+ assert.equal(await page.locator('#target').inputValue(),'cost');
 }));
 for(const [intent,target] of [['price','price'],['cost','cost']]){
- browserTest('task chooser: '+intent+' configures the next upload',async()=>withPage(390,844,async page=>{
+ browserTest('task chooser: '+intent+' opens the configured upload directly',async()=>withPage(390,844,async page=>{
   await gotoReady(page);await page.locator('[data-task-intent="'+intent+'"]').click();
-  await hidden(page.locator('#uploadDialog'));
-  await page.locator('#startCheck').click();
   await visible(page.locator('#uploadDialog'));assert.equal(await page.locator('#target').inputValue(),target);
   assert.match(await page.locator('#uploadDialogTitle').textContent(),/Your files/);
  }));
@@ -114,7 +111,8 @@ browserTest('quick start dismissal survives reload and cost samples stay separat
  await hidden(page.locator('#taskPrompt'));
  await page.locator('#showQuickStart').click();
  await page.locator('[data-task-intent="cost"]').click();
- await page.locator('#demo').click();
+ await visible(page.locator('#uploadDialog'));
+ await page.keyboard.press('Escape');await page.locator('#workspaceDemo').click();
  await visible(page.locator('#report'));
  assert.equal(await page.locator('#fileSource').textContent(),'Sample');
  assert.equal(await page.locator('#target').inputValue(),'cost');
@@ -127,6 +125,26 @@ browserTest('quick start dismissal survives reload and cost samples stay separat
  await visible(page.locator('#report'));
  assert.equal(await page.locator('#target').inputValue(),'cost');
  assert.equal(await page.locator('#fileSource').textContent(),'Sample');
+}));
+browserTest('switching the quick start target protects a completed review and keeps the files',async()=>withPage(820,940,async page=>{
+ await gotoReady(page);
+ await page.locator('#startCheck').click();
+ const {sample}=await import('../public/samples.js');const fixture=sample('cost');
+ await page.locator('#catalog').setInputFiles({name:'catalogue.csv',mimeType:'text/csv',buffer:Buffer.from(fixture.catalogue)});
+ await page.locator('#supplier').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from(fixture.supplier)});
+ await page.locator('#toMap').click();await page.locator('#scan').click();await visible(page.locator('#report'));
+ await page.locator('.brand').click();await visible(page.locator('#landing'));
+ await page.locator('[data-task-intent="cost"]').click();await visible(page.locator('#confirmDialog'));
+ await page.locator('#confirmDialog [data-close]').filter({hasText:'Cancel'}).click();await hidden(page.locator('#confirmDialog'));
+ assert.equal(await page.locator('#target').inputValue(),'price');
+ assert.ok(await page.locator('[data-step="3"]').isEnabled());
+ await page.locator('[data-task-intent="cost"]').click();await visible(page.locator('#confirmDialog'));
+ await page.locator('#confirmAction').click();await visible(page.locator('#uploadDialog'));
+ assert.equal(await page.locator('#target').inputValue(),'cost');
+ await visible(page.locator('#catalogState.loaded'));await visible(page.locator('#supplierState.loaded'));
+ assert.ok(await page.locator('[data-step="3"]').isDisabled());
+ await page.locator('#toMap').click();await visible(page.locator('#mapStage'));
+ assert.equal(await page.locator('#target').inputValue(),'cost');
 }));
 browserTest('navigation opens the quick guide',async()=>withPage(390,844,async page=>{
  await gotoReady(page);await page.locator('#nav-tutorial').click();

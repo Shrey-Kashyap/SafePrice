@@ -39,11 +39,6 @@ let coreReady=false;
 let currentStep=1, landingStarted=false;
 let navKey='1|false',restoringStep=false;
 let taskIntent='price';
-function syncPreset(){
- for(const button of document.querySelectorAll('[data-task-intent]')){
-  button.setAttribute('aria-pressed',String(button.dataset.taskIntent===taskIntent));
- }
-}
 const stages=['uploadStage','mapStage','report','exportStage'];
 $('uploadDialog').addEventListener('close',()=>{
  $('uploadStage').hidden=currentStep!==1;
@@ -218,7 +213,7 @@ function renderGuidance(){
 
  if(demo&&demoKey)$('sampleName').textContent=sample(demoKey).name;
  const costs=$('target').value==='cost';
- if(!demo&&validTarget){taskIntent=$('target').value;syncPreset();}
+ if(!demo&&validTarget)taskIntent=$('target').value;
  $('workspaceTitle').textContent=costs?'Cost update':'Price update';
  $('fileSource').textContent=demo?'Sample':'Your files';
  $('uploadDialogTitle').textContent=demo?'Sample · Choosing a file clears both sample files':'Your files · '+(costs?'Supplier costs':'Selling prices');
@@ -290,22 +285,26 @@ async function loadDemo(key='risks'){
 }
 for(const button of document.querySelectorAll('[data-task-intent]')){
  button.disabled=false;
- button.addEventListener('click',()=>{
-  taskIntent=button.dataset.taskIntent;
-  syncPreset();
+ button.addEventListener('click',async()=>{
+  const intent=button.dataset.taskIntent;
+  if(!demo&&report&&$('target').value!==intent){
+   const field=intent==='cost'?'supplier costs':'selling prices';
+   if(!await confirmDialog($('confirmDialog'),'Switch to '+field+'? Your uploaded files will be kept. The current review and export selection will be cleared.','Switch update type'))return;
+  }
+  taskIntent=intent;
   event('task_intent',{intent:taskIntent});
-  // Keep the active practice report intact until the merchant chooses a new workflow.
   if(!demo&&$('target').value!==taskIntent){
    $('target').value=taskIntent;
    invalidate();
   }
+  startReal();
  });
 }
 function setQuickStartHidden(hidden,moveFocus=false){
  $('taskPrompt').hidden=hidden;
  $('showQuickStart').hidden=!hidden;
  if(moveFocus){
-  const target=hidden?$('showQuickStart'):$('taskPrompt').querySelector('[aria-pressed="true"]');
+  const target=hidden?$('showQuickStart'):$('taskPrompt').querySelector('[data-task-intent="'+taskIntent+'"]');
   target.focus();
   try{sessionStorage.setItem('safeprice.quickStartHidden',String(hidden));}catch{}
  }
