@@ -689,6 +689,26 @@ test('advanced settings are drafted, validated, saved and reflected in review',a
  await visible(page.locator('#report'));
  assert.equal((await page.locator('#rows tr').first().locator('td').nth(3).innerText()).trim(),'14.00');
  assert.match(await page.locator('#activeSettingsSummary').innerText(),/COST \+ 40% MARKUP/i);
+ await page.locator('[data-back="2"]').click();
+ await page.locator('[data-dialog="advancedDialog"]').click();
+ await page.locator('#markup').fill('50');
+ await page.click('#saveAdvancedSettings');
+ await hidden(page.locator('#report'));
+ await hidden(page.locator('#exportStage'));
+ await page.click('#scan');
+ await visible(page.locator('#report'));
+ assert.equal((await page.locator('#rows tr').first().locator('td').nth(3).innerText()).trim(),'15.00');
+ await page.click('#toExport');
+ await visible(page.locator('#exportStage'));
+ await page.locator('#freshFile').setInputFiles(file('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\\nshirt,Test shirt,Size,S,001,10.00\\n'));
+ await visible(page.locator('#exportFootprint'));
+ await page.check('#confirm');
+ const download=page.waitForEvent('download');
+ await page.click('#download');
+ const saved=await download;
+ const csv=await readFile(await saved.path(),'utf8');
+ assert.ok(csv.includes('001,15.00'));
+ assert.ok(!csv.includes('001,14.00'));
  await checkWidth(page);
 }));
 
