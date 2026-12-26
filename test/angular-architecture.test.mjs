@@ -99,14 +99,14 @@ test('footer retains the official SafePrice LinkedIn destination and accessible 
 
 
 test('merchant workflow stages use clear editorial context and preserve functional hooks',async()=>{
- const upload=await read('src/app/components/upload-stage/upload-stage.component.html');
+ const upload=await read('src/app/components/upload-stage/upload-stage.component.html');const workspace=await read('src/app/components/workspace/workspace.component.html');
  const mapping=await read('src/app/components/mapping-stage/mapping-stage.component.html');
  const review=await read('src/app/components/review-stage/review-stage.component.html');
  const exportStage=await read('src/app/components/export-stage/export-stage.component.html');
  const overlays=await read('src/app/components/overlays/overlays.component.html');
  const app=await read('public/app.js');
  assert.ok(upload.includes('Start with your files.'));
- assert.ok(upload.includes('Shopify catalogue CSV and supplier CSV or Excel'));
+ assert.ok(upload.includes('Shopify catalogue CSV and supplier CSV or Excel'));assert.ok(workspace.includes('>Replace files</button>'),'secondary re-entry must be labelled Replace files');
  for(const id of ['catalog','supplier','toMap'])assert.ok(upload.includes('id="'+id+'"'));
  assert.ok(mapping.includes('Connect the right columns.'));
  for(const id of ['mappingCurrentSummary','sku','price','scan'])assert.ok(mapping.includes('id="'+id+'"'));
