@@ -654,3 +654,83 @@ test('supplier identifiers render as literal text during mapping and review',asy
  await page.click('#scan');await visible(page.locator('#rows'));
  assert.equal(await page.locator('#rows td').nth(1).textContent(),sku);
 }));
+
+
+test('advanced settings are drafted, validated, saved and reflected in review',async()=>withPage(390,844,async page=>{
+ const file=body=>({name:'items.csv',mimeType:'text/csv',buffer:Buffer.from(body)});
+ await page.goto(base);
+ await page.click('#startCheck');
+ await page.locator('#catalog').setInputFiles(file('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\\nshirt,Test shirt,Size,S,001,10.00\\n'));
+ await page.locator('#supplier').setInputFiles(file('SKU,Price\\n001,10.00\\n'));
+ await page.click('#toMap');
+ await page.locator('[data-dialog="advancedDialog"]').click();
+ await visible(page.locator('#advancedDialog'));
+ assert.equal(await page.isDisabled('#saveAdvancedSettings'),true);
+ await page.locator('#priceMode').selectOption('cost');
+ await page.locator('#markup').fill('10001');
+ assert.equal(await page.isDisabled('#saveAdvancedSettings'),true);
+ assert.match(await page.locator('#advancedValidation').innerText(),/valid markup/i);
+ await page.locator('#markup').fill('40');
+ assert.equal(await page.isEnabled('#saveAdvancedSettings'),true);
+ await page.click('#cancelAdvancedSettings');
+ await hidden(page.locator('#advancedDialog'));
+ await page.locator('[data-dialog="advancedDialog"]').click();
+ assert.equal(await page.inputValue('#markup'),'25');
+ await page.locator('#priceMode').selectOption('cost');
+ await page.locator('#markup').fill('40');
+ await page.click('#saveAdvancedSettings');
+ await hidden(page.locator('#advancedDialog'));
+ assert.match(await page.innerText('#message'),/settings saved/i);
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('safeprice.price-settings.v1')).markup),'40');
+ await page.click('#scan');
+ await visible(page.locator('#report'));
+ assert.equal((await page.locator('#rows tr').first().locator('td').nth(3).innerText()).trim(),'14.00');
+ assert.match(await page.locator('#activeSettingsSummary').innerText(),/COST \\+ 40% MARKUP/i);
+ await checkWidth(page);
+}));
+
+test('advanced settings warn before discarding a dirty draft',async()=>withPage(390,844,async page=>{
+ const file=body=>({name:'items.csv',mimeType:'text/csv',buffer:Buffer.from(body)});
+ await page.goto(base);
+ await page.click('#startCheck');
+ await page.locator('#catalog').setInputFiles(file('Handle,Title,Variant SKU,Variant Price\\nshirt,Test,001,10.00\\n'));
+ await page.locator('#supplier').setInputFiles(file('SKU,Price\\n001,11.00\\n'));
+ await page.click('#toMap');
+ await page.locator('[data-dialog="advancedDialog"]').click();
+ await page.locator('#markup').fill('33');
+ page.once('dialog',dialog=>dialog.dismiss());
+ await page.locator('#closeAdvancedSettings').click();
+ await visible(page.locator('#advancedDialog'));
+ await page.click('#cancelAdvancedSettings');
+ await hidden(page.locator('#advancedDialog'));
+}));
+
+test('feedback retains entered text after a failed submission and supports retry',async()=>withPage(390,844,async page=>{
+ let fail=true;
+ await page.route('**/api/insights/feedback',route=>fail?route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({saved:false})}):route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({saved:true,delivery:'sent'})}));
+ await page.goto(base);
+ await visible(page.locator('#feedbackLauncher'));
+ await page.locator('#feedbackLauncher').click();
+ await visible(page.locator('#feedback'));
+ await page.locator('#feedbackMessage').fill('Please improve the supplier mapping workflow.');
+ await page.locator('#feedbackForm').evaluate(form=>form.requestSubmit());
+ await page.waitForFunction(()=>document.querySelector('#feedbackStatus').textContent.includes('Unable to confirm'));
+ assert.equal(await page.inputValue('#feedbackMessage'),'Please improve the supplier mapping workflow.');
+ fail=false;
+ await page.locator('#feedbackForm').evaluate(form=>form.requestSubmit());
+ await page.waitForFunction(()=>document.querySelector('#feedbackStatus').textContent.includes('Thank you'));
+ assert.equal(await page.inputValue('#feedbackMessage'),'');
+ await checkWidth(page);
+}));
+
+test('feedback launcher respects reduced motion and hides while a dialog is open',async()=>withPage(390,844,async page=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto(base);
+ await visible(page.locator('#feedbackLauncher'));
+ assert.equal(await page.locator('#feedbackLauncher').evaluate(el=>getComputedStyle(el).animationName),'none');
+ await page.locator('#feedbackLauncher').click();
+ await visible(page.locator('#feedback'));
+ await hidden(page.locator('#feedbackLauncher'));
+ await page.keyboard.press('Escape');
+ await hidden(page.locator('#feedback'));
+}));
