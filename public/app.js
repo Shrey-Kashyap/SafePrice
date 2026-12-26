@@ -54,6 +54,11 @@ function showStep(step,{scroll=true}={}){const state={hasFiles:!!(catalog&&suppl
 history.replaceState({step:1,started:false},'');
 function recordStep(shown){const key=currentStep+'|'+landingStarted,elsewhere=shown&&location.hash&&location.hash!=='#workspace';if(restoringStep||(key===navKey&&!elsewhere))return;navKey=key;history.pushState({step:currentStep,started:landingStarted},'','#workspace');}
 window.addEventListener('popstate',({state})=>{
+ if($('advancedDialog').open&&advancedChanged()&&!window.confirm('Discard unsaved price settings?')){
+  history.pushState({step:currentStep,started:landingStarted},'','#workspace');
+  return;
+ }
+ if($('advancedDialog').open)discardAdvancedDraft();
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
  if(!state?.step)return;
  const available={hasFiles:!!(catalog&&supplier),hasReport:!!report,selectedCount:approved.size};
