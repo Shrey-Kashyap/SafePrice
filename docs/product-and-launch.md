@@ -26,31 +26,37 @@ Check plan limits before recommending a tool. For a fair comparison, time the sa
 1. **Review and repair.** Put the supplier row, affected variant, old value, proposed value and reason together. For conflicting costs show both source rows. Provide a downloadable exceptions list. On re-upload invalidate decisions for changed rows and recheck catalogue freshness. Test with duplicates, zero, no match and a changed price.
 2. **Repeat uploads.** Extend mapping reuse with a preview of changed headers, units and currency. Require confirmation when a supplier switches from per-unit to case prices. Never carry forward old approvals automatically. Verify with reordered columns, mixed decimal conventions and missing headers.
 3. **After import.** Let a merchant compare a fresh Shopify export against the approved file. Group results as matched, different and missing. Show the SKU and variant identity behind each mismatch. A download alone cannot establish import success.
-4. **Agency handoff.** If at least three pilots need a second reviewer, test a local approval summary with counts, exclusions, timestamp and a file reference. Keep prices and identifiers out of shared summaries by default.
+4. **Agency handoff.** If repeated feedback points to a need for a second reviewer, test a local approval summary with counts, exclusions, timestamp and a file reference. Keep prices and identifiers out of shared summaries by default.
 
 **Technical sequence.** Build regression fixtures for the three merchant stories first. Measure parsing, matching, rendering, memory and UI responsiveness independently at 1k, 10k and the largest supported row count. Move blocking work to a Web Worker and render only visible rows if profiling supports it. Prototype Rust/WASM only for a measured CPU bottleneck. Require identical CSV output, error classifications and SKU handling, then compare total elapsed time including startup and data transfer. Avoid rewriting the UI for a parser bottleneck.
 
-## Launch gates and six-week pilot
+## Self-service launch
 
-| Timing | Owner and work | Decision |
+**Suggested invitation**
+
+> Could you try [SafePrice](https://safeprice.retailops.workers.dev/) with the sample files? See if you can spot the jacket price mistake before export. If anything feels confusing, the Feedback button is right there.
+
+No calls, recruitment targets or follow-ups required. Keep the invitation focused on trying the product. Leave feedback optional.
+
+| Timing | Action | What to learn |
 | --- | --- | --- |
-| Before public promotion | Engineering tests decimal error, conflicting costs and stale catalogue in a development store. Verify imported values and rollback against a fresh export. Product checks keyboard navigation and mobile review. | Stop for any unexpected field change, stale overwrite or failed rollback. Require 4 of 5 new testers to complete Northline unaided within five minutes. |
-| Weeks 1–2 | Founder invites 10 consenting operators and observes five walkthroughs. Ask each to describe the last change they caught late. | If fewer than three bring a recurring workflow, narrow the audience before adding features. |
-| Weeks 3–4 | Product publishes the three scenarios on the SafePrice LinkedIn page, one per post. Link to the matching sample or guide. Invite two Shopify agencies to try the wholesale-cost example. | Compare qualified sample completions per channel. If clicks do not become scans, fix the entry point first. |
-| Weeks 5–6 | Founder follows up at the next supplier cycle. Ask returning users which task they would pay to repeat and who approves the purchase. | Seek three repeat users and two explicit pilot commitments before building paid team features. Extend the observation period for monthly cycles. |
+| Before sharing | Run the three synthetic scenarios. Verify approved changes and rollback in a development store. Test the sample on mobile and desktop. | Pause promotion for unintended changes, stale overwrites or rollback failures. |
+| Weeks 1–2 | Use the existing LinkedIn schedule to share the jacket example. Link directly to the app. | If visitors open the app but rarely start a sample, check whether they can find it on the first screen. |
+| Weeks 3–4 | Show the duplicate cost and stale catalogue examples. Give each post one Try SafePrice link. | Look for repeated feedback about mapping, warnings or export. Reproduce the most common issue with fictional data. |
+| Weeks 5–6 | Ship one usability improvement and repeat the original example. | Compare sample progress before and after the change. If traffic is sparse, collect more observations before drawing conclusions. |
 
 ### First three posts
 
 - **Would you publish a 90% discount?** Show the two source cells, then the unchecked jacket. Invite readers to reproduce the four approved changes.
 - **Which cost wins when the same SKU appears twice?** Show conflicting supplier rows. Ask operators how they resolve supplier disputes.
-- **What changed while the file waited for approval?** Show a stale catalogue blocking export. Invite an agency to test its handoff process.
+- **What changed while the file waited for approval?** Show a stale catalogue blocking export. Link to the sample workflow.
 
-Start with the [company page](https://www.linkedin.com/company/safeprice-retailops/), GitHub and existing Shopify guides. Coordinate with the existing posting schedule to avoid duplicates. Use opt-in interviews and community posts where permitted. Defer paid traffic until merchants return for another upload.
+Start with the [company page](https://www.linkedin.com/company/safeprice-retailops/), GitHub and existing Shopify guides. Coordinate with the existing posting schedule to avoid duplicates. Share in communities only where permitted. Defer paid traffic until merchants return for another upload.
 
-### No-budget pilot toolkit
+### No-budget launch toolkit
 
-Use [OBS Studio](https://obsproject.com/help) for recording, [FFmpeg](https://ffmpeg.org/) for compression and captions, GitHub Issues for sanitized reproductions and a restricted spreadsheet for interview outcomes. Reuse the same fictional fixtures for every recording. Show source rows before the UI and end on the file preview. Keep subtitles visible and check legibility on a phone.
+Use [OBS Studio](https://obsproject.com/help) for recording, [FFmpeg](https://ffmpeg.org/) for compression and captions, GitHub Issues for sanitized reproductions and the existing feedback inbox for voluntary comments. Reuse the same fictional fixtures for every recording. Show source rows before the UI and end on the file preview. Keep subtitles visible and check legibility on a phone.
 
 ### Weekly scorecard
 
-Track invitation → sample scan → correct review → export preview → second supplier cycle. Use a separate denominator at each step. Record observed outcomes manually in consented sessions. Report opt-in analytics separately and add events only after reviewing the telemetry allowlist. Never collect raw workbook values, filenames or SKU identifiers in analytics. Count confirmed imports only from explicit follow-up or a verified post-import comparison. Treat any unintended update as a release blocker.
+Use available opt-in events to count sample starts, scans and export previews. Report each step against the previous step only when events can be linked within a session. Keep sample and real-file activity separate where supported. Treat unavailable metrics as unknown. Review recurring comments weekly. Never collect raw workbook values, filenames or SKU identifiers in analytics. A download does not establish that Shopify applied the update.
