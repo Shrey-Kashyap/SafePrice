@@ -63,5 +63,36 @@ test('security headers are applied consistently to API, authentication and stati
   assert.equal(response.headers.get('referrer-policy'),'no-referrer',path);
   assert.equal(response.headers.get('permissions-policy'),'camera=(), microphone=(), geolocation=(), payment=()',path);
   assert.match(response.headers.get('content-security-policy')||'',/frame-ancestors 'none'/,path);
+  assert.match(response.headers.get('content-security-policy')||'',/script-src 'self'; script-src-attr 'none'/,path);
+ }
+});
+
+test('logout requires same-origin intent and clears only the current session',async()=>{
+ const {env,request,login}=fixture();
+ const user=await login('merchant'),other=await login('other');
+ const post=headers=>app.fetch(new Request(origin+'/auth/logout',{method:'POST',headers:{...user,...headers}}),env);
+ const action={'x-safeprice-action':'logout'};
+ for(const headers of [action,{origin},{...action,origin:'null'},{...action,origin:'https://other.test'},
+  {...action,origin,'sec-fetch-site':'cross-site'},{...action,origin,'sec-fetch-site':'same-site'}]){
+  assert.equal((await post(headers)).status,403);
+ }
+ assert.equal((await request('/auth/logout',undefined,user)).status,404);
+ const signedIn=async headers=>(await(await request('/api/account',undefined,headers)).json()).signedIn;
+ assert.equal(await signedIn(user),true);
+ const response=await post({...action,origin,'sec-fetch-site':'same-origin'});
+ assert.equal(response.status,204);
+ assert.equal(response.headers.get('cache-control'),'no-store');
+ assert.match(response.headers.get('set-cookie'),/^__Host-sp_session=; Path=\/; HttpOnly; Secure; SameSite=Lax; Max-Age=0$/);
+ assert.equal(await signedIn(user),false);
+ assert.equal(await signedIn(other),true);
+ assert.equal((await post({...action,origin})).status,204);
+});
+
+test('JSON writes require the JSON media type and consistent browser metadata',async()=>{
+ const {request}=fixture();
+ for(const [path,body] of [['/api/export/claim',{requestId:uuid()}],['/api/insights/events',evt()]]){
+  assert.equal((await request(path,body,{'sec-fetch-site':'cross-site'})).status,403);
+  assert.ok([400,403].includes((await request(path,body,{'content-type':'application/json-other'})).status));
+  assert.equal((await request(path,body,{'content-type':'application/json; charset=UTF-8'})).status,200);
  }
 });

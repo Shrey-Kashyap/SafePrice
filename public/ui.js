@@ -68,3 +68,29 @@ export function confirmDialog(dialog,message,action){
   dialog.returnValue='';button.addEventListener('click',confirm);dialog.addEventListener('close',close,{once:true});openDialog(dialog);
  });
 }
+
+// A form navigation under no-referrer sends an opaque Origin. Fetch supplies
+// the browser's Origin on POST without disclosing the referring page URL.
+export function wireLogout(){
+ const button=document.getElementById('logout');
+ if(!button)return;
+ const error=document.getElementById('logoutError');
+ button.disabled=false;
+ button.addEventListener('click',async()=>{
+  if(button.disabled)return;
+  button.disabled=true;
+  error.hidden=true;
+  try{
+   const response=await fetch('/auth/logout',{
+    method:'POST',credentials:'same-origin',redirect:'error',
+    headers:{'X-SafePrice-Action':'logout'}
+   });
+   if(response.status!==204)throw new Error('Logout failed');
+   location.replace('/');
+  }catch{
+   error.textContent='Could not log out. Please try again.';
+   error.hidden=false;
+   button.disabled=false;
+  }
+ });
+}

@@ -1,3 +1,4 @@
+import {sameOriginWrite,isJSON} from './write-policy.js';
 // Deliberately strict metadata contract: no arbitrary strings, filenames, URLs, or cells.
 export const betaOne = env => env.BETA_ONE === 'true' || env.BETA_ONE === true;
 const uuid = x => typeof x === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(x);
@@ -48,7 +49,7 @@ export const isAdmin=(user,env)=>typeof user==='string'&&user.startsWith('google
 const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff'}});
 const day=86400000;
 async function readJSON(request,max){
- if(!request.headers.get('content-type')?.startsWith('application/json')||Number(request.headers.get('content-length'))>max||!request.body)throw Error('invalid');
+ if(!isJSON(request)||Number(request.headers.get('content-length'))>max||!request.body)throw Error('invalid');
  const reader=request.body.getReader();let n=0;const chunks=[];
  try{while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>max){await reader.cancel();throw Error('invalid');}chunks.push(value);}}finally{reader.releaseLock();}
  const bytes=new Uint8Array(n);let at=0;for(const chunk of chunks){bytes.set(chunk,at);at+=chunk.length;}return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
@@ -132,7 +133,7 @@ export async function insightRoute(request,env,user,origin){
   return json({events:await rows(db,'SELECT occurred_at,event,mode,details FROM analytics_events WHERE session_id=? ORDER BY occurred_at,rowid LIMIT 300',id)});
  }
  if(request.method!=='POST')return json({error:'Method not allowed'},405);
- if(request.headers.get('origin')!==origin)return json({error:'Invalid origin'},403);
+ if(!sameOriginWrite(request,origin))return json({error:'Invalid origin'},403);
  if(!await limiter(request,env,path==='/api/insights/events'?'ANALYTICS_LIMIT':'FEEDBACK_LIMIT'))return json({error:'Too many requests or service unavailable'},429);
  let b;try{b=await readJSON(request,path==='/api/insights/events'?2048:8192);}catch{return json({error:'Invalid request'},400);}
  if(path==='/api/insights/events'){

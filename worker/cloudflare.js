@@ -1,3 +1,4 @@
+import {sameOriginWrite,isJSON} from './write-policy.js';
 import {betaOne,isAdmin,insightRoute,purge} from './insights.js';
 import {PUBLIC_ORIGIN as ORIGIN,verificationResponse} from './seo.js';
 import {publicPolicy} from './policy.js';
@@ -7,9 +8,10 @@ const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SH
 const cookie=(name,value,age)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age;
 const getCookie=(request,name)=>request.headers.get('cookie')?.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1);
 const redirect=(url,cookies=[])=>{const headers=new Headers({location:url,'cache-control':'no-store','referrer-policy':'no-referrer','x-robots-tag':'noindex, nofollow'});for(const c of cookies)headers.append('set-cookie',c);return new Response(null,{status:303,headers});};
+const CSP="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
 const secureResponse=response=>{
  const headers=new Headers(response.headers);
- headers.set('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+ headers.set('content-security-policy',CSP);
  headers.set('x-content-type-options','nosniff');
  headers.set('referrer-policy','no-referrer');
  headers.set('strict-transport-security','max-age=31536000');
@@ -46,9 +48,9 @@ async function auth(request,env,url){
   return redirect('/',[clear,cookie('__Host-sp_session',token,604800)]);
  }
  if(url.pathname==='/auth/logout'&&request.method==='POST'){
-  if(request.headers.get('origin')!==ORIGIN)return json({error:'Invalid origin'},403);
+  if(!sameOriginWrite(request,ORIGIN)||request.headers.get('x-safeprice-action')!=='logout')return json({error:'Logout rejected'},403);
   const token=getCookie(request,'__Host-sp_session');if(safeToken(token))await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await hash(token)).run();
-  return redirect('/',[cookie('__Host-sp_session','',0)]);
+  return new Response(null,{status:204,headers:{'cache-control':'no-store','set-cookie':cookie('__Host-sp_session','',0)}});
  }
  return json({error:'Not found'},404);
 }
@@ -78,7 +80,7 @@ export async function handle(request,env){
  if(path==='/api/export/claim'){
   if(request.method!=='POST')return json({error:'Method not allowed'},405);
   const user=await identity(request,env);if(!user&&!betaOne(env))return json({error:'Sign in first'},401);
-  if(request.headers.get('origin')!==ORIGIN||url.origin!==ORIGIN||!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'Invalid origin or content type'},403);
+  if(!sameOriginWrite(request,ORIGIN)||!isJSON(request))return json({error:'Invalid origin or content type'},403);
   if(Number(request.headers.get('content-length'))>256)return json({error:'Invalid request'},400);
   let body;try{const text=await request.text();if(text.length>256)throw Error();body=JSON.parse(text);}catch{return json({error:'Invalid request'},400);}
   if(!body||Object.keys(body).length!==1||typeof body.requestId!=='string'||!/^[-a-f0-9]{36}$/.test(body.requestId))return json({error:'Invalid request'},400);
@@ -91,7 +93,7 @@ export async function handle(request,env){
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});
  const assetPath=path==='/'?'/index.html':(['/admin','/admin/'].includes(path)?'/admin.html':path);
  const response=await env.ASSETS.fetch(assetPath!==path?new Request(new URL(assetPath,url),{method:request.method,headers:request.headers}):request);const headers=new Headers(response.headers);
- headers.set('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");headers.set('x-content-type-options','nosniff');headers.set('referrer-policy','no-referrer');if(assetPath==='/admin.html'||/^\/google[A-Za-z0-9_-]{8,128}\.html$/.test(assetPath)){headers.set('cache-control','no-store');headers.set('x-robots-tag','noindex, nofollow');}
+ headers.set('content-security-policy',CSP);headers.set('x-content-type-options','nosniff');headers.set('referrer-policy','no-referrer');if(assetPath==='/admin.html'||/^\/google[A-Za-z0-9_-]{8,128}\.html$/.test(assetPath)){headers.set('cache-control','no-store');headers.set('x-robots-tag','noindex, nofollow');}
  return new Response(response.body,{status:response.status,headers});
 }
 export default {async scheduled(_controller,env,ctx){ctx.waitUntil(purge(env.DB));},async fetch(request,env){try{return secureResponse(await handle(request,env));}catch{return secureResponse(json({error:'Service temporarily unavailable'},503));}}};

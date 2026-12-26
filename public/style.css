@@ -971,3 +971,5 @@ sp-footer footer{color:#495a54}
  #mapStage .stage-actions .next-action:has(#mappingNext[hidden]){flex:1 1 auto}
  #mapStage .stage-actions .quiet{flex:0 1 auto}
 }
+
+#logoutError{margin:0;padding:12px 16px;background:#fff4f4;color:#8e0b21;text-align:center}

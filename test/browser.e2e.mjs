@@ -40,7 +40,7 @@ before(async()=>{
   const pathname=url.pathname==='/'?'/index.html':url.pathname==='/admin'?'/admin.html':url.pathname;
   const file=resolve(root,'.'+pathname);
   if(!file.startsWith(root+'/')){res.writeHead(403);return res.end();}
-  try{const data=await readFile(file);res.writeHead(200,{'content-type':mime[extname(file)]??'application/octet-stream','content-security-policy':csp,'x-content-type-options':'nosniff'});res.end(data);}catch{res.writeHead(404);res.end('Not found');}
+  try{const data=await readFile(file);res.writeHead(200,{'content-type':mime[extname(file)]??'application/octet-stream','content-security-policy':csp,'referrer-policy':productionResponse.headers.get('referrer-policy'),'x-content-type-options':'nosniff'});res.end(data);}catch{res.writeHead(404);res.end('Not found');}
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base='http://127.0.0.1:'+server.address().port;
  const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||['/usr/bin/chromium','/usr/bin/google-chrome','/usr/bin/google-chrome-stable'].find(path=>existsSync(path)&&spawnSync(path,['--version'],{stdio:'ignore'}).status===0);
@@ -607,4 +607,46 @@ test('login is absent when the provider is unavailable',async()=>withPage(390,84
  await page.goto(base);await visible(page.locator('#analyticsChoice'));
  await hidden(page.locator('#headerSignIn'));await hidden(page.locator('#loginDialog'));
  await page.click('#startCheck');await visible(page.locator('#catalog'));
+}));
+
+for(const [path,width] of [['/',390],['/admin',1366]]){
+ test('logout preserves Origin and retries safely from '+path,async()=>withPage(width,844,async page=>{
+  let signedIn=true;
+  const requests=[];
+  await page.route('**/api/account',r=>r.fulfill({json:{signedIn,authEnabled:true,betaOne:true,insightsAvailable:true}}));
+  await page.route('**/auth/logout',async r=>{
+   requests.push({method:r.request().method(),headers:await r.request().allHeaders()});
+   if(requests.length===1)return r.fulfill({status:503,body:'Internal error'});
+   signedIn=false;
+   await r.fulfill({status:204});
+  });
+  await page.goto(base+path);
+  await page.click('#logout');await visible(page.locator('#logoutError'));
+  assert.equal(page.url(),base+path);
+  assert.equal(await page.innerText('#logoutError'),'Could not log out. Please try again.');
+  await enabled(page.locator('#logout'));await checkWidth(page);
+  await Promise.all([page.waitForEvent('domcontentloaded'),page.click('#logout')]);
+  await visible(page.locator('#headerSignIn'));await hidden(page.locator('#logout'));
+  assert.equal(page.url(),base+'/');
+  assert.equal(requests.length,2);
+  for(const {method,headers} of requests){
+   assert.equal(method,'POST');
+   assert.equal(headers.origin,base);
+   assert.equal(headers.referer,undefined);
+   assert.equal(headers['x-safeprice-action'],'logout');
+  }
+ }));
+}
+
+test('supplier identifiers render as literal text during mapping and review',async()=>withPage(390,844,async page=>{
+ const sku='A&B <small>Blue</small>';
+ const file=body=>({name:'items.csv',mimeType:'text/csv',buffer:Buffer.from(body)});
+ await page.goto(base);
+ await page.click('#startCheck');
+ await page.locator('#catalog').setInputFiles(file('Handle,Title,Variant SKU,Variant Price\nshirt,Shirt,'+sku+',10.00\n'));
+ await page.locator('#supplier').setInputFiles(file('SKU,Price\n'+sku+',11.00\n'));
+ await page.click('#toMap');
+ assert.equal(await page.locator('#mappingExamples span').first().textContent(),sku);
+ await page.click('#scan');await visible(page.locator('#rows'));
+ assert.equal(await page.locator('#rows td').nth(1).textContent(),sku);
 }));

@@ -1,4 +1,4 @@
-import {initTabs,openDialog,wireDialogs} from './ui.js';
+import {initTabs,openDialog,wireLogout,wireDialogs} from './ui.js';
 const $=id=>document.getElementById(id);
 let report, loadVersion=0, timelineVersion=0;
 const make=(tag,value)=>{const el=document.createElement(tag);if(value!==undefined)el.textContent=String(value);return el;};
@@ -62,6 +62,7 @@ async function load(){
  catch(e){if(version===loadVersion)$('status').textContent=e.message;}
  finally{if(version===loadVersion)$('refresh').disabled=false;}
 }
+wireLogout();
 wireDialogs();initTabs(document.querySelector('.app-nav'));
 $('timelineDialog').addEventListener('close',()=>timelineVersion++);
 $('feedbackFilter').onchange=renderFeedback;
