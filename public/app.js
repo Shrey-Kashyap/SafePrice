@@ -10,6 +10,7 @@ import {initializeCore,scan,apply} from './rust-engine.js';
 
 import {extractSheet,normalizePrice,detectHeader,withMarkup} from './supplier.js';
 const $=id=>document.getElementById(id);
+$('currentYear').textContent=String(new Date().getFullYear());
 const event=(name,details={})=>track(name,details,demo?'sample':catalog||supplier?'real':'unknown');
 let analyticsInitialized=false;
 let operationStarted=false;
@@ -139,7 +140,7 @@ async function refreshAccount(reload=false){try{const bootstrap=!reload&&window.
  $('pricingIntro').hidden=account.betaOne;
  $('adminLink').hidden=!account.admin;
  if(account.adminSetupId){$('adminSetup').textContent='Your admin setup ID: '+account.adminSetupId;$('adminSetup').hidden=false;}
- $('feedbackNav').hidden=$('feedbackLauncher').hidden=$('analyticsPreference').hidden=$('exportFeedback').hidden=$('pilotFeedback').hidden=!account.insightsAvailable;if(account.insightsAvailable&&location.hash==='#feedback')openDialog($('feedback'));
+ $('feedbackNav').hidden=$('feedbackLauncher').hidden=$('analyticsPreference').hidden=$('exportFeedback').hidden=$('pilotFeedback').hidden=!account.insightsAvailable;if(account.insightsAvailable&&location.hash==='#feedback')openDialog($('feedback'));updateFeedbackLauncherVisibility();
  if(!analyticsInitialized){analyticsInitialized=true;$('analyticsConsent').checked=initAnalytics(!!account.insightsAvailable);$('analyticsChoice').hidden=!account.insightsAvailable||hasAnalyticsPreference();recordLanding();}}catch{account=null;policy=null;}sync();}
 
 const loadVersion={catalog:0,supplier:0};
@@ -230,7 +231,7 @@ $('saveAdvancedSettings').addEventListener('click',()=>{
  invalidate();renderAdvancedDraft();
 });
 $('cancelAdvancedSettings').addEventListener('click',closeAdvanced);
-$('advancedDialog').querySelector('[data-close]').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();closeAdvanced();});
+$('closeAdvancedSettings').addEventListener('click',closeAdvanced);
 $('advancedDialog').addEventListener('cancel',e=>{e.preventDefault();closeAdvanced();});
 $('advancedDialog').addEventListener('click',e=>{if(e.target===$('advancedDialog')){e.preventDefault();e.stopImmediatePropagation();closeAdvanced();}},true);
 async function loadDemo(key='risks'){
@@ -289,6 +290,7 @@ function render(){
   $('reviewScope').textContent=supplier.header[Number($('price').value)]+
    ($('priceMode').value==='cost'?' + '+$('markup').value+'% markup':'')+
    ' → '+field+' · Flag above '+$('threshold').value+'% or zero · Ready preselected';
+  $('activeSettingsSummary').textContent='Active: '+($('locale').value.toUpperCase())+' format'+($('currency').value?' · '+$('currency').value+' prefix':'')+' · '+($('priceMode').value==='cost'?'Cost + '+$('markup').value+'% markup':'Final price');
   $('exportStage').querySelector('h2').textContent='Export reviewed '+(field==='cost per item'?'costs':'selling prices');
   document.querySelector('.review-table').setAttribute('aria-label',field+' change results');
   const stats=$('stats');
@@ -348,7 +350,7 @@ const templateKey='safeprice.mapping.v1';
 function templates(){try{return JSON.parse(localStorage.getItem(templateKey)||'[]');}catch{return [];}}
 function refreshTemplates(){ $('templates').replaceChildren(new Option('Choose template',''));templates().forEach((t,i)=>$('templates').add(new Option(t.name,String(i))));}
 $('saveTemplate').onclick=()=>{event('action_attempt',{action:'save_mapping'});try{if(!supplier)throw Error('Load a supplier file first.');if($('sku').value===''||$('price').value===''||$('sku').value===$('price').value)throw Error('Select distinct supplier columns first.');if(!['price','cost'].includes($('target').value))throw Error('Choose the Shopify field to update.');if(!Number.isFinite(Number($('threshold').value))||Number($('threshold').value)<=0)throw Error('Enter a positive review threshold.');const name=$('templateName').value.trim();if(!name)throw Error('Enter a template name.');const list=templates().filter(t=>t.name!==name);list.push({version:2,name,sku:supplier.header[Number($('sku').value)],price:supplier.header[Number($('price').value)],target:$('target').value,threshold:String($('threshold').value),locale:$('locale').value,currency:$('currency').value,priceMode:$('priceMode').value,markup:$('markup').value});localStorage.setItem(templateKey,JSON.stringify(list));refreshTemplates();event('template_saved');$('message').textContent='Mapping saved on this browser, including destination and threshold.';}catch(e){event('template_error');event('action_failed',{action:'save_mapping',code:'mapping'});$('message').textContent=e.message;}};
-$('useTemplate').onclick=()=>{event('action_attempt',{action:'use_mapping'});try{if(!supplier||$('templates').value==='')throw Error('Load a supplier file and select a template.');const t=templates()[Number($('templates').value)];const sku=supplier.header.indexOf(t.sku),price=supplier.header.indexOf(t.price);if(sku<0||price<0||sku===price)throw Error('Template columns do not match this supplier file.');invalidate();$('sku').value=String(sku);$('price').value=String(price);$('locale').value=t.locale||'plain';$('currency').value=t.currency||'';$('priceMode').value=t.priceMode||'retail';$('markup').value=t.markup||'25';const hasIntent=t.version===2&&['price','cost'].includes(t.target)&&Number.isFinite(Number(t.threshold))&&Number(t.threshold)>0;if(hasIntent){$('target').value=t.target;$('threshold').value=String(t.threshold);}else{if(![...$('target').options].some(o=>o.value===''))$('target').insertBefore(new Option('Choose Shopify field',''),$('target').firstChild);$('target').value='';$('threshold').value='';$('message').textContent='This saved mapping is from an older version and does not remember the Shopify destination or threshold. Choose both manually, then save the mapping again.';}renderGuidance();event('template_used');}catch(e){event('template_error');event('action_failed',{action:'use_mapping',code:'mapping'});$('message').textContent=e.message;}};
+$('useTemplate').onclick=()=>{event('action_attempt',{action:'use_mapping'});try{if(!supplier||$('templates').value==='')throw Error('Load a supplier file and select a template.');const t=templates()[Number($('templates').value)];const sku=supplier.header.indexOf(t.sku),price=supplier.header.indexOf(t.price);if(sku<0||price<0||sku===price)throw Error('Template columns do not match this supplier file.');invalidate();$('sku').value=String(sku);$('price').value=String(price);$('locale').value=t.locale||'plain';$('currency').value=t.currency||'';$('priceMode').value=t.priceMode||'retail';$('markup').value=t.markup||'25';savedAdvanced=readAdvanced();advancedDraft={...savedAdvanced};renderAdvancedDraft();const hasIntent=t.version===2&&['price','cost'].includes(t.target)&&Number.isFinite(Number(t.threshold))&&Number(t.threshold)>0;if(hasIntent){$('target').value=t.target;$('threshold').value=String(t.threshold);}else{if(![...$('target').options].some(o=>o.value===''))$('target').insertBefore(new Option('Choose Shopify field',''),$('target').firstChild);$('target').value='';$('threshold').value='';$('message').textContent='This saved mapping is from an older version and does not remember the Shopify destination or threshold. Choose both manually, then save the mapping again.';}renderGuidance();event('template_used');}catch(e){event('template_error');event('action_failed',{action:'use_mapping',code:'mapping'});$('message').textContent=e.message;}};
 refreshTemplates();
 
 
@@ -371,7 +373,19 @@ function chooseAnalytics(value){setAnalyticsConsent(value);$('analyticsConsent')
 $('analyticsConsent').onchange=()=>chooseAnalytics($('analyticsConsent').checked);
 $('analyticsAccept').onclick=()=>chooseAnalytics(true);
 $('analyticsDecline').onclick=()=>chooseAnalytics(false);
-function openFeedback(e){e?.preventDefault();if(account?.insightsAvailable){event('feedback_open');openDialog($('feedback'));}}
+function openFeedback(e){e?.preventDefault();if(account?.insightsAvailable){event('feedback_open');$('feedbackStatus').textContent='';openDialog($('feedback'));}}
+function updateFeedbackLauncherVisibility(){
+ const launcher=$('feedbackLauncher');
+ const dialogOpen=!!document.querySelector('dialog[open]');
+ const important=[...document.querySelectorAll('#download,#toExport,.app-nav,.dialog-actions')].some(el=>{
+  if(el.hidden||el.closest('[hidden]'))return false;
+  const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>innerHeight-92&&r.top<innerHeight;
+ });
+ launcher.hidden=!account?.insightsAvailable||dialogOpen||important;
+}
+window.addEventListener('scroll',updateFeedbackLauncherVisibility,{passive:true});
+window.addEventListener('resize',updateFeedbackLauncherVisibility);
+new MutationObserver(updateFeedbackLauncherVisibility).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden']});
 $('feedbackLauncher').addEventListener('click',e=>{$('feedbackLauncher').classList.remove('attention');openFeedback(e);});
 $('analyticsDetails').onclick=e=>{e.preventDefault();tabs.select('privacy');$('privacy').querySelector('details').open=true;};
 $('exportFeedback').onclick=openFeedback;
