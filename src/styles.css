@@ -112,7 +112,6 @@ app-root #landing{
 #landing .proof-status.review{color:var(--warning);background:#ffd6a4}
 #landing .proof-status.ready{color:var(--verified);background:#affebf}
 #landing .proof-status.blocked{color:var(--danger);background:#fed1d7}
-#landing #challengeOpen{margin:10px 0 -8px;padding-inline:0;color:#414141;font-size:14px;font-weight:550}
 #landing #taskPrompt{border-color:#d9d9d9;margin-top:10px;padding-top:20px}
 #landing #taskPrompt .task-options button{color:var(--ink)!important;background:white!important;border:1px solid #d5d5d5!important;font-size:13px!important}
 #landing #taskPrompt .task-options button:is(:hover,[aria-pressed=true]){border-color:#444!important;background:#f7f7f7!important}
@@ -302,9 +301,6 @@ app-root .linkedin-link:hover:before,app-root .linkedin-link:focus-visible:befor
 @media(max-width:760px){app-root .site-footer{min-height:48px;gap:10px;padding:4px 12px}app-root .linkedin-link{width:44px;height:44px;min-width:44px;min-height:44px}}
 @media(prefers-reduced-motion:reduce){app-root .linkedin-link:before{transition:none}}
 
-/* Keep the Spot the Risk card at its designed height over the shared button target size. */
-app-root #challengeOpen.risk-scan-action{min-height:112px}
-@media(max-width:760px){app-root #challengeOpen.risk-scan-action{min-height:92px}}
 
 
 /* Merchant-first workflow: editorial context, clear relationships and calm operational controls. */
@@ -348,4 +344,167 @@ app-root .workspace-head #openUploadDialog[hidden]{display:none!important}
  app-root .mapping-options button{width:100%;justify-content:flex-start}
  app-root .mapping-dialog-section button{width:100%}
  app-root .export-expectation{margin-top:10px}
+}
+
+
+/* Spot the Risk owns its surface and interaction states. Keep it independent
+   from the legacy global button treatment and the app-wide button reset. */
+.landing .spot-risk-trigger {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  height: 112px;
+  min-height: 112px;
+  box-sizing: border-box;
+  flex: 0 0 112px;
+  margin: 13px 0 -8px;
+  padding: 17px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.landing .spot-risk-trigger:hover {
+  border-color: #a6b0a4;
+  background: #f7f7f3;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(23,42,36,.07);
+  transform: translateY(-1px);
+}
+.landing .spot-risk-trigger:active {
+  background: #eeefe9;
+  box-shadow: none;
+  transform: translateY(0);
+}
+.landing .spot-risk-trigger:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.landing .spot-risk-trigger:disabled {
+  cursor: wait;
+}
+.landing .spot-risk-trigger .risk-scan-icon {
+  display: block;
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  overflow: visible;
+  color: var(--brand);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.landing .spot-risk-trigger .risk-scan-corners,
+.landing .spot-risk-trigger .risk-scan-lens {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.landing .spot-risk-trigger .risk-scan-corners {
+  animation: spot-risk-corners-in .85s cubic-bezier(.2,.75,.25,1) both;
+}
+.landing .spot-risk-trigger .risk-scan-lens {
+  animation: spot-risk-lens-inspect .9s cubic-bezier(.2,.75,.25,1) both;
+}
+.landing .spot-risk-trigger .risk-scan-line {
+  stroke: currentColor;
+  stroke-width: 1.4;
+  opacity: 0;
+  animation: spot-risk-scan-pass .9s ease-out .08s both;
+}
+.landing .spot-risk-trigger .risk-scan-copy {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: inherit;
+}
+.landing .spot-risk-trigger .risk-scan-copy strong {
+  color: var(--ink);
+  font-size: clamp(22px, 1.7vw, 25px);
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+.landing .spot-risk-trigger .risk-scan-copy > span {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.landing .spot-risk-trigger .risk-scan-arrow {
+  display: block;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .18s ease;
+}
+.landing .spot-risk-trigger:hover .risk-scan-arrow,
+.landing .spot-risk-trigger:focus-visible .risk-scan-arrow {
+  transform: translateX(3px);
+}
+.landing .spot-risk-trigger:hover .risk-scan-lens,
+.landing .spot-risk-trigger:focus-visible .risk-scan-lens {
+  animation: spot-risk-lens-inspect .9s ease both;
+}
+.landing .spot-risk-trigger:hover .risk-scan-line,
+.landing .spot-risk-trigger:focus-visible .risk-scan-line {
+  animation: spot-risk-scan-pass .9s ease both;
+}
+@keyframes spot-risk-corners-in {
+  0% { transform: scale(.88); opacity: .45; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes spot-risk-lens-inspect {
+  0% { transform: translate(-2px,2px) scale(.94); }
+  65% { transform: translate(2px,-1px) scale(1.025); }
+  100% { transform: translate(0) scale(1); }
+}
+@keyframes spot-risk-scan-pass {
+  0% { transform: translateY(-9px); opacity: 0; }
+  25% { opacity: .8; }
+  85% { opacity: .6; }
+  100% { transform: translateY(9px); opacity: 0; }
+}
+@media (max-width: 760px) {
+  .landing .spot-risk-trigger {
+    height: 92px;
+    min-height: 92px;
+    flex-basis: 92px;
+    gap: 12px;
+    padding: 14px;
+  }
+  .landing .spot-risk-trigger .risk-scan-icon {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+  }
+  .landing .spot-risk-trigger .risk-scan-copy strong { font-size: 22px; }
+  .landing .spot-risk-trigger .risk-scan-copy > span { font-size: 13px; }
+  .landing .spot-risk-trigger .risk-scan-arrow {
+    flex-basis: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .spot-risk-trigger,
+  .landing .spot-risk-trigger .risk-scan-arrow { transition: none; }
+  .landing .spot-risk-trigger .risk-scan-corners,
+  .landing .spot-risk-trigger .risk-scan-lens,
+  .landing .spot-risk-trigger .risk-scan-line { animation: none; }
 }

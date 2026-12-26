@@ -267,27 +267,6 @@ footer{display:flex;justify-content:center;align-items:center;min-height:42px;bo
 /* Sample discovery and guided completion — no change to export eligibility. */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .challenge-cta{margin-top:15px;width:100%;font-size:.83rem;white-space:normal;text-align:left;justify-content:space-between}
-/* Distinctive Spot the Risk action inside the sample price card */
-.risk-scan-action{position:relative;isolation:isolate;display:flex;align-items:center;gap:16px;width:100%;min-height:112px;margin-top:13px;padding:17px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);color:var(--ink);text-align:left;cursor:pointer;transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
-.risk-scan-action:hover,.risk-scan-action:focus-visible{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 2px 8px rgba(28,62,45,.07)}
-.risk-scan-action:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 32%,transparent);outline-offset:3px}
-.risk-scan-icon{flex:0 0 60px;width:60px;height:60px;overflow:visible;color:var(--brand-dark);stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.risk-scan-corners{stroke-dasharray:1;transform-origin:32px 32px;animation:risk-corners-in .85s cubic-bezier(.2,.75,.25,1) both}
-.risk-scan-lens{transform-origin:29px 28px;animation:risk-lens-inspect .9s cubic-bezier(.2,.75,.25,1) both}
-.risk-scan-line{stroke:var(--brand);stroke-width:1.5;opacity:0;animation:risk-scan-pass .9s ease-out .08s both}
-.risk-scan-copy{display:grid;gap:5px;min-width:0}
-.risk-scan-copy strong{font-size:clamp(1.25rem,1.65vw,1.55rem);font-weight:700;line-height:1.15;letter-spacing:-.025em}
-.risk-scan-copy>span{font-size:.9rem;color:var(--muted);line-height:1.35}
-.risk-scan-arrow{flex:0 0 22px;width:22px;height:22px;margin-left:auto;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease}
-.risk-scan-action:hover .risk-scan-arrow,.risk-scan-action:focus-visible .risk-scan-arrow{transform:translateX(3px)}
-.risk-scan-action:hover .risk-scan-lens,.risk-scan-action:focus-visible .risk-scan-lens{animation:risk-lens-inspect .9s ease both}
-.risk-scan-action:hover .risk-scan-line,.risk-scan-action:focus-visible .risk-scan-line{animation:risk-scan-pass .9s ease both}
-@keyframes risk-corners-in{0%{transform:scale(.88);opacity:.45}100%{transform:scale(1);opacity:1}}
-@keyframes risk-lens-inspect{0%{transform:translate(-2px,2px) scale(.94)}65%{transform:translate(2px,-1px) scale(1.025)}100%{transform:translate(0) scale(1)}}
-@keyframes risk-scan-pass{0%{transform:translateY(-9px);opacity:0}25%{opacity:.8}85%{opacity:.6}100%{transform:translateY(9px);opacity:0}}
-@media(max-width:760px){.risk-scan-action{min-height:92px;gap:12px;padding:14px}.risk-scan-icon{flex-basis:46px;width:46px;height:46px}.risk-scan-copy strong{font-size:1.22rem}.risk-scan-copy>span{font-size:.82rem}.risk-scan-arrow{flex-basis:20px;width:20px;height:20px}}
-@media(prefers-reduced-motion:reduce){.risk-scan-corners,.risk-scan-lens,.risk-scan-line{animation:none!important}.risk-scan-action,.risk-scan-arrow{transition:none!important}}
-
 .challenge-progress{display:flex;align-items:center;gap:12px;margin-bottom:13px;font-size:.85rem;font-weight:650;color:var(--muted)}
 .challenge-progress progress{flex:1;min-width:0}
 .challenge-choices{display:grid;gap:8px;margin:16px 0}.challenge-option{display:flex;text-align:left;justify-content:flex-start;min-height:48px;white-space:normal;padding:12px;font-weight:600}.challenge-option.answer-right{border:1px solid #a9d3c4;border-radius:8px;background:var(--brand-soft);color:var(--brand-dark)}.challenge-option.answer-other{color:var(--muted);border:1px solid var(--line);border-radius:8px}
