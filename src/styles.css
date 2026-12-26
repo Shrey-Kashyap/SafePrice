@@ -289,3 +289,15 @@ app-root #advancedDialog .dialog-actions{position:sticky;bottom:-22px;padding:12
 app-root #advancedDialog .dialog-actions button{min-width:112px}
 @media(max-width:760px){app-root footer{min-height:38px;padding:7px 12px}app-root #feedbackLauncher{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:48px;height:48px}}
 @media(prefers-reduced-motion:reduce){app-root #feedbackLauncher.attention,app-root #feedbackLauncher.attention:before,app-root #feedbackLauncher.attention:after{animation:none!important}app-root #feedbackLauncher{transition:none}}
+
+/* Minimal footer with an accessible LinkedIn brand link. */
+app-root .site-footer{display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:6px 16px;border-top:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:.76rem}
+app-root .site-copyright{white-space:nowrap}
+app-root .linkedin-link{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-width:40px;min-height:40px;border-radius:8px;color:#0a66c2;text-decoration:none}
+app-root .linkedin-link svg{display:block;width:22px;height:22px}
+app-root .linkedin-link:hover{background:#eef6fc;color:#004182}
+app-root .linkedin-link:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+app-root .linkedin-link:before{content:attr(data-tooltip);position:absolute;left:50%;bottom:calc(100% + 7px);z-index:50;transform:translate(-50%,4px);padding:6px 9px;border-radius:6px;background:#303030;color:#fff;font-size:12px;font-weight:500;line-height:1.3;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease,transform .12s ease}
+app-root .linkedin-link:hover:before,app-root .linkedin-link:focus-visible:before{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media(max-width:760px){app-root .site-footer{min-height:48px;gap:10px;padding:4px 12px}app-root .linkedin-link{width:44px;height:44px;min-width:44px;min-height:44px}}
+@media(prefers-reduced-motion:reduce){app-root .linkedin-link:before{transition:none}}
