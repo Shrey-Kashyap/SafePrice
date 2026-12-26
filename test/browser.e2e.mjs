@@ -513,11 +513,13 @@ for(const [width,height] of [[320,780],[360,800],[390,844],[768,940],[820,940],[
  test('responsive workspace at '+width+'px keeps navigation and first actions in view',async()=>withPage(width,height,async page=>{
   await page.goto(base);
   await visible(page.locator('#analyticsChoice'));
+  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/merchant-'+width+'-landing.png',fullPage:true});
   const logo=page.locator('.app-header .brand-logo');
   await visible(logo);
   const logoState=await logo.evaluate(img=>({loaded:img.complete&&img.naturalWidth>0,width:img.getBoundingClientRect().width,height:img.getBoundingClientRect().height,clip:getComputedStyle(img).clipPath}));
   assert.ok(logoState.loaded,'approved full logo must load');
   assert.equal(logoState.clip,'none','approved logo wordmark must remain visible');
+  assert.equal(Math.round(logoState.width),width<=760?56:68,'full logo uses the intended responsive size');
   assert.ok(logoState.width>=44&&logoState.height>=44,'brand mark remains legible at responsive widths');
   await checkWidth(page);
   const phone=width<=760;
