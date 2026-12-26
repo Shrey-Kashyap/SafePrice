@@ -182,7 +182,9 @@ document.querySelectorAll('.task-flip-toggle').forEach(button=>button.addEventLi
  if(back)back.setAttribute('aria-hidden',String(!flipped));
  button.setAttribute('aria-label',(flipped?'Show front of ':'Show details for ')+(card.classList.contains('task-card-price')?'selling prices':card.classList.contains('task-card-cost')?'product costs':'still deciding'));
 }));
-document.querySelectorAll('[data-task-intent]').forEach(button=>button.addEventListener('click',()=>{taskIntent=button.dataset.taskIntent;$('target').value=taskIntent==='cost'?'cost':'price';document.querySelectorAll('[data-task-intent]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));event('task_intent',{intent:taskIntent});renderGuidance();}));
+document.querySelectorAll('[data-task-intent]').forEach(button=>{button.addEventListener('click',()=>{taskIntent=button.dataset.taskIntent;$('target').value=taskIntent==='cost'?'cost':'price';document.querySelectorAll('[data-task-intent]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));event('task_intent',{intent:taskIntent});renderGuidance();
+ if(taskIntent==='unsure'){location.hash='tutorial';return;}
+ landingStarted=true;showStep(1);openUploadDialog();});button.disabled=false;});
 document.querySelector('[data-task-skip]').addEventListener('click',()=>{$('taskPrompt').hidden=true;taskIntent=null;});
 function startReal(){event('landing_upload_click');landingStarted=true;showStep(1);openUploadDialog();}
 $('startCheck').onclick=startReal;$('startCheck').disabled=false;
