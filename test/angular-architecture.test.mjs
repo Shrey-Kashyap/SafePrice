@@ -1,17 +1,3 @@
-test('footer retains the official SafePrice LinkedIn destination and accessible brand icon',async()=>{
- const html=await read('src/app/components/footer/footer.component.html');
- const css=await read('src/styles.css');
- assert.match(html,/© <span id="currentYear"><\\/span> SafePrice/);
- assert.match(html,/href="https:\\/\\/www\\.linkedin\\.com\\/company\\/safeprice-retailops"/);
- assert.match(html,/target="_blank" rel="noopener noreferrer"/);
- assert.match(html,/aria-label="Follow SafePrice on LinkedIn"/);
- assert.match(html,/title="Follow SafePrice on LinkedIn"/);
- assert.match(html,/<svg[\\s\\S]*?viewBox="0 0 24 24"/);
- assert.match(css,/\.linkedin-link:focus-visible/);
- assert.match(css,/prefers-reduced-motion:reduce/);
- assert.match(css,/min-width:44px/);
-});
-
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,access} from 'node:fs/promises';
@@ -95,4 +81,18 @@ test('production Angular header renders the approved SafePrice logo asset',async
  const productionHtml=await read('dist/cloudflare/index.html');
  assert.match(productionHtml,/<img[^>]+class="brand-logo"[^>]+src="\/SafePrice\.svg/);
  await access('dist/cloudflare/SafePrice.svg');
+});
+
+test('footer retains the official SafePrice LinkedIn destination and accessible brand icon',async()=>{
+ const html=await read('src/app/components/footer/footer.component.html');
+ const css=await read('src/styles.css');
+ assert.ok(html.includes('© <span id="currentYear"></span> SafePrice'));
+ assert.ok(html.includes('https://www.linkedin.com/company/safeprice-retailops'));
+ assert.ok(html.includes('target="_blank" rel="noopener noreferrer"'));
+ assert.ok(html.includes('aria-label="Follow SafePrice on LinkedIn"'));
+ assert.ok(html.includes('title="Follow SafePrice on LinkedIn"'));
+ assert.ok(html.includes('viewBox="0 0 24 24"'));
+ assert.ok(css.includes('.linkedin-link:focus-visible'));
+ assert.ok(css.includes('prefers-reduced-motion:reduce'));
+ assert.ok(css.includes('min-width:44px'));
 });
