@@ -763,7 +763,7 @@ browserTest('advanced settings are drafted, validated, saved and reflected in re
  await page.locator('#rows input[type="checkbox"]').first().check();
  await page.click('#toExport');
  await visible(page.locator('#exportStage'));
- await page.locator('#freshFile').setInputFiles(file('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\\nshirt,Test shirt,Size,S,001,10.00\n'));
+ await page.locator('#freshFile').setInputFiles(file('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Test shirt,Size,S,001,10.00\n'));
  await visible(page.locator('#exportFootprint'));
  await page.check('#confirm');
  const download=page.waitForEvent('download');
