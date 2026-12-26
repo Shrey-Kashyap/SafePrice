@@ -120,7 +120,7 @@ progress::-moz-progress-bar{background:var(--brand);border-radius:99px}
 .future-plan{border-style:dashed!important}.future-plan .tag{display:table;margin-bottom:10px}.future-plan strong{color:var(--muted)!important;font-size:1.25rem!important}
 .verify ol{margin:12px 0;padding-left:20px;color:var(--muted);font-size:.92rem}
 .legal details[open] summary{margin-bottom:14px}.legal details .ico{color:var(--brand)}
-footer{display:flex;justify-content:center;align-items:center;min-height:42px;border-top:1px solid var(--line);padding:8px 16px;background:#fff;color:var(--muted);font-size:.76rem}footer>span:first-child{white-space:nowrap}
+footer{display:flex;justify-content:center;align-items:center;min-height:42px;border-top:1px solid var(--line);padding:8px 16px;background:#fff;color:var(--muted);font-size:.76rem}
 #adminSetup{overflow-wrap:anywhere;max-width:100%}
 .analytics-choice{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:14px 16px;border:1px solid #b8d8d1;border-radius:12px;background:#f0f8f5;flex-wrap:wrap}
 .analytics-choice div{flex:1;min-width:180px}.analytics-choice p{font-size:.84rem;color:var(--muted);margin:3px 0 0}.analytics-choice button{font-size:.82rem}

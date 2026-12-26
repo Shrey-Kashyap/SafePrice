@@ -38,7 +38,7 @@ jobs:
         run: npm ci
 
       - name: Build static site assets
-        if: matrix.suite != 'worker'
+        if: matrix.suite != 'worker' && matrix.suite != 'browser'
         run: npm run build:sites
 
       - name: Build Cloudflare Worker assets

@@ -397,7 +397,9 @@ function updateFeedbackLauncherVisibility(){
   if(el.hidden||el.closest('[hidden]'))return false;
   const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>innerHeight-92&&r.top<innerHeight;
  });
- launcher.hidden=!account?.insightsAvailable||dialogOpen||important;
+ // The observer below watches `hidden`, so only write a real change or it re-triggers itself forever.
+ const next=!account?.insightsAvailable||dialogOpen||important;
+ if(launcher.hidden!==next)launcher.hidden=next;
 }
 window.addEventListener('scroll',updateFeedbackLauncherVisibility,{passive:true});
 window.addEventListener('resize',updateFeedbackLauncherVisibility);
