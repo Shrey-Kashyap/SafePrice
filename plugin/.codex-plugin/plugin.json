@@ -1,0 +1,17 @@
+{
+  "name": "safeprice",
+  "version": "0.1.0",
+  "description": "Review Shopify price update risks from SafePrice summary counts.",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "SafePrice",
+    "shortDescription": "Review Shopify price update risks",
+    "longDescription": "Plan a local spreadsheet check and triage duplicate SKUs, conflicting costs and price warnings using summary counts. Files stay in the SafePrice browser workspace.",
+    "developerName": "SafePrice",
+    "category": "Productivity",
+    "capabilities": ["Read"],
+    "websiteURL": "https://safeprice.retailops.workers.dev",
+    "defaultPrompt": ["Use SafePrice to help me review supplier cost conflicts before a Shopify import."]
+  }
+}

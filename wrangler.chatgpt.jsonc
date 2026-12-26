@@ -1,0 +1,6 @@
+{
+  "name": "safeprice-chatgpt",
+  "main": "worker/chatgpt.mjs",
+  "compatibility_date": "2025-11-25",
+  "observability": {"enabled": false}
+}
