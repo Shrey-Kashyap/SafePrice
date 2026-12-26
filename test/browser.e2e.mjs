@@ -123,6 +123,10 @@ browserTest('quick start dismissal survives reload and cost samples stay separat
  assert.equal(await page.locator('#fileSource').textContent(),'Your files');
  await hidden(page.locator('#report'));
  assert.equal(await page.locator('#target').inputValue(),'cost');
+ await page.keyboard.press('Escape');await page.locator('#workspaceDemo').click();
+ await visible(page.locator('#report'));
+ assert.equal(await page.locator('#target').inputValue(),'cost');
+ assert.equal(await page.locator('#fileSource').textContent(),'Sample');
 }));
 browserTest('navigation opens the quick guide',async()=>withPage(390,844,async page=>{
  await gotoReady(page);await page.locator('#nav-tutorial').click();
@@ -132,7 +136,10 @@ browserTest('primary upload action and secondary replace-files action open the u
  await gotoReady(page);await page.locator('#analyticsDecline').click();
  await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));await visible(page.locator('#catalog'));
  await page.locator('[data-upload-close]').click();await hidden(page.locator('#uploadDialog'));
- await page.locator('#openUploadDialog').click();await visible(page.locator('#uploadDialog'));
+ await hidden(page.locator('#openUploadDialog'));await visible(page.locator('#uploadResume #resumeUpload'));
+ await visible(page.locator('#uploadResume #workspaceDemo'));await hidden(page.locator('#resumeFiles'));
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'resumeUpload');
+ await page.locator('#resumeUpload').click();await visible(page.locator('#uploadDialog'));
  await page.locator('[data-upload-close]').click();await hidden(page.locator('#uploadDialog'));
  await page.locator('[data-step="1"]').click();await visible(page.locator('#uploadDialog'));
  const catalogue='Handle,Title,Variant SKU,Variant Price\nitem-one,Test item,001,10.00\n';
@@ -144,6 +151,10 @@ browserTest('primary upload action and secondary replace-files action open the u
  await enabled(page.locator('#toMap'));
  assert.match(await page.locator('#catalogState').textContent(),/row/);
  await page.locator('#toMap').click();await hidden(page.locator('#uploadDialog'));await visible(page.locator('#mapStage'));
+ await visible(page.locator('#openUploadDialog'));assert.equal(await page.locator('#openUploadDialog').innerText(),'Replace files');
+ assert.ok(await page.locator('#openUploadDialog').evaluate(el=>el.classList.contains('secondary')));
+ await page.locator('#openUploadDialog').click();await visible(page.locator('#uploadDialog'));
+ await page.keyboard.press('Escape');await visible(page.locator('#mapStage'));
 }));
 browserTest('upload cards accept dropped CSV files and show completion state',async()=>withPage(390,844,async page=>{
  await gotoReady(page);await page.locator('#analyticsDecline').click();await page.locator('#startCheck').click();
@@ -450,6 +461,15 @@ browserTest('capture desktop and mobile UI previews for pull request review',asy
    await page.evaluate(()=>document.fonts.ready);
    await page.screenshot({path:'artifacts/safeprice-'+name+'.png',fullPage:true});
    await page.locator('footer').screenshot({path:'artifacts/safeprice-'+name+'-footer.png'});
+   await page.locator('#analyticsDecline').click();
+   await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));
+   await page.keyboard.press('Escape');await visible(page.locator('#resumeUpload'));await hidden(page.locator('#openUploadDialog'));
+   await page.screenshot({path:'artifacts/safeprice-'+name+'-upload.png',fullPage:true});
+   await page.locator('#resumeUpload').click();await visible(page.locator('#uploadDialog'));
+   await page.locator('#catalog').setInputFiles({name:'catalogue.csv',mimeType:'text/csv',buffer:Buffer.from('Handle,Title,Variant SKU,Variant Price\nitem-one,Test item,001,10.00\n')});
+   await visible(page.locator('#catalogState.loaded'));
+   await page.keyboard.press('Escape');await visible(page.locator('#resumeUpload'));
+   await page.screenshot({path:'artifacts/safeprice-'+name+'-upload-partial.png',fullPage:true});
   });
  }
 });
@@ -673,11 +693,16 @@ browserTest('closed upload resumes both files and login preserves a quota-limite
  await visible(page.locator('#catalogState.loaded'));
  await page.keyboard.press('Escape');
  assert.match(await page.innerText('#resumeHint'),/supplier/);
- await page.click('#openUploadDialog');
+ await hidden(page.locator('#openUploadDialog'));await hidden(page.locator('#workspaceDemo'));
+ assert.equal(await page.locator('#resumeUpload').innerText(),'Add supplier file');
+ await page.click('#resumeUpload');
  assert.equal(await page.evaluate(()=>document.activeElement.id),'supplier');
  await page.locator('#supplier').setInputFiles(csv('SKU,Price\n001,11.00\n'));
  await visible(page.locator('#supplierState.loaded'));
- await page.keyboard.press('Escape');await page.click('#resumeFiles');
+ await page.keyboard.press('Escape');
+ await hidden(page.locator('#resumeUpload'));await visible(page.locator('#resumeFiles'));await visible(page.locator('#openUploadDialog'));
+ assert.equal(await page.locator('#openUploadDialog').innerText(),'Change files');
+ await page.click('#resumeFiles');
  await page.click('#scan');await page.click('#toExport');
  await page.locator('#freshFile').setInputFiles(file);
  await visible(page.locator('#exportFootprint'));await page.check('#confirm');

@@ -190,6 +190,9 @@ app-root .sample-icon svg{width:22px;height:22px}
 #uploadResume{padding:32px 20px;text-align:center}
 #uploadResume h2{font-size:20px;margin:0}
 #uploadResume p{margin:6px auto 14px}
+#uploadResume .upload-resume-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin-top:18px}
+#uploadResume .upload-resume-actions button{min-height:44px}
+#uploadResume .upload-resume-actions #resumeUpload{min-width:156px}
 #workbench #uploadStage .section-title{display:none}
 #workbench .file-help{margin:14px 0 4px}
 #workbench #filePrivacy summary,#workbench .file-help summary{min-height:44px;line-height:44px}
@@ -235,7 +238,6 @@ app-root .sample-icon svg{width:22px;height:22px}
  #workbench .workspace-head{padding:12px}
  #workbench .workspace-head h2{font-size:21px}
  #workbench .workspace-head{gap:6px}
- #workbench .workspace-head:has(#workspaceDemo:not([hidden])) .workspace-actions{flex-wrap:nowrap}
  #workbench .workspace-actions button{padding-inline:8px}
  #workbench .workspace-head #progressLabel{white-space:nowrap}
  #workbench .stepper{padding:0 4px}
