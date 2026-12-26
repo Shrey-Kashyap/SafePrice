@@ -65,7 +65,7 @@ after(async()=>{await browser?.close();await new Promise(resolve=>server?.close(
 const visible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible());};
 const hidden=async locator=>{await locator.waitFor({state:'hidden'});assert.equal(await locator.isVisible(),false);};
 const enabled=async locator=>{assert.equal(await locator.isEnabled(),true);};
-async function gotoReady(page,url=base){await page.goto(url);await page.waitForFunction(()=>window.__SAFEPRICE_WORKSPACE_READY__===true,{timeout:10000});}
+async function gotoReady(page,url=base){await page.goto(url);await page.waitForFunction(()=>window.__SAFEPRICE_WORKSPACE_READY__===true,null,{timeout:10000});}
 async function withPage(width,height,fn){
  const context=await browser.newContext({viewport:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
