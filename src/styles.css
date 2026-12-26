@@ -303,5 +303,5 @@ app-root .linkedin-link:hover:before,app-root .linkedin-link:focus-visible:befor
 @media(prefers-reduced-motion:reduce){app-root .linkedin-link:before{transition:none}}
 
 /* Keep the Spot the Risk card at its designed height over the shared button target size. */
-app-root .risk-scan-action{min-height:112px}
-@media(max-width:760px){app-root .risk-scan-action{min-height:92px}}
+app-root #challengeOpen.risk-scan-action{min-height:112px}
+@media(max-width:760px){app-root #challengeOpen.risk-scan-action{min-height:92px}}

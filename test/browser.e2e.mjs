@@ -759,6 +759,8 @@ browserTest('advanced settings are drafted, validated, saved and reflected in re
  await page.click('#scan');
  await visible(page.locator('#report'));
  assert.equal((await page.locator('#rows tr').first().locator('td').nth(3).innerText()).trim(),'15.00');
+ // A 50% increase is above the 30% threshold, so the merchant has to select it.
+ await page.locator('#rows input[type="checkbox"]').first().check();
  await page.click('#toExport');
  await visible(page.locator('#exportStage'));
  await page.locator('#freshFile').setInputFiles(file('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\\nshirt,Test shirt,Size,S,001,10.00\n'));
@@ -768,8 +770,8 @@ browserTest('advanced settings are drafted, validated, saved and reflected in re
  await page.click('#download');
  const saved=await download;
  const csv=await readFile(await saved.path(),'utf8');
- assert.ok(csv.includes('001,15.00'));
- assert.ok(!csv.includes('001,14.00'));
+ assert.ok(csv.includes('shirt,Test shirt,Size,S,15.00'));
+ assert.ok(!csv.includes('14.00'));
  await checkWidth(page);
 }));
 
