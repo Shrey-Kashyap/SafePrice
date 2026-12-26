@@ -65,6 +65,7 @@ after(async()=>{await browser?.close();await new Promise(resolve=>server?.close(
 const visible=async locator=>{await locator.waitFor({state:'visible'});assert.ok(await locator.isVisible());};
 const hidden=async locator=>{await locator.waitFor({state:'hidden'});assert.equal(await locator.isVisible(),false);};
 const enabled=async locator=>{assert.equal(await locator.isEnabled(),true);};
+async function gotoReady(page,url=base){await page.goto(url);await page.waitForFunction(()=>window.__SAFEPRICE_WORKSPACE_READY__===true,{timeout:10000});}
 async function withPage(width,height,fn){
  const context=await browser.newContext({viewport:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
@@ -72,7 +73,7 @@ async function withPage(width,height,fn){
 }
 async function checkWidth(page){const sizes=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));assert.ok(sizes.content<=sizes.viewport+1,JSON.stringify(sizes));}
 browserTest('desktop: focused workspace tabs, keyboard navigation, dialogs and feedback',async()=>withPage(1366,900,async page=>{
- await page.goto(base);await visible(page.locator('sp-header .app-header'));await visible(page.locator('sp-sidebar .sidebar'));await visible(page.locator('sp-workspace-view #view-workspace'));for(const selector of ['sp-samples-view #view-templates','sp-tutorial-view #view-tutorial','sp-pricing-view #view-pricing','sp-privacy-view #view-privacy'])assert.equal(await page.locator(selector).count(),1,selector+' should be mounted by Angular even while its tab is inactive');await page.waitForFunction(()=>Boolean(window.__SAFEPRICE_BOOTSTRAP__));await visible(page.locator('#headerSignIn'));await hidden(page.locator('#uploadDialog'));await hidden(page.locator('#uploadStage'));
+ await gotoReady(page);await visible(page.locator('sp-header .app-header'));await visible(page.locator('sp-sidebar .sidebar'));await visible(page.locator('sp-workspace-view #view-workspace'));for(const selector of ['sp-samples-view #view-templates','sp-tutorial-view #view-tutorial','sp-pricing-view #view-pricing','sp-privacy-view #view-privacy'])assert.equal(await page.locator(selector).count(),1,selector+' should be mounted by Angular even while its tab is inactive');await page.waitForFunction(()=>Boolean(window.__SAFEPRICE_BOOTSTRAP__));await visible(page.locator('#headerSignIn'));await hidden(page.locator('#uploadDialog'));await hidden(page.locator('#uploadStage'));
  await hidden(page.locator('#workbench'));
  await visible(page.locator('#taskPrompt'));await page.locator('[data-task-skip]').click();await hidden(page.locator('#taskPrompt'));
  await hidden(page.locator('#view-pricing'));await hidden(page.locator('#view-privacy'));
@@ -87,23 +88,23 @@ browserTest('desktop: focused workspace tabs, keyboard navigation, dialogs and f
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/workspace-desktop.png'});
 }));
 browserTest('mobile landing: optional task prompt fits a narrow viewport',async()=>withPage(320,780,async page=>{
- await page.goto(base);await visible(page.locator('#taskPrompt'));await checkWidth(page);
+ await gotoReady(page);await visible(page.locator('#taskPrompt'));await checkWidth(page);
  for(const selector of ['[data-task-intent="price"]','[data-task-intent="cost"]','[data-task-intent="unsure"]','[data-task-skip]']){const box=await page.locator(selector).boundingBox();assert.ok(box.height>=44,selector+' target height '+box.height);}
  await page.locator('[data-task-intent="cost"]').click();assert.equal(await page.locator('#target').inputValue(),'cost');
  await visible(page.locator('#uploadDialog'));await visible(page.locator('#uploadStage'));await checkWidth(page);
 }));
 for(const [intent,target] of [['price','price'],['cost','cost']]){
  browserTest('task chooser: '+intent+' opens the upload dialog with that update type',async()=>withPage(390,844,async page=>{
-  await page.goto(base);await page.locator('[data-task-intent="'+intent+'"]').click();
+  await gotoReady(page);await page.locator('[data-task-intent="'+intent+'"]').click();
   await visible(page.locator('#uploadDialog'));assert.equal(await page.locator('#target').inputValue(),target);
  }));
 }
 browserTest('task chooser: explore workflow opens the tutorial',async()=>withPage(390,844,async page=>{
- await page.goto(base);await page.locator('[data-task-intent="unsure"]').click();
+ await gotoReady(page);await page.locator('[data-task-intent="unsure"]').click();
  await visible(page.locator('#view-tutorial'));await hidden(page.locator('#uploadDialog'));
 }));
 browserTest('upload dialog opens from the primary action and header button, closes accessibly, and continues after valid files',async()=>withPage(390,844,async page=>{
- await page.goto(base);await page.locator('#analyticsDecline').click();
+ await gotoReady(page);await page.locator('#analyticsDecline').click();
  await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));await visible(page.locator('#catalog'));
  await page.locator('[data-upload-close]').click();await hidden(page.locator('#uploadDialog'));
  await page.locator('#openUploadDialog').click();await visible(page.locator('#uploadDialog'));
@@ -120,7 +121,7 @@ browserTest('upload dialog opens from the primary action and header button, clos
  await page.locator('#toMap').click();await hidden(page.locator('#uploadDialog'));await visible(page.locator('#mapStage'));
 }));
 browserTest('upload cards accept dropped CSV files and show completion state',async()=>withPage(390,844,async page=>{
- await page.goto(base);await page.locator('#analyticsDecline').click();await page.locator('#startCheck').click();
+ await gotoReady(page);await page.locator('#analyticsDecline').click();await page.locator('#startCheck').click();
  const catalogue='Handle,Title,Variant SKU,Variant Price\nitem-one,Test item,001,10.00\n';
  const supplier='SKU,New Price\n001,12.00\n';
  for(const [id,name,contents] of [['catalog','catalogue.csv',catalogue],['supplier','supplier.csv',supplier]]){
@@ -137,7 +138,7 @@ browserTest('upload cards accept dropped CSV files and show completion state',as
  await enabled(page.locator('#toMap'));await checkWidth(page);
 }));
 browserTest('sample review, mapping dialogs, safety acknowledgement, update and rollback downloads',async()=>withPage(1366,900,async page=>{
- await page.goto(base);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsDecline').click();
+ await gotoReady(page);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsDecline').click();
  await page.locator('#demo').click();await visible(page.locator('#report'));await visible(page.locator('#sampleBadge'));
  await page.waitForFunction(()=>[1,2,3].every(n=>document.querySelector('[data-step="'+n+'"]').classList.contains('complete')));
  await page.locator('[data-back="2"]').click();await visible(page.locator('#mapStage'));
@@ -182,7 +183,7 @@ browserTest('admin mobile: all tabs, scrollable table, filter and modal fit',asy
 browserTest('real update download offers a consented self-reported import outcome survey',async()=>withPage(1280,850,async page=>{
  const events=[];page.on('request',r=>{if(r.url().endsWith('/api/insights/events')&&r.method()==='POST')events.push(r.postDataJSON());});
  const catalogue='Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Shirt,Size,S,001,20.00\n';const supplier='SKU,Price\n001,21.00\n';const file=(name,contents)=>({name,mimeType:'text/csv',buffer:Buffer.from(contents)});
- await page.goto(base);await visible(page.locator('#analyticsChoice'));await page.locator('#analyticsAccept').click();await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));
+ await gotoReady(page);await visible(page.locator('#analyticsChoice'));await page.locator('#analyticsAccept').click();await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));
  await page.locator('#catalog').setInputFiles(file('catalogue.csv',catalogue));await page.locator('#supplier').setInputFiles(file('supplier.csv',supplier));await page.waitForFunction(()=>!document.getElementById('toMap').disabled);
  await page.locator('#toMap').click();await page.locator('#scan').click();await visible(page.locator('#report'));await page.locator('#toExport').click();await visible(page.locator('#exportStage'));
  await page.locator('#freshFile').setInputFiles(file('fresh.csv',catalogue));await page.waitForFunction(()=>document.getElementById('freshStatus').textContent.includes('Snapshot matches'));
@@ -195,7 +196,7 @@ browserTest('uploaded catalogue: real workflow cannot export until the fresh cat
  const catalogue='Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nSP-PRIVACY-CANARY-HANDLE-7F4A9C,SP-PRIVACY-CANARY-TITLE-7F4A9C,Size,S,SP-PRIVACY-CANARY-SKU-7F4A9C,987654321.98\n';
  const supplier='SKU,Price\nSP-PRIVACY-CANARY-SKU-7F4A9C,987654322.99\n';
  const file=(name,contents)=>({name,mimeType:'text/csv',buffer:Buffer.from(contents)});
- await page.goto(base);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsAccept').click();await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));
+ await gotoReady(page);await visible(page.locator('#headerSignIn'));await page.locator('#analyticsAccept').click();await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));
  await page.locator('#catalog').setInputFiles(file('SP-PRIVACY-CANARY-CATALOGUE-7F4A9C.csv',catalogue));await page.locator('#supplier').setInputFiles(file('SP-PRIVACY-CANARY-SUPPLIER-7F4A9C.csv',supplier));
  await page.waitForFunction(()=>!document.getElementById('toMap').disabled);
  await page.locator('#toMap').click();await visible(page.locator('#mapStage'));await page.locator('#scan').click();await visible(page.locator('#report'));await page.locator('#toExport').click();await visible(page.locator('#freshCard'));
@@ -251,14 +252,14 @@ browserTest('mobile landing: primary and sample actions visible, consent gates C
 browserTest('landing flag off: no promise of unlimited free exports; declined analytics never tracks CTA',async()=>withPage(390,844,async page=>{
  const events=[];page.on('request',r=>{if(r.url().endsWith('/api/insights/events'))events.push(r.postDataJSON());});
  await page.route('**/api/account',r=>r.fulfill({json:{signedIn:false,freeExport:false,checkoutEnabled:false,authEnabled:true,betaOne:false,admin:false,insightsAvailable:true}}));
- await page.goto(base);await visible(page.locator('#analyticsChoice'));assert.match(await page.locator('#landingAccess').textContent(),/Free preview/);
+ await gotoReady(page);await visible(page.locator('#analyticsChoice'));assert.match(await page.locator('#landingAccess').textContent(),/Free preview/);
  await page.locator('#analyticsDecline').click();await page.locator('#demo').click();await visible(page.locator('#report'));
  assert.equal(events.length,0);
 }));
 
 for(const [width,height] of [[390,844],[1440,1000]]){
  browserTest('Spot the Risk landing action is prominent and accessible at '+width+'px',async()=>withPage(width,height,async page=>{
-  await page.goto(base);
+  await gotoReady(page);
   const action=page.locator('#challengeOpen');
   await visible(action);
   assert.equal((await action.innerText()).replace(/\\s+/g,' ').trim(),'Spot the risk Can you catch the risky changes?');
@@ -352,7 +353,7 @@ browserTest('static GEO article is mobile readable and routes to a relevant samp
 
 
 browserTest('review filters, SKU search and deltas preserve full-report selection on mobile',async()=>withPage(360,800,async page=>{
- await page.goto(base);await page.waitForFunction(()=>!document.getElementById('headerSignIn')?.hidden&&!document.getElementById('demo')?.disabled);await visible(page.locator('#demo'));await page.locator('#demo').click();await visible(page.locator('#report'));
+ await gotoReady(page);await page.waitForFunction(()=>!document.getElementById('headerSignIn')?.hidden&&!document.getElementById('demo')?.disabled);await visible(page.locator('#demo'));await page.locator('#demo').click();await visible(page.locator('#report'));
  assert.equal(await page.locator('#reviewSelectionCount').textContent(),'2 changes selected');
  await page.locator('#stats [data-status="review"]').click();assert.equal(await page.locator('#filter').inputValue(),'review');
  assert.equal(await page.locator('#rows tr').count(),2);
