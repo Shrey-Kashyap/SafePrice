@@ -12,10 +12,10 @@ test('search composes with status, preserves leading zeros and never mutates the
 test('change labels show significant changes without mistaking blocked rows or zero base for a percentage',()=>{
  assert.equal(changeLabel(data[0]),'−90.0%');
  assert.equal(changeLabel(data[1]),'+10.0%');
- assert.equal(changeLabel(data[2]),'—');
+ assert.equal(changeLabel(data[2]),'N/A');
  assert.equal(changeLabel({status:'review',old:'0',newPrice:'20'}),'From zero');
  assert.equal(changeLabel({status:'same',old:'0',newPrice:'0'}),'0%');
- assert.equal(changeLabel({status:'review',old:'bad',newPrice:'20'}),'—');
+ assert.equal(changeLabel({status:'review',old:'bad',newPrice:'20'}),'N/A');
 });
 
 test('review hints distinguish both zero directions, threshold and blocked matches',()=>{

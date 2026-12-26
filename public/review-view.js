@@ -10,9 +10,9 @@ export function visibleReviewRows(results, status, query) {
 }
 
 export function changeLabel(row) {
- if (row.status === 'blocked') return '—';
+ if (row.status === 'blocked') return 'N/A';
  const before = cents(row.old), after = cents(row.newPrice);
- if (before === null || after === null) return '—';
+ if (before === null || after === null) return 'N/A';
  if (before === 0) return after === 0 ? '0%' : 'From zero';
  const change = (after - before) * 100 / before;
  if (change === 0) return '0%';

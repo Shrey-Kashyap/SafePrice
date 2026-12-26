@@ -52,3 +52,11 @@ The Angular theme, header, navigation and sample preview follow the updated [des
 The production build, syntax checks, 74 core tests and 15 integration tests passed via npm run ci. Five Angular checks, TypeScript compilation and 36 browser tests passed. Five new viewport cases check navigation orientation, pointer access, first actions, preview placement, focus visibility, tabular numerals and page width. A failing 40px dismiss target was corrected and retested.
 
 A separate temporary Chromium check covered 320, 390, 768, 820, 1280 and 1440px. Home, upload, review, export, mapping, samples, tutorial, pricing and privacy passed document-width checks. Axe-core reported no violations for the wcag2a, wcag2aa and wcag21aa tags across those 54 snapshots. See the [visual audit](CONVERSION_UX_AUDIT.md#current-merchant-theme--desktop-and-mobile). These local guest checks do not establish accessibility conformance, cross-browser parity, conversion lift or live Shopify behaviour.
+
+## Guest flow verification
+
+The client now opens a native login dialog only on request. It uses the existing provider in the same tab for an empty workspace and a separate tab during work. For up to five minutes after opening that tab, returning to the workspace refreshes the account and policy until signed in. Keep the original tab open. No spreadsheet persistence or server authorization changes.
+
+The Cloudflare build, syntax checks, 74 core, 15 integration, 5 Angular and 40 browser tests passed, along with TypeScript compilation. New browser cases cover Skip, Escape, focus restoration, login unavailable, resuming partial uploads and the quota gate before and after simulated login. The provider and account transition were mocked. Live Google sign-in and Shopify import were not exercised.
+
+The temporary Chromium walkthrough checked 11 views at 320, 390, 768, 820, 1280 and 1440px. All 66 passed document-width checks and returned no axe-core violations for wcag2a, wcag2aa and wcag21aa. This is limited automated coverage. See the [guest walkthrough](CONVERSION_UX_AUDIT.md#guest-flow-and-optional-login).

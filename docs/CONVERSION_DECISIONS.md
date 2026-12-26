@@ -34,3 +34,9 @@ These apply cognitive fluency, progressive disclosure and recognition over recal
 ## Merchant theme
 
 Use [Polaris colour values and familiar admin patterns](../design-system/safeprice/MASTER.md) in the existing Angular client. Keep the SafePrice identity, local fonts, CSP and standalone file flow. The dark header separates account actions from the price decision. A restrained serif introduces the task. System sans and aligned numerals keep comparisons legible. On small screens the active tab and both entry actions remain visible without swiping. The example above the shortcuts lets merchants recognise risky changes before learning the controls. Test that hypothesis through unaided task completion and review accuracy. The visual checks establish layout behaviour only.
+
+## Guest access and login
+
+Offer login on request. Keep the existing Google provider, account rules and sign-out route. Guests can practice and select files without an account. When the server requires login for an export, explain that before upload and at the point of download. Preserve loaded work in its original tab across the provider redirect. Skip dismisses the dialog without granting access.
+
+Keep Privacy in navigation, optional metrics beside the opt-in and file handling below the file pickers. Remove repeated reassurance from the landing page, sidebar and success footer. Retain material limitations and import warnings. Apply the spacing, touch target and typography guidance from [PencilPlaybook](https://github.com/stevembarclay/pencilplaybook/blob/main/SKILL.md) to the existing Angular UI. No design runtime or new dependency is required.

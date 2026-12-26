@@ -52,3 +52,27 @@ These built-client captures supersede the earlier visual treatments. Synthetic g
 | Practice review | [1440](conversion/web-1440-review.webp) | [390](conversion/web-390-review.webp) | [820](conversion/web-820-review.webp) |
 
 The first action and example now sit alongside each other on desktop. On phones all navigation destinations fit in one row and both actions precede the sample. The previous layout repeated the logo text at small sizes and left the import warning awkwardly wrapped. The new heading groups the timing phrase together. Review keeps identity, amounts and explanations together even when the table collapses. Visual checks also caught a missing symbol in Samples and a hard-to-recognise privacy link. The example now uses a line icon and privacy links have underlines.
+
+## Guest flow and optional login
+
+Built client with synthetic catalogue data. These screenshots supersede the earlier theme captures.
+
+| Screen | Desktop | Phone |
+|---|---|---|
+| Start | [1440](conversion/flow-1440-home.webp) | [390](conversion/flow-390-home.webp) |
+| Log in | [1440](conversion/flow-1440-login.webp) | [390](conversion/flow-390-login.webp) |
+| Choose files | | [390](conversion/flow-390-upload.webp) |
+| Review | [1440](conversion/flow-1440-review.webp) | [390](conversion/flow-390-review.webp) |
+
+| Merchant action | What happens |
+|---|---|
+| Open SafePrice | Start with a sample or check files. No login prompt or beta badge. |
+| Choose Log in | Continue with Google, skip, close or press Escape. Only continuing starts authentication. |
+| Check my files | Choose Shopify CSV and supplier CSV or Excel. Instructions and file handling are available below the fields. |
+| Close and resume | Reopening targets the missing file. With both loaded, go directly to Match columns. |
+| Match columns | Inspect the mapped values, adjust pricing if needed and run the review. |
+| Review | Check zeroes and flagged changes. Ready rows start selected. Blocked rows stay excluded. |
+| Preview export | Check the variant footprint, supply a fresh export for real data, then acknowledge risks. If login is required, Skip keeps the review and leaves the gate in place. |
+| Download | Save the update and previous values. Shopify import remains a separate step. |
+
+At 390px, whitespace-separated visible words changed from 100 to 81 on the landing page, 48 to 42 on upload, 126 to 120 on sample review and 76 to 65 on sample export. Text counts describe density only. Usability and conversion still need merchant testing.
