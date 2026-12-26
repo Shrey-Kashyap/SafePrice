@@ -186,7 +186,7 @@ browserTest('mobile: tabs reachable, independent dialog, no document overflow, w
  await page.getByRole('tab',{name:'Pricing'}).click();await visible(page.locator('#view-pricing'));await checkWidth(page);
  await page.getByRole('tab',{name:'Workspace'}).click();await visible(page.locator('#report'));await checkWidth(page);
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/review-mobile.png'});
- await visible(page.locator('#feedbackLauncher'));await page.locator('#feedbackLauncher').click();await visible(page.locator('#feedback'));await checkWidth(page);await page.locator('#feedback [data-close]').click();
+ await hidden(page.locator('#feedbackLauncher'));await page.locator('#feedbackNav').click();await visible(page.locator('#feedback'));await checkWidth(page);await page.locator('#feedback [data-close]').click();
 }));
 browserTest('admin: separate overview, traffic, workflow, timeline modal and feedback filter',async()=>withPage(1366,900,async page=>{
  const pageErrors=[],adminResponses=[];page.on('pageerror',e=>pageErrors.push(String(e)));page.on('response',r=>{if(r.url().includes('/api/admin/summary'))adminResponses.push(r.status());});await page.goto(base+'/admin');await page.waitForFunction(()=>document.getElementById('status').textContent!=='Loading…',null,{timeout:5000}).catch(()=>{});const adminStatus=await page.locator('#status').textContent();assert.ok(adminStatus.startsWith('Updated'),'Admin failed to load: '+adminStatus+'; page errors: '+pageErrors.join(' | ')+'; summary HTTP: '+adminResponses.join(','));
@@ -287,7 +287,7 @@ for(const [width,height] of [[390,844],[1440,1000]]){
   await gotoReady(page);
   const action=page.locator('#challengeOpen');
   await visible(action);
-  assert.equal((await action.innerText()).replace(/\s+/g,' ').trim(),'Spot the risk Can you identify the risky change?');
+  assert.equal((await action.innerText()).replace(/\s+/g,' ').trim(),'Spot the risk Can you catch the risky changes?');
   const box=await action.boundingBox();
   assert.ok(box && box.height>=(width<760?88:100));
   assert.equal(await action.locator('.risk-scan-icon').count(),1);
@@ -617,6 +617,10 @@ for(const [width,height] of [[320,780],[390,844],[820,940],[1280,800],[1440,900]
     return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
    }),'control is unobstructed');
   }
+  assert.equal(await page.locator('.app-header').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(26, 26, 26)');
+  assert.equal(await page.locator('#startCheck').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(48, 48, 48)');
+  assert.equal(await page.locator('#demo').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
+  if(phone){await hidden(page.locator('#feedbackLauncher'));await visible(page.locator('#feedbackNav'));}
   const copy=await page.locator('.landing-copy').boundingBox();
   const preview=await page.locator('.proof-card').boundingBox();
   if(width>=1280)assert.ok(preview.x>=copy.x+copy.width && preview.y<copy.y+copy.height);
@@ -820,8 +824,8 @@ browserTest('feedback retains entered text after a failed submission and support
  let fail=true;
  await page.route('**/api/insights/feedback',route=>fail?route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({saved:false})}):route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({saved:true,delivery:'sent'})}));
  await gotoReady(page);
- await visible(page.locator('#feedbackLauncher'));
- await page.locator('#feedbackLauncher').click();
+ await hidden(page.locator('#feedbackLauncher'));
+ await page.locator('#feedbackNav').click();
  await visible(page.locator('#feedback'));
  await page.locator('#feedbackMessage').fill('Please improve the supplier mapping workflow.');
  await page.locator('#feedbackForm').evaluate(form=>form.requestSubmit());
@@ -834,7 +838,7 @@ browserTest('feedback retains entered text after a failed submission and support
  await checkWidth(page);
 }));
 
-browserTest('feedback launcher respects reduced motion and hides while a dialog is open',async()=>withPage(390,844,async page=>{
+browserTest('desktop feedback launcher respects reduced motion and hides while a dialog is open',async()=>withPage(1440,900,async page=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await gotoReady(page);
  await visible(page.locator('#feedbackLauncher'));

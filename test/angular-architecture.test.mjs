@@ -140,5 +140,5 @@ test('Spot the Risk trigger owns an isolated accessible visual treatment',async(
  assert.ok(css.includes('risk-scan-icon'));
  assert.ok(!css.includes('#landing #challengeOpen{'),'legacy landing ID styling must not compete with the component class');
  assert.ok(!legacy.includes('Distinctive Spot the Risk action'),'duplicate global component styling must be removed');
- assert.ok(landing.includes('aria-label="Spot the risk. Can you identify the risky change?"'));
+ assert.ok(landing.includes('aria-label="Spot the risk. Can you catch the risky changes?"'));
 });
