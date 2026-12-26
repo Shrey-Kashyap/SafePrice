@@ -125,3 +125,20 @@ test('merchant workflow stages use clear editorial context and preserve function
  assert.ok(app.includes('A mapping with this name already exists'));
  assert.ok(app.includes('supplierIdentifier'));
 });
+
+
+test('Spot the Risk trigger owns an isolated accessible visual treatment',async()=>{
+ const landing=await read('src/app/components/landing/landing.component.html');
+ const css=await read('src/styles.css');
+ const legacy=await read('public/style.css');
+ assert.match(landing,/id="challengeOpen"[^>]*class="risk-scan-action spot-risk-trigger"/);
+ assert.ok(css.includes('.landing .spot-risk-trigger {'));
+ assert.ok(css.includes('.landing .spot-risk-trigger:hover'));
+ assert.ok(css.includes('.landing .spot-risk-trigger:active'));
+ assert.ok(css.includes('.landing .spot-risk-trigger:focus-visible'));
+ assert.ok(css.includes('prefers-reduced-motion: reduce'));
+ assert.ok(css.includes('risk-scan-icon'));
+ assert.ok(!css.includes('#landing #challengeOpen{'),'legacy landing ID styling must not compete with the component class');
+ assert.ok(!legacy.includes('Distinctive Spot the Risk action'),'duplicate global component styling must be removed');
+ assert.ok(landing.includes('aria-label="Spot the risk. Can you catch the risky changes?"'));
+});
