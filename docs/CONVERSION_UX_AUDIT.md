@@ -40,3 +40,15 @@ The public landing, upload and sample were rechecked in Chromium at 390 × 844, 
 | [Export](conversion/min-390-export.webp) · [tablet](conversion/min-820-export.webp) | 219 → 76 | High. Tablet columns clipped the inclusion reason. Labelled rows show it inline. Unavailable recovery controls no longer compete with the update action. |
 
 Count method — locally build both revisions. With reduced motion and the same guest fixtures, split trimmed Chromium innerText on whitespace for #landing, #uploadDialog, #mapStage, #report and #exportStage. Use the empty upload dialog and default sample with its two preselected rows. Count full panels including numbers, symbols and labels, excluding collapsed content and shared navigation. The combined count fell from 828 to 410. This is a measure of rendered text, not reading time. Real exports retain additional safety guidance. At intermediate widths cards take more vertical space, especially on large reports. Filters and paging remain available.
+
+## Current merchant theme · desktop and mobile
+
+These built-client captures supersede the earlier visual treatments. Synthetic guest data only.
+
+| State | Desktop | Phone | Tablet |
+|---|---|---|---|
+| Start | [1440](conversion/web-1440-home.webp) | [390](conversion/web-390-home.webp) | |
+| Upload | [1440](conversion/web-1440-upload.webp) | [390](conversion/web-390-upload.webp) | |
+| Practice review | [1440](conversion/web-1440-review.webp) | [390](conversion/web-390-review.webp) | [820](conversion/web-820-review.webp) |
+
+The first action and example now sit alongside each other on desktop. On phones all navigation destinations fit in one row and both actions precede the sample. The previous layout repeated the logo text at small sizes and left the import warning awkwardly wrapped. The new heading groups the timing phrase together. Review keeps identity, amounts and explanations together even when the table collapses. Visual checks also caught a missing symbol in Samples and a hard-to-recognise privacy link. The example now uses a line icon and privacy links have underlines.

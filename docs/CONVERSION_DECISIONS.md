@@ -30,3 +30,7 @@ Minimal copy is a standing product goal alongside successful review, safe export
 | Shorten repeat tasks | Rely on recognition and visible examples | Phone mapping hid the submit action below several paragraphs | Medium | Low | Less explanation | Keep a raw preview, settings and mappings together. Move learning to the guide. |
 
 These apply cognitive fluency, progressive disclosure and recognition over recall. The sample still provides value before a commitment. Optional usage reporting stays after the work area with equal access to refusal. Check comprehension of zero, missing SKUs and carried variants alongside completion rates. A shorter interface alone does not prove higher conversion.
+
+## Merchant theme
+
+Use [Polaris colour values and familiar admin patterns](../design-system/safeprice/MASTER.md) in the existing Angular client. Keep the SafePrice identity, local fonts, CSP and standalone file flow. The dark header separates account actions from the price decision. A restrained serif introduces the task. System sans and aligned numerals keep comparisons legible. On small screens the active tab and both entry actions remain visible without swiping. The example above the shortcuts lets merchants recognise risky changes before learning the controls. Test that hypothesis through unaided task completion and review accuracy. The visual checks establish layout behaviour only.

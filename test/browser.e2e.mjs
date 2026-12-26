@@ -507,3 +507,35 @@ test('tablet keeps row decisions and carried variants within the workspace',asyn
  await assertFits('#exportFootprint .table-wrap');
  assert.match(await page.innerText('#exportFootprint'),/Carried forward/);
 }));
+
+for(const [width,height] of [[320,780],[390,844],[820,940],[1280,800],[1440,900]]){
+ test('responsive workspace at '+width+'px keeps navigation and first actions in view',async()=>withPage(width,height,async page=>{
+  await page.goto(base);
+  await visible(page.locator('#analyticsChoice'));
+  await checkWidth(page);
+  const phone=width<=760;
+  assert.equal(await page.locator('.app-nav').getAttribute('aria-orientation'),phone?'horizontal':'vertical');
+  const tabs=page.locator('.app-nav [role=tab]');
+  assert.equal(await tabs.count(),5);
+  for(const control of [...await tabs.all(),page.locator('#demo'),page.locator('#startCheck')]){
+   const box=await control.boundingBox();
+   assert.ok(box && box.x>=0 && box.x+box.width<=width && box.y>=0 && box.y+box.height<=height);
+   if(phone)assert.ok(box.width>=44 && box.height>=44);
+   assert.ok(await control.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   }),'control is unobstructed');
+  }
+  const copy=await page.locator('.landing-copy').boundingBox();
+  const preview=await page.locator('.proof-card').boundingBox();
+  if(width>=1280)assert.ok(preview.x>=copy.x+copy.width && preview.y<copy.y+copy.height);
+  else assert.ok(preview.y>=copy.y+copy.height);
+  await page.locator('#demo').focus();
+  await page.keyboard.press('Tab');
+  assert.ok(await page.locator('#startCheck').evaluate(el=>el.matches(':focus-visible') && parseFloat(getComputedStyle(el).outlineWidth)>=2));
+  await page.locator('#demo').click();
+  await visible(page.locator('#rows'));
+  assert.match(await page.locator('#rows td').first().evaluate(el=>getComputedStyle(el).fontVariantNumeric),/tabular-nums/);
+  await checkWidth(page);
+ }));
+}

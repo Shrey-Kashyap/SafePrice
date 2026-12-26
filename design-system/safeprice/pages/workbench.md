@@ -25,7 +25,7 @@ The workbench is the product, not a marketing dashboard.
 ## Onboarding
 - Task-first prompt is optional and skippable.
 - Selling-price and cost intents preselect the matching target only; do not infer additional data or trigger an export.
-- “Still deciding” returns to the safe default.
+- “Quick guide” opens the tutorial without starting an update.
 - No signup wall before a user can understand the workflow.
 
 ## Motion and accessibility

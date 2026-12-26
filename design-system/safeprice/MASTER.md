@@ -1,84 +1,31 @@
-# SafePrice design system
+# SafePrice design system · 2.0
 
-Version: 1.0  
-Product: SafePrice — Shopify merchant price/cost update review  
-Audience: independent Shopify merchants, operators, agencies and catalogue teams  
-Principle: **A merchant's pricing control desk.** Calm, commercial, precise and trustworthy.
+SafePrice helps merchants review supplier changes before importing a CSV. Lead with the decision and keep the price, SKU and consequence together.
 
-## Research basis
+## Visual language
 
-This system adapts the UI UX Pro Max skill's searchable product/style/palette/typography/motion guidance to SafePrice's actual product type.
+The Angular merchant client adapts the [Shopify Polaris visual language](https://shopify.dev/docs/apps/design) using local CSS in [src/styles.css](../../src/styles.css). Palette based on @shopify/polaris-tokens 9.4.2 ([MIT notice](POLARIS-LICENSE.md)). SafePrice is independent. Keep its own logo and attribution. There is no embedded admin session or third-party component runtime.
 
-- Product matches: E-commerce (high hierarchy and clear commercial states), B2B Service (trust and clarity), Analytics Dashboard (dense data must remain legible), and Inventory & Stock Management (industrial slate + stock green).
-- Style matches: Minimalism & Swiss Style for structure; Data-Dense Dashboard for the workbench; selective Motion-Driven micro-interactions for feedback. Avoid glass-heavy, dark-by-default, 3D, decorative AI gradients and consumer storefront patterns.
-- Palette references: E-commerce uses success green with urgency orange; Inventory & Stock Management uses industrial slate with stock green. SafePrice combines these into an evergreen/paper/orange identity.
-- Typography: a system-first sans stack keeps the app fast and respects the strict self-hosted CSP. Use tabular numerals for all price, percentage, SKU and row-count data. No remote font dependency.
-- Motion: semantic state feedback only. Use transform/opacity; never animate table layout or delay input. Reduced motion renders the final state immediately.
+| Role | Value |
+|---|---|
+| Account bar and pressed controls | #1A1A1A |
+| Primary controls and text | #303030 |
+| Secondary text | #616161 |
+| Canvas, surface, inset | #F1F1F1, #FFFFFF, #F7F7F7 |
+| Dividers and focus | #E3E3E3, #005BD3 |
+| Ready | #014B40 on #AFFEBF |
+| Review | #5E4200 on #FFD6A4 |
+| Blocked | #8E0B21 on #FED1D7 |
 
-Reference: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/main/.claude/skills/ui-ux-pro-max
+Use locally available Georgia or a fallback serif for the main promise, page headings and dialog titles. Use system sans for instructions, actions and operational headings. Use tabular numerals for prices and deltas. Keep italics to a short phrase. Use 8px control corners and 12px panels, restrained shadows and simple line icons.
 
-## Brand differentiation
+## Layout and behaviour
 
-**Positioning:** price operations before import, not another store builder or generic spreadsheet viewer.
-
-**Brand cues**
-- Shielded price-tag mark: identity combines data protection and commerce pricing.
-- Evergreen is the primary brand colour: operational confidence and controlled changes.
-- Warm paper surfaces: readable, less sterile than a default SaaS blue dashboard.
-- Burnt orange is reserved for review/attention and commercial exceptions.
-- Price-led information design: old → proposed values, percentage movement, SKU identity and variant footprint.
-- Explicit language: “previous-values CSV” is not called a guaranteed rollback; download is not called an import.
-
-**Avoid**
-- Purple/pink AI gradients, random glassmorphism, emoji icons, excessive pills, floating cards everywhere, fake savings, fake safety scores, animated tables, or claims of Shopify integration/import confirmation that do not exist.
-
-## Tokens
-
-| Token | Value | Use |
-|---|---|---|
-| Ink | #172A24 | Primary text |
-| Muted | #5E6D65 | Secondary text |
-| Evergreen | #145B43 | Primary actions, active navigation |
-| Evergreen dark | #0D4634 | Hover/pressed |
-| Evergreen soft | #E5EFE8 | Selected/quiet surfaces |
-| Paper | #F7F5EC | Landing and workbench canvas |
-| Surface | #FFFEFA | Panels and cards |
-| Line | #D9DFD5 | Borders/dividers |
-| Burnt orange | #C45B2D | Review/attention accent |
-| Warning | #A84E20 | Review state text |
-| Danger | #A83235 | Blocked/error |
-| Verified | #176447 | Completed/ready |
-
-### Typography
-- Base: system UI sans-serif, 15–16px, body line-height 1.5–1.7.
-- Display: system UI, 800–850 weight, tight tracking only on short headlines.
-- Section headings: 600–750 weight, restrained tracking.
-- Labels: 11–12px, uppercase only for compact overlines, 0.12–0.15em tracking.
-- Data: tabular numerals; use a monospace stack only for identifiers where alignment materially helps.
-- Do not load remote fonts; current CSP is self-only.
-
-### Layout
-- 4/8px spacing rhythm.
-- Marketing hero spacious; workbench standard density; review table locally scrollable.
-- Desktop content max-width 1320px; sidebar 236px.
-- Mobile breakpoints: 760px and 390px, with 320px overflow checks.
-- Cards are structural only. Use tables for comparisons and lists for sequential workflow.
-
-### Component states
-- Ready/complete: evergreen plus explicit “Complete” text/check.
-- Review: orange plus explicit “Needs attention”/“Review required”.
-- Blocked: red plus explanation and recovery action.
-- Pending: neutral, not colour-only.
-- Disabled controls retain visible explanatory text nearby.
-- Keyboard focus: 3px visible outline with 3px offset.
-
-### Motion
-- Hover/press: 150–180ms, colour/border/opacity, max 1px lift.
-- Stage enter: 180–220ms opacity + 6–8px translateY.
-- Checklist completion: 220–260ms small scale/opacity feedback.
-- No layout property animation; no animated table rows; no scroll-jacking.
-- All motion disabled under prefers-reduced-motion.
-- Interactions remain interruptible and never wait for animation to finish.
+- Above 1100px, show the sample alongside the first decision. At narrower widths, put actions first. Keep the preview readable without horizontal scrolling.
+- Through 760px, show all five navigation tabs across the top with icons and short labels. Wider screens have a vertical rail. Keep the current tab and keyboard focus visually distinct.
+- Use one primary button per decision. Put explanations and optional choices behind clearly named controls. Keep material warnings, file limits and selected counts visible when relevant.
+- Preserve readable row labels when a table becomes stacked records. Label status with words. Keep colour as a secondary cue.
+- Use motion only for state feedback. Avoid animated table layout and respect reduced motion. Keep fonts and assets local.
 
 ## UX principles
 
