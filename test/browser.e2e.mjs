@@ -142,7 +142,7 @@ browserTest('sample review, mapping dialogs, safety acknowledgement, update and 
  await page.locator('#demo').click();await visible(page.locator('#report'));await visible(page.locator('#sampleBadge'));
  await page.waitForFunction(()=>[1,2,3].every(n=>document.querySelector('[data-step="'+n+'"]').classList.contains('complete')));
  await page.locator('[data-back="2"]').click();await visible(page.locator('#mapStage'));
- await page.locator('[data-dialog="advancedDialog"]').click();await visible(page.locator('#advancedDialog'));await page.locator('#advancedDialog [data-close]').click();
+ await page.locator('[data-dialog="advancedDialog"]').click();await visible(page.locator('#advancedDialog'));await page.locator('#closeAdvancedSettings').click();
  await page.locator('[data-dialog="mappingDialog"]').click();await visible(page.locator('#mappingDialog'));await page.locator('#templateName').fill('Synthetic supplier');await page.locator('#saveTemplate').click();await page.waitForFunction(()=>document.getElementById('mappingStatus').textContent.includes('Mapping saved'));await page.keyboard.press('Escape');
  await page.locator('[data-dialog="previewDialog"]').click();await visible(page.locator('#previewDialog table'));await page.keyboard.press('Escape');
  await page.locator('#scan').click();await visible(page.locator('#scanProgress'));await hidden(page.locator('#scanProgress'));await visible(page.locator('#report'));assert.ok(await page.locator('#rows tr.risk-reveal').count()>0);
@@ -262,7 +262,7 @@ for(const [width,height] of [[390,844],[1440,1000]]){
   await gotoReady(page);
   const action=page.locator('#challengeOpen');
   await visible(action);
-  assert.equal((await action.innerText()).replace(/\\s+/g,' ').trim(),'Spot the risk Can you catch the risky changes?');
+  assert.equal((await action.innerText()).replace(/\s+/g,' ').trim(),'Spot the risk Can you catch the risky changes?');
   const box=await action.boundingBox();
   assert.ok(box && box.height>=(width<760?88:100));
   assert.equal(await action.locator('.risk-scan-icon').count(),1);
@@ -761,7 +761,7 @@ browserTest('advanced settings are drafted, validated, saved and reflected in re
  assert.equal((await page.locator('#rows tr').first().locator('td').nth(3).innerText()).trim(),'15.00');
  await page.click('#toExport');
  await visible(page.locator('#exportStage'));
- await page.locator('#freshFile').setInputFiles(file('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\\nshirt,Test shirt,Size,S,001,10.00\\n'));
+ await page.locator('#freshFile').setInputFiles(file('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\\nshirt,Test shirt,Size,S,001,10.00\n'));
  await visible(page.locator('#exportFootprint'));
  await page.check('#confirm');
  const download=page.waitForEvent('download');
