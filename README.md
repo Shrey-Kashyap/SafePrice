@@ -1,48 +1,83 @@
-# SafePrice / Beta One
-Public Cloudflare Worker: https://safeprice.retailops.workers.dev
+<p align="center"><img src="public/SafePrice.svg" width="86" alt="SafePrice logo"></p>
 
-## Quick start (reviewers)
+# SafePrice
 
-SafePrice is a pre-import safety checker for Shopify price/cost CSV updates. It is not a Shopify API integration. Try the public beta above using the synthetic sample workflows before uploading anything.
+**Check Shopify price and cost changes before you import them.**
 
-Requires Node.js 24 and npm. To inspect and test the source locally:
+A supplier sends a workbook. A jacket that sells for **$129.00** now reads **$12.90**. The SKU matches and the price is a valid number. Would you catch the 90% drop before it went live?
+
+SafePrice compares a Shopify product export with a supplier price list, flags changes that need a decision and prepares update and rollback CSVs. You decide what goes into Shopify.
+
+[Open SafePrice](https://safeprice.retailops.workers.dev/) · [Watch or download the demo](docs/demo/demo.mp4) · [Follow SafePrice on LinkedIn](https://www.linkedin.com/company/safeprice-retailops/) · [Roadmap](#product-roadmap)
+
+## Watch the jacket price check
+
+[![SafePrice review showing the 90% jacket discount and a zero-price bottle held for review](docs/demo/53.jpg)](docs/demo/demo.mp4)
+
+**84 seconds · narrated and captioned · fictional store**  
+[MP4](docs/demo/demo.mp4) · [Text transcript](docs/demo/transcript.md) · [Shopify catalogue CSV](docs/demo/01-northline-shopify-catalogue.csv) · [Supplier Excel workbook](docs/demo/01-northline-supplier.xlsx)
+
+## Reproduce the demo
+
+Download the two files above using GitHub’s **Download raw file** control. Keep the originals unchanged.
+
+| Video | Step | What to check |
+| --- | --- | --- |
+| 0:21 | Upload | Choose selling prices. Add the Northline Shopify CSV and supplier XLSX. Supplier CSVs also work. |
+| 0:32 | Map | Match **Item Code** to **Variant SKU**. Choose **New Selling Price (USD)** and set the review threshold to 30%. |
+| 0:42 | Review | Expect 4 ready, 2 for review, 1 blocked and 1 unchanged. Leave the jacket and zero-price bottle unchecked. The unmatched lamp stays blocked. |
+| 1:03 | Export | Keep the four intended changes. Use the unchanged sample catalogue for the demo freshness check. Preview the update and save the rollback alongside it. |
+
+<details>
+<summary>See the column mapping and export preview</summary>
+
+![Mapping supplier item codes and selling prices to Shopify fields](docs/demo/36.jpg)
+
+![Four approved updates and one carried-forward jacket variant at its original price](docs/demo/73.jpg)
+
+</details>
+
+**Why are there five preview rows for four changes?** The small sage jacket shares a product with another size. SafePrice carries its original $129 price forward while the medium changes to $135. Count approved changes separately from rows in the file.
+
+## When to use it
+
+- **Merchants** can review a seasonal price list for unusual discounts, zeroes and missing SKUs.
+- **Operations teams** can update supplier costs while keeping retail prices out of the cost update.
+- **Agencies** can check a fresh catalogue for intervening changes before handing files to a client.
+
+For a real run, export a **fresh** Shopify catalogue at the final check. If a relevant price or variant changed, reconcile it and scan again. Keep a full backup and test the CSV in a development store. Shopify handles the import. A rollback CSV contains previous values and requires a separate review and import. [Shopify’s CSV rules](https://help.shopify.com/en/manual/products/import-export/using-csv) explain why omitted and blank fields behave differently.
+
+Spreadsheet processing runs in the browser. Optional usage metrics exclude spreadsheet contents. The repository’s Beta One configuration allows use without payment or sign-in. File limits and validation still apply.
+
+## Product roadmap
+
+These are proposed milestones. Each one needs merchant testing before release.
+
+| Priority | Merchant outcome | How we’ll check it |
+| --- | --- | --- |
+| Next | Understand a blocked row and fix the source file | Find the supplier row, see the cause and rescan without losing unrelated decisions |
+| Then | Repeat a supplier update with confidence | Detect a changed header or currency before reusing a mapping |
+| Later | Check what Shopify actually applied | Compare a new export with the approved changes and isolate discrepancies |
+
+[Product decisions, alternatives and self-service launch plan](docs/product-and-launch.md)
+
+## Run locally
+
+Use Node.js 24 and npm.
 
 ```sh
 git clone https://github.com/Shrey-Kashyap/SafePrice.git
 cd SafePrice
 npm ci
-npm run ci
-npx playwright install chromium
-npm run test:browser
-```
-
-To run a local Cloudflare Worker with local storage (never add `--remote`):
-
-```sh
 npm run build
 npx wrangler d1 migrations apply DB --local
 npx wrangler dev --local
 ```
 
-Open the localhost URL printed by Wrangler. The public beta flag enables the synthetic sample flow without payment or sign-in. OAuth, provider email and admin functionality require separate authorized configuration, not repository secrets. Use only a local or explicitly separate test database; do not execute the production deployment/migration scripts as a reviewer.
+Open the local URL printed by Wrangler. Use synthetic data and local D1 only. Run `npm run ci`, then `npx playwright install chromium` and `npm run test:browser` for browser coverage.
 
-Suggested demo: load a synthetic sample from Sample files, map the SKU/price columns, scan, review warnings and complete the freshness/acknowledgement checks; preview the update and rollback CSVs. The application never imports into Shopify. Test imports independently with a development store before relying on live Shopify semantics.
+The Angular UI lives in `src/app/`. The Cloudflare build packages it with browser code from `public/`. Worker routes live in `worker/` and D1 migrations in `drizzle/`. Rust/WASM experiments in `development/` are separate from the production workflow.
 
-The production browser app is in `public/`, Worker routes in `worker/`, D1 migrations in `drizzle/`, build scripts in `scripts/`, automated tests in `test/`, and design notes in `docs/`. The separate `development/` tree contains earlier experimental Rust/WASM and local mapping work; do not confuse it with enabled production features.
+[Operations and configuration](docs/operations.md) · [Report a bug](https://github.com/Shrey-Kashyap/SafePrice/issues)
 
-## Flag and deployment
-`BETA_ONE` defaults to `"true"` in wrangler.jsonc. No expiry, payment, sign-in or commercial export quota while enabled; file size, validation and abuse limits remain. Set to `"false"` and redeploy to restore one real export per signed-in Google account, without consuming credits during Beta One. Checkout stays disabled in both modes until payment fulfillment is implemented and verified. This is not a switch that activates charging.
-
-`npm run ci` builds both distributions, runs all unit and integration tests, and syntax-checks the Worker-facing JS. Integration tests use real in-memory SQLite, production SQL migrations, Worker HTTP requests, a D1-shaped adapter, and a mocked email provider; no customer data, real email or remote database is used. GitHub CI runs this command for push/PR. Wrangler custom build also runs it before deploy. Cloudflare Workers Builds production branch main applies remote migrations before publishing; the build token must have D1 edit privileges. If this fails, update the restricted build token or apply the migrations via Cloudflare and use an authorized deploy workflow. The existing dashboard build/deploy commands must not disable Wrangler custom builds. Use Node 24. Manual deployment: `npm run deploy` (requires authorized Wrangler login). Never run against a different D1 database.
-
-## Admin setup
-Use existing Google OAuth (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and the registered callback https://safeprice.retailops.workers.dev/auth/google/callback). Sign in; when the admin allowlist is unset, the footer displays your own Google subject ID. In the Worker runtime Settings > Variables and Secrets create secret `ADMIN_GOOGLE_SUBS` equal to that exact subject (comma-separated for multiple authorized admins). Do not use email or trust a client-supplied role. Recheck /admin after deployment. The Worker checks the allowlist on every admin page/API request and denies access by default. Remove a subject to revoke access. Dashboard variables are retained by keep_vars; repository flag is the source of truth for future deployments.
-
-## Feedback delivery
-The inbox stores submissions before trying email. Set runtime `FEEDBACK_EMAIL` to the owner's intended destination, `FEEDBACK_FROM` to an authorized Resend sender, and secret `RESEND_API_KEY` to a sending-only API key. Resend sender/domain verification may be required. No credentials or destination are included in source. If configuration is missing or delivery fails, feedback is still saved. Admin can retry; provider request uses the stable feedback ID as idempotency key, capped at five attempts. Provider retention of idempotency keys is finite, so delivery is best-effort, not exactly once. Email status marks provider acceptance, not inbox receipt. Test real delivery with a voluntary non-sensitive message after setup.
-
-## Analytics and data
-Analytics is explicit opt-in, pseudonymous, and resets session after 30 minutes inactivity. It records allowlisted workflow events and aggregate metadata only. No raw spreadsheet values, filenames, SKU IDs, prices, browser fingerprint, raw IP, or arbitrary error strings. The ephemeral Cloudflare rate-limit key is not stored by the app. Optional contact email and feedback are stored separately; warn users not to include sensitive data. Events and admin audit logs expire after 90 days; feedback/delivery records after 365 days; the daily cron performs cleanup. Access is restricted to authorized admins. Dashboard data is best-effort opt-in telemetry, not independent verification of imports or total site traffic; session duration is observed span, returning visitors are browser identifiers, and accounts count active sessions. The report downloads aggregate metrics only. Do not interpret opt-in reporting as all-user conversion. Existing browser file-size limit and safety checks are unchanged. No automatic Shopify write access or AI is enabled.
-
-## Payments
-PayPal and Paddle sandbox helpers are deliberately not routed. Merchant onboarding, secure fulfillment ledger, refunds, subscription lifecycle, and real sandbox E2E tests remain prerequisites.
+When reporting an issue, include the step, browser and expected result. Replace real catalogue rows with fictional examples before sharing.
