@@ -322,6 +322,17 @@ test('review filters, SKU search and deltas preserve full-report selection on mo
  await checkWidth(page);
 }));
 
+test('landing actions stay disabled until the workspace script has bound them',async()=>withPage(390,844,async page=>{
+ let release;const gate=new Promise(resolve=>{release=resolve;});
+ await page.route(/\/app\.js$/,async route=>{await gate;await route.continue();});
+ await page.goto(base,{waitUntil:'domcontentloaded'});
+ await visible(page.locator('#startCheck'));
+ assert.equal(await page.locator('#startCheck').isDisabled(),true);
+ assert.equal(await page.locator('#demo').isDisabled(),true);
+ release();
+ await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));
+}));
+
 test('mapping confirmation shows selected raw values and updates when mapping changes',async()=>withPage(390,844,async page=>{
  await page.goto(base);await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));await visible(page.locator('#uploadStage'));
  await page.locator('.file-help summary').click();await visible(page.locator('.file-help ol'));

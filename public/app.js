@@ -177,8 +177,9 @@ async function loadDemo(key='risks'){
 document.querySelectorAll('[data-task-intent]').forEach(button=>button.addEventListener('click',()=>{taskIntent=button.dataset.taskIntent;$('target').value=taskIntent==='cost'?'cost':'price';document.querySelectorAll('[data-task-intent]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));event('task_intent',{intent:taskIntent});renderGuidance();}));
 document.querySelector('[data-task-skip]').addEventListener('click',()=>{$('taskPrompt').hidden=true;taskIntent=null;});
 function startReal(){event('landing_upload_click');landingStarted=true;showStep(1);openUploadDialog();}
-$('startCheck').onclick=startReal;
+$('startCheck').onclick=startReal;$('startCheck').disabled=false;
 $('demo').onclick=()=>{event('landing_demo_click');void loadDemo();};
+$('demo').disabled=false;
 $('workspaceDemo').onclick=()=>void loadDemo();
 $('exitSample').onclick=()=>{
  if(!demo)return;
