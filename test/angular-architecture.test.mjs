@@ -82,3 +82,17 @@ test('production Angular header renders the approved SafePrice logo asset',async
  assert.match(productionHtml,/<img[^>]+class="brand-logo"[^>]+src="\/SafePrice\.svg/);
  await access('dist/cloudflare/SafePrice.svg');
 });
+
+test('footer retains the official SafePrice LinkedIn destination and accessible brand icon',async()=>{
+ const html=await read('src/app/components/footer/footer.component.html');
+ const css=await read('src/styles.css');
+ assert.ok(html.includes('© <span id="currentYear"></span> SafePrice'));
+ assert.ok(html.includes('https://www.linkedin.com/company/safeprice-retailops'));
+ assert.ok(html.includes('target="_blank" rel="noopener noreferrer"'));
+ assert.ok(html.includes('aria-label="Follow SafePrice on LinkedIn"'));
+ assert.ok(html.includes('data-tooltip="Follow SafePrice on LinkedIn"'));
+ assert.ok(html.includes('viewBox="0 0 24 24"'));
+ assert.ok(css.includes('.linkedin-link:focus-visible'));
+ assert.ok(css.includes('prefers-reduced-motion:reduce'));
+ assert.ok(css.includes('min-width:44px'));
+});

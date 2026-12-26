@@ -1,5 +1,9 @@
 name: SafePrice CI
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 concurrency:
@@ -30,12 +34,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
       - name: Install the committed dependency graph
         run: npm ci
 
       - name: Build static site assets
-        if: matrix.suite != 'worker'
+        if: matrix.suite != 'worker' && matrix.suite != 'browser'
         run: npm run build:sites
 
       - name: Build Cloudflare Worker assets
@@ -72,6 +75,14 @@ jobs:
       - name: Run Angular architecture and production artifact tests
         if: matrix.suite == 'angular'
         run: npm run test:angular
+      - name: Upload desktop and mobile UI preview screenshots
+        if: always() && matrix.suite == 'browser'
+        uses: actions/upload-artifact@v4
+        with:
+          name: safeprice-pr-preview
+          path: artifacts/*.png
+          if-no-files-found: warn
+          retention-days: 7
       - name: Preserve resolved npm lockfile for review
         if: always()
         uses: actions/upload-artifact@v4
