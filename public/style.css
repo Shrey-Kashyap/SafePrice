@@ -887,72 +887,17 @@ button:not(:disabled):active{transform:translateY(0) scale(.99)}
 @media(max-width:760px){.upload-dialog .modal-head{padding:15px 16px;align-items:flex-start}.upload-dialog .panel.stage{padding:20px 16px}.upload-dialog .uploads{grid-template-columns:1fr}.upload-dialog .upload-card{min-height:0;padding:18px}}
 
 
-/* Jelly-glass flip cards for the optional landing-page task chooser. */
-.task-options{
- display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;flex:1 1 100%;
-}
-.task-card{min-width:0;display:grid;gap:8px;perspective:900px}
-.task-flip-toggle{
- position:relative;display:block;width:100%;min-height:174px;padding:0;overflow:visible;
- color:#173d2e!important;background:transparent!important;border:0!important;border-radius:16px!important;
- box-shadow:none!important;transform:none!important;white-space:normal;
-}
-.task-flip-toggle:hover{background:transparent!important;box-shadow:none!important;transform:none!important}
-.task-card-inner{position:relative;display:block;width:100%;height:174px;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.2,.78,.2,1)}
-.task-card.is-flipped .task-card-inner{transform:rotateY(180deg)}
-.task-card-face{
- position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
- gap:5px;padding:14px;border:1px solid rgba(255,255,255,.85);border-radius:16px;
- background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(232,246,237,.78));
- box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -12px 28px rgba(34,111,76,.045),0 9px 22px rgba(28,74,51,.09);
- -webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden;text-align:left;
-}
-.task-card-face:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 8%,rgba(255,255,255,.95),transparent 43%),linear-gradient(120deg,rgba(255,255,255,.16),transparent 48%);opacity:.9}
-.task-card-front{transform:rotateY(0deg)}
-.task-card-back{transform:rotateY(180deg);justify-content:center;background:linear-gradient(145deg,#e8f5ed,#d8ebdf);border-color:#c2dfca}
-.task-card-face strong,.task-card-face small,.task-flip-hint,.task-back-label{position:relative;z-index:1}
-.task-card-face strong{font-size:.91rem;color:#173d2e;line-height:1.25}
-.task-card-face small{font-size:.72rem;line-height:1.4;color:#52685b}
-.task-flip-hint{margin-top:3px;font-size:.65rem;font-weight:700;letter-spacing:.025em;color:#087f5b}
-.task-back-label{margin-top:5px;font-size:.62rem;font-weight:850;letter-spacing:.12em;color:#087f5b}
-.task-card-back strong{font-size:.88rem}
-.task-card-back small{font-size:.71rem;line-height:1.55}
-.task-art{position:absolute;top:13px;right:14px;width:80px;height:76px;border-radius:22px;display:grid;place-items:center;overflow:hidden;isolation:isolate;
- background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.95),rgba(255,255,255,.18) 38%,transparent 62%),linear-gradient(145deg,rgba(159,216,183,.62),rgba(68,148,106,.12));
- box-shadow:inset 0 2px 5px rgba(255,255,255,.85),inset 0 -5px 12px rgba(23,91,60,.12),0 8px 15px rgba(34,111,76,.08);
-}
-.task-art:after{content:"";position:absolute;inset:5px;border:1px solid rgba(255,255,255,.7);border-radius:18px;pointer-events:none}
-.art-price-tag{display:grid;place-items:center;width:39px;height:43px;border-radius:11px 11px 11px 4px;background:linear-gradient(145deg,#fff,#d9f0e2);color:#087f5b;font-size:1.35rem;font-weight:850;box-shadow:0 5px 12px rgba(28,105,68,.18);transform:rotate(-9deg)}
-.art-price-line,.art-price-line.short{position:absolute;width:23px;height:3px;border-radius:4px;background:#77b895;right:9px;bottom:18px}
-.art-price-line.short{width:15px;bottom:11px;right:13px}
-.task-art-cost{background:radial-gradient(circle at 30% 22%,#fff,rgba(255,255,255,.2) 40%,transparent 65%),linear-gradient(145deg,rgba(237,202,151,.7),rgba(171,117,59,.1))}
-.art-box{width:38px;height:35px;background:linear-gradient(145deg,#f7dfbd,#c99559);transform:rotate(-8deg) skewY(-5deg);border-radius:5px;box-shadow:0 7px 12px rgba(126,83,37,.18)}
-.art-cost-line,.art-cost-line.short{position:absolute;width:23px;height:3px;border-radius:4px;background:#b9854c;right:9px;bottom:18px}
-.art-cost-line.short{width:15px;bottom:11px;right:13px}
-.task-art-unsure{background:radial-gradient(circle at 30% 22%,#fff,rgba(255,255,255,.2) 40%,transparent 65%),linear-gradient(145deg,rgba(181,203,238,.72),rgba(104,131,188,.12))}
-.art-orbit{width:43px;height:43px;border:2px solid rgba(83,117,175,.55);border-radius:50%;box-shadow:0 0 0 7px rgba(255,255,255,.32),inset 0 0 12px rgba(83,117,175,.16)}
-.art-question{position:absolute;font-size:1.5rem;font-weight:850;color:#5472a5}
-.task-choice{width:100%;min-height:44px;padding:8px 10px!important;border-radius:9px!important;background:#fff!important;color:#145b43!important;border:1px solid #b9d2c1!important;justify-content:space-between!important;font-size:.75rem!important;box-shadow:0 2px 0 rgba(20,91,67,.05)!important}
+/* Landing task chooser: three plain buttons, with Skip kept quiet. */
+.task-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;flex:1 1 100%}
+.task-choice{width:100%;min-width:0;min-height:44px;padding:8px 10px!important;border-radius:9px!important;background:#fff!important;color:#145b43!important;border:1px solid #b9d2c1!important;justify-content:center!important;white-space:normal;font-size:.75rem!important}
 .task-choice[aria-pressed=true]{background:#145b43!important;color:#fff!important;border-color:#145b43!important}
-.task-choice:not(:disabled):hover{background:#edf7ef!important;border-color:#6eaa86!important;transform:translateY(-1px)}
+.task-choice:not(:disabled):hover{background:#edf7ef!important;border-color:#6eaa86!important}
 .task-choice[aria-pressed=true]:hover{background:#0d4634!important;color:#fff!important}
-.task-flip-toggle:focus-visible{outline:3px solid #1769aa!important;outline-offset:4px}
-@media(max-width:760px){.task-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.task-card,.task-flip-toggle,.task-card-inner{min-height:164px;height:164px}.task-card-face{padding:11px}.task-art{width:68px;height:65px;top:10px;right:10px}.task-card-face strong{font-size:.83rem}.task-card-face small{font-size:.68rem}.task-choice{font-size:.71rem!important}}
-@media(max-width:430px){.task-options{grid-template-columns:1fr}.task-card{grid-template-columns:minmax(0,1fr) auto;align-items:stretch}.task-flip-toggle,.task-card-inner{height:150px;min-height:150px}.task-choice{align-self:end;width:auto;min-width:104px;max-width:118px;min-height:44px;white-space:normal;line-height:1.25}.task-card-face{padding:12px}.task-art{width:64px;height:60px}}
-@media(prefers-reduced-motion:reduce){.task-card-inner{transition:none!important}}
+.task-prompt .task-skip{background:transparent!important;color:#145b43!important;border:0!important;box-shadow:none!important;text-decoration:underline}
 
 /* Upload dialog: one heading, and Continue always in reach. */
 .upload-dialog .section-title h2{display:none}
 .upload-dialog .stage-actions{position:sticky;bottom:0;z-index:2;background:#fff;padding-block:12px;margin-bottom:-12px}
-
-/* Phones: the task chooser is three plain buttons; the flip cards stay on larger screens. */
-@media(max-width:760px){
- .task-options{grid-template-columns:repeat(3,minmax(0,1fr))}
- .task-card{display:flex;height:auto;min-height:0}
- .task-flip-toggle{display:none}
- .task-card .task-choice{width:100%;max-width:none;min-width:0;align-self:stretch;justify-content:center!important;white-space:normal}
- .task-choice span{display:none}
-}
 
 /* Phones: each reviewed row is a card, so the result is never off screen. */
 @media(max-width:560px){

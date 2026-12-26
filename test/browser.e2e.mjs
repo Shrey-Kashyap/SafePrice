@@ -59,7 +59,7 @@ async function checkWidth(page){const sizes=await page.evaluate(()=>({viewport:d
 test('desktop: focused workspace tabs, keyboard navigation, dialogs and feedback',async()=>withPage(1366,900,async page=>{
  await page.goto(base);await visible(page.locator('sp-header .app-header'));await visible(page.locator('sp-sidebar .sidebar'));await visible(page.locator('sp-workspace-view #view-workspace'));for(const selector of ['sp-samples-view #view-templates','sp-tutorial-view #view-tutorial','sp-pricing-view #view-pricing','sp-privacy-view #view-privacy'])assert.equal(await page.locator(selector).count(),1,selector+' should be mounted by Angular even while its tab is inactive');await page.waitForFunction(()=>Boolean(window.__SAFEPRICE_BOOTSTRAP__));await visible(page.locator('#headerSignIn'));await hidden(page.locator('#uploadDialog'));await hidden(page.locator('#uploadStage'));
  await hidden(page.locator('#workbench'));
- await visible(page.locator('#taskPrompt'));const priceFlip=page.locator('.task-card-price .task-flip-toggle');await priceFlip.click();assert.equal(await priceFlip.getAttribute('aria-expanded'),'true');assert.equal(await page.locator('.task-card-price .task-card-back').getAttribute('aria-hidden'),'false');await priceFlip.click();assert.equal(await priceFlip.getAttribute('aria-expanded'),'false');await page.locator('[data-task-skip]').click();await hidden(page.locator('#taskPrompt'));
+ await visible(page.locator('#taskPrompt'));await page.locator('[data-task-skip]').click();await hidden(page.locator('#taskPrompt'));
  await hidden(page.locator('#view-pricing'));await hidden(page.locator('#view-privacy'));
  await page.locator('#analyticsDecline').click();await hidden(page.locator('#analyticsChoice'));
  await page.getByRole('tab',{name:'Pricing'}).click();await visible(page.locator('#view-pricing'));await hidden(page.locator('#view-workspace'));assert.equal(await page.locator('#freeTitle').textContent(),'Free public beta');
@@ -72,7 +72,7 @@ test('desktop: focused workspace tabs, keyboard navigation, dialogs and feedback
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/workspace-desktop.png'});
 }));
 test('mobile landing: optional task prompt fits a narrow viewport',async()=>withPage(320,780,async page=>{
- await page.goto(base);await visible(page.locator('#taskPrompt'));await checkWidth(page);await hidden(page.locator('.task-card-cost .task-flip-toggle'));
+ await page.goto(base);await visible(page.locator('#taskPrompt'));await checkWidth(page);
  for(const selector of ['[data-task-intent="price"]','[data-task-intent="cost"]','[data-task-intent="unsure"]','[data-task-skip]']){const box=await page.locator(selector).boundingBox();assert.ok(box.height>=44,selector+' target height '+box.height);}
  await page.locator('[data-task-intent="cost"]').click();assert.equal(await page.locator('#target').inputValue(),'cost');
  await visible(page.locator('#uploadDialog'));await visible(page.locator('#uploadStage'));await checkWidth(page);
@@ -101,7 +101,7 @@ test('upload dialog opens from the primary action and header button, closes acce
  await page.locator('#supplier').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from(supplier)});
  await page.waitForFunction(()=>document.getElementById('supplierState').classList.contains('loaded'));
  await enabled(page.locator('#toMap'));
- assert.match(await page.locator('#catalogState').textContent(),/rows/);
+ assert.match(await page.locator('#catalogState').textContent(),/row/);
  await page.locator('#toMap').click();await hidden(page.locator('#uploadDialog'));await visible(page.locator('#mapStage'));
 }));
 test('upload cards accept dropped CSV files and show completion state',async()=>withPage(390,844,async page=>{

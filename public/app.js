@@ -50,7 +50,7 @@ window.addEventListener('popstate',({state})=>{
  window.scrollTo(0,0);
 });
 function observeUploadBlocker(){if(Boolean(catalog)!==Boolean(supplier))event('stage_blocked',{stage:'upload',reason:catalog?'missing_supplier':'missing_catalog'});}
-function updateFileStates(){for(const [id,data] of [['catalog',catalog],['supplier',supplier]]){const el=$(id+'State'),card=$(id).closest('.upload-card'),loaded=!!data,wasLoaded=el.dataset.loaded==='true';el.textContent=data?(demo?'Sample file':$(id).files[0]?.name||'File loaded')+' · '+data.rows.length+' rows':'Not selected';el.classList.toggle('loaded',loaded);el.dataset.loaded=String(loaded);if(loaded&&!wasLoaded)card.classList.add('upload-complete');if(!loaded)card.classList.remove('upload-complete');}}
+function updateFileStates(){for(const [id,data] of [['catalog',catalog],['supplier',supplier]]){const el=$(id+'State'),card=$(id).closest('.upload-card'),loaded=!!data,wasLoaded=el.dataset.loaded==='true';el.textContent=data?(demo?'Sample file':$(id).files[0]?.name||'File loaded')+' · '+data.rows.length+(data.rows.length===1?' row':' rows'):'Not selected';el.classList.toggle('loaded',loaded);el.dataset.loaded=String(loaded);if(loaded&&!wasLoaded)card.classList.add('upload-complete');if(!loaded)card.classList.remove('upload-complete');}}
 
 initializeCore().then(s=>{coreReady=!s.startsWith('Rust core unavailable');$('coreStatus').textContent=coreReady?'Browser processing ready':s;update();});
 let catalog,supplier,report,approved=new Set(),page=0,demo=false,demoKey=null,riskRevealPending=false;
@@ -163,14 +163,6 @@ async function loadDemo(key='risks'){
  $('priceMode').value=fixture.priceMode;$('target').value=fixture.target;$('markup').value=fixture.markup;
  $('catalog').value='';$('supplier').value='';catalog=parseCSV(fixture.catalogue);supplier=parseCSV(fixture.supplier);mapping();update();restoringStep=false;run();
 }
-document.querySelectorAll('.task-flip-toggle').forEach(button=>button.addEventListener('click',()=>{
- const card=button.closest('.task-card');
- const flipped=card.classList.toggle('is-flipped');
- button.setAttribute('aria-expanded',String(flipped));
- const back=card.querySelector('.task-card-back');
- if(back)back.setAttribute('aria-hidden',String(!flipped));
- button.setAttribute('aria-label',(flipped?'Show front of ':'Show details for ')+(card.classList.contains('task-card-price')?'selling prices':card.classList.contains('task-card-cost')?'product costs':'still deciding'));
-}));
 document.querySelectorAll('[data-task-intent]').forEach(button=>{button.addEventListener('click',()=>{taskIntent=button.dataset.taskIntent;$('target').value=taskIntent==='cost'?'cost':'price';document.querySelectorAll('[data-task-intent]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));event('task_intent',{intent:taskIntent});renderGuidance();
  if(taskIntent==='unsure'){location.hash='tutorial';return;}
  landingStarted=true;showStep(1);openUploadDialog();});button.disabled=false;});
