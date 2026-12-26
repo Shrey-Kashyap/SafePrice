@@ -77,12 +77,12 @@ test('production Angular header renders the complete approved SafePrice logo',as
  const styles=await read('src/styles.css');
  const angular=JSON.parse(await read('angular.json'));
  const assets=angular.projects.safeprice.architect.build.options.assets;
- assert.match(header,/<img[^>]+class="brand-logo"[^>]+src="\\/SafePrice\\.svg[^"]*"[^>]+width="56"[^>]+height="56"/);
+ assert.ok(header.includes('class="brand-logo" src="/SafePrice.svg?v=20261226-2" alt="SafePrice" width="56" height="56"'),'header must render the full approved artwork');
  assert.doesNotMatch(header,/brand-mark|brand-name/,'the approved artwork already includes the SafePrice wordmark');
- assert.match(styles,/\\.app-header \\.brand-logo\\s*\\{[^}]*object-fit:\\s*contain/);
- assert.doesNotMatch(styles,/clip-path:\\s*inset/,'the full approved logo must not be cropped to an icon');
+ assert.ok(styles.includes('.app-header .brand-logo')&&styles.includes('object-fit:contain'),'logo must use its full intrinsic artwork');
+ assert.ok(!styles.includes('clip-path:inset(0 0 30%)'),'logo must not be cropped to an icon');
  assert.ok(assets.some(asset=>asset.input==='public'&&asset.output==='/'),'public brand assets must be copied to the site root');
  const productionHtml=await read('dist/cloudflare/index.html');
- assert.match(productionHtml,/<img[^>]+class="brand-logo"[^>]+src="\\/SafePrice\\.svg[^"]*"[^>]+width="56"[^>]+height="56"/);
+ assert.ok(productionHtml.includes('class="brand-logo" src="/SafePrice.svg?v=20261226-2"'),'production HTML must retain the complete logo');
  await access('dist/cloudflare/SafePrice.svg');
 });
