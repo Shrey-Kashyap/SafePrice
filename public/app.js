@@ -227,8 +227,9 @@ $('saveAdvancedSettings').addEventListener('click',()=>{
  if(!changed)return;
  savedAdvanced={...next};advancedDraft={...next};
  $('advancedSaveStatus').textContent='Settings saved for this workspace.';
+ $('message').textContent='Advanced price settings saved.';
  event('mapping_changed',{field:'advanced_settings'});
- invalidate();renderAdvancedDraft();
+ invalidate();renderAdvancedDraft();$('advancedDialog').close();
 });
 $('cancelAdvancedSettings').addEventListener('click',()=>{discardAdvancedDraft();$('advancedDialog').close();});
 $('closeAdvancedSettings').addEventListener('click',closeAdvanced);
