@@ -16,6 +16,12 @@
  --focus:#005bd3;
  --shadow:0 1px 0 #1a1a1a12,0 0 0 1px #0000000d;
  --radius:12px;
+ --control-radius:8px;
+ --control-height:40px;
+ --touch-target:44px;
+ --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;
+ --border-strong:#969696;
+ --surface-hover:#f2f2f2;
  --reading:Georgia,'Iowan Old Style','Times New Roman',serif;
  font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
 }
@@ -45,10 +51,9 @@ app-root :is(input:not([type=checkbox]):not([type=file]),select,textarea){border
 app-root :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 
 /* Stable frame, with a single dark account bar. */
-app-root .app-header{background:#1a1a1a;border:0;min-height:60px;padding:8px 20px;gap:10px}
-.app-header .brand{gap:10px;color:white;font:600 20px/1.2 system-ui,sans-serif;letter-spacing:-.045em}
-.brand-mark{height:34px;width:36px;overflow:hidden;border-radius:9px;background:#fff;display:grid;place-items:start center}
-.app-header .brand-mark .brand-logo{width:40px;height:40px;max-width:none;position:relative;left:-2px;top:0;clip-path:inset(0 0 30%)}
+app-root .app-header{background:#1a1a1a;border:0;min-height:72px;padding:8px 20px;gap:10px}
+.app-header .brand{display:inline-flex;align-items:center;gap:0;color:white;line-height:0}
+.app-header .brand-logo{display:block;width:56px;height:56px;max-width:100%;object-fit:contain;position:static;clip-path:none;border-radius:0}
 .app-header .header-actions :is(.secondary,#headerSignIn){
  background:#303030!important;border:1px solid #545454!important;color:white!important;
  min-height:36px;font-size:13px;padding:7px 12px;box-shadow:none;
@@ -94,11 +99,11 @@ app-root #landing{
 #landing #landingAccess{font-weight:500}
 #landing .fresh-note{max-width:52ch}
 #landing .proof-table,#landing .proof-stats{font-variant-numeric:tabular-nums}
-#landing .proof-card{padding:22px;border-radius:16px;background:white;border:1px solid #e0dfdd;box-shadow:0 2px 4px #00000008,0 12px 34px #28252009}
+#landing .proof-card{padding:22px;border-radius:12px;background:white;border:1px solid #e0dfdd;box-shadow:0 2px 4px #00000008,0 12px 34px #28252009}
 #landing .proof-head{margin:0 0 18px}
 #landing .proof-head h2{font:600 18px/1.4 system-ui,sans-serif;letter-spacing:-.03em;margin:0}
 #landing .proof-kicker{color:var(--muted);font-size:13px;letter-spacing:0;font-weight:400;margin:2px 0 0}
-#landing .proof-sample,app-root .sample-badge{background:#eee;color:#474747;border:0;font-size:12px;font-weight:550;padding:4px 9px;border-radius:20px;letter-spacing:0}
+#landing .proof-sample,app-root .sample-badge{background:#eee;color:#474747;border:0;font-size:12px;font-weight:550;padding:4px 9px;border-radius:6px;letter-spacing:0}
 #landing .proof-stats{gap:0;background:#f7f7f7;padding:12px 0;border-radius:10px;margin-bottom:16px}
 #landing .proof-stats>div{background:none;border:0;padding:0 16px;border-radius:0}
 #landing .proof-stats>div+div{border-left:1px solid #ddd}
@@ -205,8 +210,8 @@ app-root .sample-icon svg{width:22px;height:22px}
 }
 @media(max-width:760px){
  app-root{--target-height:44px}
- app-root .app-header{min-height:56px;padding:6px 14px;gap:6px;flex-wrap:nowrap}
- .app-header .brand{font-size:18px;gap:7px}
+ app-root .app-header{min-height:60px;padding:6px 14px;gap:6px;flex-wrap:nowrap}
+ .app-header .brand-logo{width:48px;height:48px}
  .app-header .header-actions{gap:4px;flex-wrap:wrap}
  .app-header .header-actions :is(.secondary,#headerSignIn){padding:6px 9px;min-height:44px;font-size:12px}
  .app-header #feedbackNav{width:44px}
@@ -252,7 +257,6 @@ app-root .sample-icon svg{width:22px;height:22px}
  app-root :is(input,select,textarea){font-size:16px}
 }
 @media(max-width:370px){
- .app-header .brand-name{font-size:16px}
  app-root .app-header{padding-inline:8px}
  .app-header .header-actions :is(.secondary,#headerSignIn){padding-inline:6px}
  app-root .content-area{padding-inline:10px}
@@ -261,4 +265,71 @@ app-root .sample-icon svg{width:22px;height:22px}
  #landing .proof-status{font-size:10.5px}
  #landing .landing-actions button{font-size:13px}
  #workbench .stepper button{flex-direction:column}
+}
+
+
+/* Shared interaction states: Polaris-informed, expressed with SafePrice tokens. */
+app-root :is(button,.secondary,.quiet,.upload-button,.icon-button) {
+ border-radius:var(--control-radius);
+}
+app-root button:disabled,
+app-root [aria-disabled="true"] {
+ cursor:not-allowed;
+}
+app-root button[aria-busy="true"] {
+ cursor:progress;
+}
+app-root :is(input,select,textarea):disabled {
+ background:#f2f2f2;
+ border-color:#d6d6d6;
+ color:#777;
+ cursor:not-allowed;
+}
+app-root :is(input,select,textarea)[aria-invalid="true"] {
+ border-color:var(--danger);
+}
+app-root :is(input,select,textarea):focus-visible {
+ outline:2px solid var(--focus);
+ outline-offset:1px;
+ border-color:var(--focus);
+}
+app-root :is(button,.secondary,.quiet,.upload-button,.icon-button):focus-visible,
+app-root a:focus-visible {
+ outline:2px solid var(--focus);
+ outline-offset:2px;
+}
+app-root :is(button,.secondary,.quiet,.upload-button,.icon-button).destructive,
+app-root button[data-variant="destructive"] {
+ background:var(--danger);
+ border-color:var(--danger);
+ color:#fff;
+}
+app-root :is(button,.secondary,.quiet,.upload-button,.icon-button).destructive:hover,
+app-root button[data-variant="destructive"]:hover {
+ background:#700b1b;
+ border-color:#700b1b;
+}
+app-root .notice {
+ border-radius:var(--control-radius);
+}
+app-root .table-wrap {
+ overscroll-behavior-inline:contain;
+}
+app-root .modal {
+ border-radius:var(--radius);
+ max-height:calc(100dvh - 24px);
+}
+@media(max-width:760px) {
+ app-root :is(button,.secondary,.quiet,.upload-button,.icon-button),
+ app-root :is(input,select,textarea) {
+  min-height:var(--touch-target);
+ }
+}
+@media(prefers-reduced-motion:reduce) {
+ app-root *,app-root *::before,app-root *::after {
+  scroll-behavior:auto!important;
+  animation-duration:.01ms!important;
+  animation-iteration-count:1!important;
+  transition-duration:.01ms!important;
+ }
 }
