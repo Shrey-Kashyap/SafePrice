@@ -16,5 +16,5 @@ test('next action messaging distinguishes missing files, review, freshness, ackn
  assert.match(nextActions({hasFresh:true}).exportNext,/acknowledge/);
  assert.match(nextActions({hasFresh:true,confirmed:true,canExport:false}).exportNext,/access/);
  assert.match(nextActions({hasFresh:true,confirmed:true,canExport:true}).exportNext,/Ready to download/);
- assert.match(nextActions({downloaded:true}).exportNext,/neither file has been imported/);
+ assert.match(nextActions({downloaded:true}).exportNext,/neither file has been imported/i);
 });

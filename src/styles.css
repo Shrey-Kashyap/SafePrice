@@ -1,2 +1,264 @@
-/* SafePrice design tokens and existing stylesheet are preserved globally. */
+/* Merchant application theme. Public guides and the operator console have separate layouts.
+   Colour values adapted from Shopify Polaris tokens 9.4.2, see design-system/safeprice. */
+:root {
+ --ink:#303030;
+ --muted:#616161;
+ --canvas:#f1f1f1;
+ --surface:#fff;
+ --subtle:#f7f7f7;
+ --line:#e3e3e3;
+ --brand:#303030;
+ --brand-dark:#1a1a1a;
+ --brand-soft:#ededed;
+ --verified:#014b40;
+ --warning:#5e4200;
+ --danger:#8e0b21;
+ --focus:#005bd3;
+ --shadow:0 1px 0 #1a1a1a12,0 0 0 1px #0000000d;
+ --radius:12px;
+ --reading:Georgia,'Iowan Old Style','Times New Roman',serif;
+ font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+}
 app-root{display:contents}
+body{color:var(--ink);background:var(--canvas);font-size:14px}
+app-root :is(h1,h2,h3,b,strong,label){color:var(--ink)}
+app-root :is(p,small,.muted){color:var(--muted)}
+app-root :is(h1,.view-heading h1){font:normal 36px/1.13 var(--reading);letter-spacing:-.035em}
+app-root :is(h2,h3){letter-spacing:-.02em;font-weight:630}
+app-root a{color:var(--ink)}
+app-root :is(button,.secondary,.quiet,#signIn,#headerSignIn){
+ font-size:14px;font-weight:570;border-radius:8px;letter-spacing:normal;
+ min-height:var(--target-height,40px);line-height:1.35;transition:background-color .12s,border-color .12s;
+}
+app-root button:enabled:hover{transform:none;box-shadow:none}
+app-root :is(.secondary,#signIn,.task-options .task-choice,.option-button){
+ background:white!important;border:1px solid #cecece!important;color:var(--ink)!important;
+ box-shadow:0 1px 1px #0001;
+}
+app-root :is(.secondary,#signIn,.task-options .task-choice,.option-button):hover{
+ background:var(--subtle)!important;border-color:#999!important;color:var(--brand-dark)!important;
+}
+app-root button.quiet,app-root .icon-button{color:#454545;background:transparent}
+app-root button.quiet:enabled:hover,app-root .icon-button:hover{background:#ededed;color:var(--ink)}
+app-root :is(input,select,textarea){accent-color:var(--ink);font:inherit;color:var(--ink)}
+app-root :is(input:not([type=checkbox]):not([type=file]),select,textarea){border:1px solid #969696;border-radius:8px;background-color:white;min-height:var(--target-height,40px)}
+app-root :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* Stable frame, with a single dark account bar. */
+app-root .app-header{background:#1a1a1a;border:0;min-height:60px;padding:8px 20px;gap:10px}
+.app-header .brand{gap:10px;color:white;font:600 20px/1.2 system-ui,sans-serif;letter-spacing:-.045em}
+.brand-mark{height:34px;width:36px;overflow:hidden;border-radius:9px;background:#fff;display:grid;place-items:start center}
+.app-header .brand-mark .brand-logo{width:40px;height:40px;max-width:none;position:relative;left:-2px;top:0;clip-path:inset(0 0 30%)}
+.app-header .header-actions :is(.secondary,#headerSignIn){
+ background:#303030!important;border:1px solid #545454!important;color:white!important;
+ min-height:36px;font-size:13px;padding:7px 12px;box-shadow:none;
+}
+.app-header .header-actions :is(.secondary,#headerSignIn):hover{background:#454545!important}
+.app-header :focus-visible{outline-color:#a3c9ff}
+.app-header #feedbackNav{background:transparent!important;border-color:transparent!important}
+app-root .app-shell{max-width:none;grid-template-columns:216px minmax(0,1fr)}
+app-root .sidebar{background:#ebebeb;border:0;padding:24px 12px;min-height:100%}
+.app-shell .sidebar-inner{position:sticky;top:20px}
+.app-shell .app-nav{position:static;gap:4px}
+.app-shell .app-nav a{font-size:14px;min-height:40px;gap:10px;padding:8px 12px;border-radius:8px;color:#414141;font-weight:500}
+.app-shell .app-nav a:hover{background:#e2e2e2}
+.app-shell .app-nav a[aria-selected=true]{background:white;color:#1b1b1b;box-shadow:0 1px 2px #00000012;font-weight:630}
+.app-nav .short-label{display:none}
+app-root .content-area{max-width:1200px;padding:36px clamp(24px,4vw,64px) 48px}
+app-root footer{background:var(--canvas);border-color:#ddd}
+app-root .panel,app-root .workspace,app-root .modal,app-root .sample-tile{
+ background:white;border:0;border-radius:var(--radius);box-shadow:var(--shadow);
+}
+app-root .panel.stage{box-shadow:none}
+app-root .modal::backdrop{background:#12121270;backdrop-filter:none}
+app-root .modal-head,app-root .workspace-head{background:white;border-color:var(--line)}
+app-root .modal-head h2,app-root .workspace-head h2{font:normal 26px/1.2 var(--reading);letter-spacing:-.03em}
+
+/* First visit. Keep the editorial type separate from operational numbers. */
+app-root #landing{
+ grid-template-columns:minmax(0,1fr) minmax(380px,.94fr);gap:32px clamp(28px,4vw,64px);
+ background:none;border:0;border-radius:0;box-shadow:none;padding:clamp(18px,4vw,60px) 0 0;overflow:visible;
+}
+#landing:after,#landing .proof-card:before,#landing .proof-card:after{display:none}
+#landing .landing-context,.app-shell .eyebrow{font-size:13px;color:#525252;letter-spacing:0;text-transform:none;font-weight:550}
+#landing .landing-context{margin:0 0 14px}
+#landing #landingTitle{font:400 clamp(38px,3.34vw,52px)/1.1 var(--reading);letter-spacing:-.03em;max-width:none;text-wrap:balance;color:#22211f}
+#landing #landingTitle em{display:block;font-style:italic;text-decoration:none;color:#58534e}
+#landing .landing-lead{max-width:50ch;margin:18px 0 24px;font-size:16px;color:#535353;line-height:1.5}
+#landing .landing-actions{gap:10px}
+#landing .landing-actions button{font-size:14px;min-height:44px;padding:10px 16px;border-radius:9px}
+#landing #demo{background:var(--brand)!important;border:1px solid #161616!important;color:white!important;box-shadow:inset 0 1px 0 #ffffff42,0 1px 2px #0001}
+#landing #demo:hover{background:#161616!important;transform:none}
+#landing #startCheck{border-color:#c9c9c9!important;color:var(--ink)!important;background:white!important}
+#landing #startCheck:hover{background:var(--subtle)!important}
+#landing #landingAccess{font-weight:500}
+#landing .fresh-note{max-width:52ch}
+#landing .proof-table,#landing .proof-stats{font-variant-numeric:tabular-nums}
+#landing .proof-card{padding:22px;border-radius:16px;background:white;border:1px solid #e0dfdd;box-shadow:0 2px 4px #00000008,0 12px 34px #28252009}
+#landing .proof-head{margin:0 0 18px}
+#landing .proof-head h2{font:600 18px/1.4 system-ui,sans-serif;letter-spacing:-.03em;margin:0}
+#landing .proof-kicker{color:var(--muted);font-size:13px;letter-spacing:0;font-weight:400;margin:2px 0 0}
+#landing .proof-sample,app-root .sample-badge{background:#eee;color:#474747;border:0;font-size:12px;font-weight:550;padding:4px 9px;border-radius:20px;letter-spacing:0}
+#landing .proof-stats{gap:0;background:#f7f7f7;padding:12px 0;border-radius:10px;margin-bottom:16px}
+#landing .proof-stats>div{background:none;border:0;padding:0 16px;border-radius:0}
+#landing .proof-stats>div+div{border-left:1px solid #ddd}
+#landing .proof-stats strong{font-size:23px;color:#262626;font-weight:580}
+#landing .proof-stats span{font-weight:500;font-size:13px;color:#505050}
+#landing .proof-table{border:1px solid var(--line);border-radius:9px}
+#landing .proof-row{font-size:13px;font-weight:450;color:var(--ink);background:white;padding:13px 10px;border-color:var(--line);grid-template-columns:.55fr 1.5fr 1.25fr}
+#landing .proof-labels{background:var(--subtle);text-transform:none;letter-spacing:0;font-weight:550;color:#565656;font-size:12px;padding-block:9px}
+#landing .proof-old{color:#616161;text-decoration:none}
+#landing .proof-status{display:inline-block;font-size:12px;font-weight:550;line-height:1.5;padding:2px 7px;border-radius:6px}
+#landing .proof-status.review{color:var(--warning);background:#ffd6a4}
+#landing .proof-status.ready{color:var(--verified);background:#affebf}
+#landing .proof-status.blocked{color:var(--danger);background:#fed1d7}
+#landing #challengeOpen{margin:10px 0 -8px;padding-inline:0;color:#414141;font-size:14px;font-weight:550}
+#landing #taskPrompt{border-color:#d9d9d9;margin-top:10px;padding-top:20px}
+#landing #taskPrompt .task-options button{color:var(--ink)!important;background:white!important;border:1px solid #d5d5d5!important;font-size:13px!important}
+#landing #taskPrompt .task-options button:is(:hover,[aria-pressed=true]){border-color:#444!important;background:#f7f7f7!important}
+#landing #taskPrompt .task-skip,#landing .guide-links summary{color:#505050!important}
+#landing .guide-links{margin-top:-18px}
+#landing .guide-link-grid a{border-color:var(--line);color:#404040;background:white}
+
+/* Shared workspace and supporting views. */
+#workbench .stepper{background:white;padding-inline:12px;border-color:var(--line)}
+#workbench .stepper button{min-height:48px;color:#595959!important;border-radius:0;font-size:14px}
+#workbench .stepper button[aria-current=step]{background:transparent!important;color:#181818!important;border-color:#303030}
+#workbench .stepper button:enabled:hover{background:#f6f6f6!important}
+#workbench .stepper button span{background:#eee;color:#555}
+#workbench .stepper .complete span{color:var(--verified);background:#c8f5db}
+#workbench .stepper [aria-current=step] span{color:white;background:#303030}
+#workbench .sample-context,#workbench .review-selection,#workbench .mapping-check,#workbench .safety-card,
+#workbench .file-help,#repeatReview,#analyticsChoice,.app-shell .current-plan,.app-shell .recovery-panel{
+ background:var(--subtle);border-color:var(--line);color:#373737;
+}
+#workbench .sample-context{padding:10px 24px}
+#workbench .sample-context :is(small,strong),#workbench .section-title h2,#workbench .review-selection strong,
+#workbench .review-key summary,#filePrivacy summary,#workbench .file-help summary,#workbench .mapping-check h3,
+#workbench .upload-card b,#workbench .upload-card .ico,#workbench .export-count,#workbench .review-toolbar label{color:var(--ink)}
+#workbench .section-title h2{font-size:20px;font-weight:620;line-height:1.3}
+#workbench .section-title .muted,#workbench .next-action,#workbench .mapping-check p{color:#5a5a5a;font-size:14px}
+#workbench .upload-card{border:1px dashed #a0a0a0;background:#fcfcfc;border-radius:10px}
+#workbench .upload-card:is(:hover,:focus-within,.is-dragover){background:#f0f5ff;border-color:var(--focus)}
+#workbench .upload-button{background:white;border:1px solid #c5c5c5;color:var(--ink);box-shadow:0 1px 1px #0001;border-radius:8px}
+#workbench .upload-card.upload-complete{background:#f1fcf6;border-color:#4d9877}
+#workbench .file-state.file-error{color:var(--danger)}
+#workbench .mapping-examples>div{background:white;color:var(--ink);border-color:var(--line)}
+#report .review-filter-card{border:1px solid #ddd!important;border-radius:10px;color:var(--ink)!important;box-shadow:0 1px 0 #0000000a!important}
+#report .review-filter-card strong{color:var(--ink);font-size:22px;font-weight:580}
+#report .review-filter-card small{color:#555!important;font-size:13px}
+#report .review-filter-card:hover{background:#fafafa!important;border-color:#888!important}
+#report .review-filter-card[aria-pressed=true]{background:#f6f6f6!important;border-color:#303030!important;box-shadow:inset 0 0 0 1px #303030!important}
+#workbench .review-selection{padding:10px 14px}
+#workbench .table-wrap,app-root .stage-actions{border-color:var(--line)}
+#workbench table{background:white;font-variant-numeric:tabular-nums}
+#workbench th{background:#f6f6f6;color:#555;font-weight:550;font-size:13px}
+#workbench td{font-size:14px;border-color:var(--line)}
+#workbench tbody tr:hover{background:#fafafa}
+#rows .ready{color:var(--verified)}
+#rows .blocked{color:var(--danger)}
+#rows td.review small{color:var(--warning);font-weight:550}
+#rows td:nth-child(4){font-weight:600}
+#analyticsChoice{border:1px solid #dcdcdc;border-radius:12px;padding:12px 16px}
+app-root #feedbackLauncher{width:auto;height:40px;display:flex;gap:8px;padding:8px 14px;background:transparent;border:0;box-shadow:none;color:#545454;border-radius:8px}
+app-root #feedbackLauncher svg{width:16px;height:16px}
+app-root #feedbackLauncher span{font-size:13px;font-weight:500}
+app-root #feedbackLauncher:hover{background:#e6e6e6;transform:none}
+app-root .sample-tile .sample-icon,app-root .tutorial-example,app-root .tutorial-tip,app-root .guide-link-grid a{
+ background:var(--subtle);color:var(--ink);border-color:var(--line);
+}
+app-root .tutorial-intro{background:white;color:var(--ink);border-color:var(--line)}
+app-root .tutorial-intro h1{font:normal 30px/1.2 var(--reading);letter-spacing:-.03em}
+app-root .tutorial-kicker,app-root .tutorial-slide h3,app-root .sample-tile h2{color:var(--ink)}
+#view-privacy a{color:var(--focus);text-decoration:underline;text-underline-offset:2px}
+#workbench[hidden]~#pilotFeedback, #workbench:has(#uploadResume:not([hidden]))~#pilotFeedback{display:none}
+#pilotFeedback #pilotFeedbackButton{background:transparent!important;box-shadow:none;border:none!important;font-weight:500}
+app-root .tutorial-track,app-root .tutorial-example span:not(.review,.blocked,.ready){
+ background:var(--subtle);border-color:var(--line);color:var(--ink);
+}
+app-root .tutorial-track span{color:var(--ink)}
+app-root .tutorial-example{background:none}
+app-root .sample-icon svg{width:22px;height:22px}
+/* Optional login and a resumable first step. */
+#loginDialog{width:min(390px,calc(100% - 28px))}
+#loginDialog .modal-head{padding:16px 20px 0;border:none}
+#loginDialog .icon-button{min-width:44px;min-height:44px}
+#loginDialog .login-actions{display:grid;gap:10px;padding:8px 20px 20px}
+#loginDialog p{margin:0 0 10px;line-height:1.5}
+#loginDialog :is(button,a){min-height:44px}
+#googleLogin{display:flex;align-items:center;justify-content:center;background:var(--brand);color:white;border-radius:8px;font-weight:600;text-decoration:none}
+#googleLogin:hover{background:var(--brand-dark)}
+#uploadResume{padding:32px 20px;text-align:center}
+#uploadResume h2{font-size:20px;margin:0}
+#uploadResume p{margin:6px auto 14px}
+#workbench #uploadStage .section-title{display:none}
+#workbench .file-help{margin:14px 0 4px}
+#workbench #filePrivacy summary,#workbench .file-help summary{min-height:44px;line-height:44px}
+#workbench .file-help{padding-block:0}
+#workbench #uploadResume:not([hidden])~#message:empty{display:none}
+@media(max-width:1100px){
+ app-root .app-shell{grid-template-columns:184px minmax(0,1fr)}
+ app-root .content-area{padding:28px 24px}
+ app-root #landing{grid-template-columns:minmax(0,1fr);max-width:680px;margin-inline:auto;padding-top:0;gap:24px}
+ #landing .landing-lead{margin:12px 0 18px}
+ #landing #taskPrompt{margin-top:0}
+}
+@media(max-width:760px){
+ app-root{--target-height:44px}
+ app-root .app-header{min-height:56px;padding:6px 14px;gap:6px;flex-wrap:nowrap}
+ .app-header .brand{font-size:18px;gap:7px}
+ .app-header .header-actions{gap:4px;flex-wrap:wrap}
+ .app-header .header-actions :is(.secondary,#headerSignIn){padding:6px 9px;min-height:44px;font-size:12px}
+ .app-header #feedbackNav{width:44px}
+ .app-shell .sidebar-inner{position:static}
+ app-root .app-shell .sidebar{background:white;border-bottom:1px solid var(--line);padding:0 6px;min-height:0}
+ .app-shell .app-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0}
+ .app-shell .app-nav a{flex-direction:column;gap:3px;font-size:12px;padding:7px 0;line-height:1.3;border-radius:0;min-height:56px}
+ .app-shell .app-nav a .ico{display:block;width:18px;height:18px}
+ .app-shell .app-nav a[aria-selected=true]{box-shadow:inset 0 -2px #242424}
+ .app-nav .full-label{display:none}
+ .app-nav .short-label{display:inline}
+ .app-nav a:focus-visible{outline-offset:-3px}
+ app-root .content-area{padding:20px 14px 28px}
+ #landing .landing-copy{padding:0 4px}
+ #landing #landingTitle{font-size:clamp(28px,8.4vw,46px)}
+ #landing .landing-context{font-size:12px;margin-bottom:10px}
+ #landing .landing-lead{font-size:15px;line-height:1.4}
+ #landing .landing-actions{display:grid;grid-template-columns:1.05fr 1fr;gap:8px}
+ #landing .landing-actions button{padding:9px 5px;white-space:normal}
+ #landing .proof-card{padding:16px;border-radius:12px}
+ #landing .proof-head{margin-bottom:12px}
+ #landing .proof-stats{padding:8px 0;margin-bottom:12px}
+ #landing .proof-stats>div{padding:0 10px}
+ #landing .proof-stats strong{font-size:20px}
+ #landing .proof-row{grid-template-columns:.52fr 1.5fr 1.16fr;gap:4px;padding:10px 7px;font-size:12px}
+ #landing .proof-status{font-size:11px;padding:2px 4px}
+ #workbench .workspace-head{padding:12px}
+ #workbench .workspace-head h2{font-size:21px}
+ #workbench .workspace-head{gap:6px}
+ #workbench .workspace-head:has(#workspaceDemo:not([hidden])) .workspace-actions{flex-wrap:nowrap}
+ #workbench .workspace-actions button{padding-inline:8px}
+ #workbench .workspace-head #progressLabel{white-space:nowrap}
+ #workbench .stepper{padding:0 4px}
+ #workbench .stepper button{gap:4px;padding:6px 0;min-height:44px;font-size:12px}
+ #workbench .sample-context{padding:8px 12px}
+ #workbench .sample-context button,#workbench .workspace-head button{font-size:13px}
+ #workbench .section-title h2{font-size:18px}
+ #workbench .section-title .muted{font-size:13px}
+ #report .review-filter-card strong{font-size:17px}
+ #report .review-filter-card small{font-size:12px}
+ #workbench .review-selection{padding:8px}
+ #workbench .stage-actions button,app-root button,app-root .upload-button{min-height:44px}
+ app-root :is(input,select,textarea){font-size:16px}
+}
+@media(max-width:370px){
+ .app-header .brand-name{font-size:16px}
+ app-root .app-header{padding-inline:8px}
+ .app-header .header-actions :is(.secondary,#headerSignIn){padding-inline:6px}
+ app-root .content-area{padding-inline:10px}
+ #landing .proof-card{padding:12px}
+ #landing .proof-row{font-size:11px;padding-inline:4px}
+ #landing .proof-status{font-size:10.5px}
+ #landing .landing-actions button{font-size:13px}
+ #workbench .stepper button{flex-direction:column}
+}

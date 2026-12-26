@@ -10,9 +10,9 @@ export function visibleReviewRows(results, status, query) {
 }
 
 export function changeLabel(row) {
- if (row.status === 'blocked') return '—';
+ if (row.status === 'blocked') return 'N/A';
  const before = cents(row.old), after = cents(row.newPrice);
- if (before === null || after === null) return '—';
+ if (before === null || after === null) return 'N/A';
  if (before === 0) return after === 0 ? '0%' : 'From zero';
  const change = (after - before) * 100 / before;
  if (change === 0) return '0%';
@@ -23,13 +23,13 @@ export function changeLabel(row) {
 // Explain the engine's decision without changing eligibility or selection.
 export function reviewHint(row, threshold) {
  if (row.status === 'review') {
-  if (cents(row.newPrice) === 0) return 'Proposed zero. Confirm this value is intentional before selecting.';
-  if (cents(row.old) === 0) return 'Starting from zero. Verify the new amount with your supplier.';
-  return 'Beyond ' + threshold + '%. Check the decimal point, currency and intended change.';
+  if (cents(row.newPrice) === 0) return 'Proposed zero. Confirm intent.';
+  if (cents(row.old) === 0) return 'Starting from zero. Verify amount.';
+  return 'Beyond ' + threshold + '%. Check decimals and currency.';
  }
  if (row.status !== 'blocked') return '';
- if (row.reason === 'Duplicate SKU') return 'Check both files for repeated codes. Keep one unique match.';
- if (row.reason.includes('SKU')) return 'Compare the exact SKU in both files, including leading zeros.';
+ if (row.reason === 'Duplicate SKU') return 'Keep one match in both files.';
+ if (row.reason.includes('SKU')) return 'Check both files for leading zeros.';
  if (row.reason.includes('handle')) return 'Check the product handle in your Shopify export.';
  if (row.reason.startsWith('Unsupported Excel')) return 'Use plain values for the mapped cells and choose the sheet again.';
  return 'Verify the mapped column and number format, then rescan.';

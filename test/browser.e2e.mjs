@@ -62,9 +62,9 @@ test('desktop: focused workspace tabs, keyboard navigation, dialogs and feedback
  await visible(page.locator('#taskPrompt'));await page.locator('[data-task-skip]').click();await hidden(page.locator('#taskPrompt'));
  await hidden(page.locator('#view-pricing'));await hidden(page.locator('#view-privacy'));
  await page.locator('#analyticsDecline').click();await hidden(page.locator('#analyticsChoice'));
- await page.getByRole('tab',{name:'Pricing'}).click();await visible(page.locator('#view-pricing'));await hidden(page.locator('#view-workspace'));assert.equal(await page.locator('#freeTitle').textContent(),'Free public beta');
+ await page.getByRole('tab',{name:'Pricing'}).click();await visible(page.locator('#view-pricing'));await hidden(page.locator('#view-workspace'));assert.equal(await page.locator('#freeTitle').textContent(),'Free');
  await page.getByRole('tab',{name:'Pricing'}).press('ArrowRight');await visible(page.locator('#view-privacy'));
- await page.getByRole('tab',{name:'Trust & privacy'}).press('Home');await visible(page.locator('#view-workspace'));
+ await page.getByRole('tab',{name:'Privacy'}).press('Home');await visible(page.locator('#view-workspace'));
  await visible(page.locator('#feedbackLauncher'));await page.locator('#feedbackLauncher').click();await visible(page.locator('#feedback'));await page.locator('#feedback [data-close]').click();await hidden(page.locator('#feedback'));await page.locator('#feedbackNav').click();await visible(page.locator('#feedback'));await page.locator('#feedbackMessage').fill('A synthetic beta test suggestion.');
  await page.locator('#feedbackSubmit').click();
  await page.waitForFunction(()=>document.getElementById('feedbackStatus').textContent.includes('Feedback saved'));
@@ -130,7 +130,7 @@ test('sample review, mapping dialogs, safety acknowledgement, update and rollbac
  await page.locator('[data-dialog="mappingDialog"]').click();await visible(page.locator('#mappingDialog'));await page.locator('#templateName').fill('Synthetic supplier');await page.locator('#saveTemplate').click();await page.waitForFunction(()=>document.getElementById('mappingStatus').textContent.includes('Mapping saved'));await page.keyboard.press('Escape');
  await page.locator('[data-dialog="previewDialog"]').click();await visible(page.locator('#previewDialog table'));await page.keyboard.press('Escape');
  await page.locator('#scan').click();await visible(page.locator('#scanProgress'));await hidden(page.locator('#scanProgress'));await visible(page.locator('#report'));assert.ok(await page.locator('#rows tr.risk-reveal').count()>0);
- const noOverlap=await page.evaluate(()=>document.querySelector('.app-nav').getBoundingClientRect().bottom<=document.querySelector('.sidebar-note').getBoundingClientRect().top);assert.ok(noOverlap);
+ const noOverlap=await page.evaluate(()=>document.querySelector('.app-nav').getBoundingClientRect().right<=document.querySelector('#workbench').getBoundingClientRect().left);assert.ok(noOverlap);
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/review-desktop.png'});
  await page.locator('#toExport').click();await visible(page.locator('#exportStage'));assert.equal(await page.locator('#download').isEnabled(),false);
  await page.locator('#confirm').check();await enabled(page.locator('#download'));assert.match(await page.locator('[data-step="4"]').getAttribute('class'),/complete/);
@@ -207,7 +207,8 @@ test('uploaded catalogue: real workflow cannot export until the fresh catalogue 
 test('landing: deep link shows honest proof, sample report matches the preview, focused workbench and feedback',async()=>withPage(1366,900,async page=>{
  await page.goto(base+'/?utm_source=x&utm_campaign=x_safety#workspace');
  await visible(page.locator('#landing'));await visible(page.locator('#headerSignIn'));
- assert.match(await page.locator('#landingAccess').textContent(),/No sign-up needed/);
+ await hidden(page.locator('#landingAccess'));
+ assert.doesNotMatch(await page.locator('body').innerText(),/free beta|sign in with google/i);
  assert.ok(await page.locator('#landingTitle').evaluate(el=>el.getBoundingClientRect().top>=0));
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/landing-desktop.png'});
  await page.locator('#analyticsDecline').click();
@@ -311,7 +312,7 @@ test('static GEO article is mobile readable and routes to a relevant sample with
 
 
 test('review filters, SKU search and deltas preserve full-report selection on mobile',async()=>withPage(360,800,async page=>{
- await page.goto(base);await page.waitForFunction(()=>document.getElementById('accountStatus')?.textContent.trim()==='FREE BETA'&&!document.getElementById('demo')?.disabled);await visible(page.locator('#demo'));await page.locator('#demo').click();await visible(page.locator('#report'));
+ await page.goto(base);await page.waitForFunction(()=>!document.getElementById('headerSignIn')?.hidden&&!document.getElementById('demo')?.disabled);await visible(page.locator('#demo'));await page.locator('#demo').click();await visible(page.locator('#report'));
  assert.equal(await page.locator('#reviewSelectionCount').textContent(),'2 changes selected');
  await page.locator('#stats [data-status="review"]').click();assert.equal(await page.locator('#filter').inputValue(),'review');
  assert.equal(await page.locator('#rows tr').count(),2);
@@ -459,4 +460,151 @@ test('real workflow: retry in dialog, optional metrics and recovery invalidation
  assert.ok(events.some(e=>e.event==='export_manifest'));
  assert.doesNotMatch(JSON.stringify(events),/PrivateSKU|SecretProduct|private-supplier|17\.78|18\.02/);
  await checkWidth(page);
+}));
+
+test('short workflow reveals secondary controls only when relevant',async()=>withPage(390,844,async page=>{
+ await page.goto(base);
+ await visible(page.locator('#analyticsChoice'));
+ await hidden(page.locator('#landing .guide-link-grid'));
+ await page.locator('#landing .guide-links summary').press('Enter');
+ await visible(page.locator('#landing .guide-link-grid'));
+ await page.getByRole('tab',{name:'Pricing'}).click();
+ await hidden(page.locator('.future-plan').first());
+ await page.locator('.planned-options summary').click();
+ await visible(page.locator('.future-plan').first());
+ await page.getByRole('tab',{name:'Workspace'}).click();
+ await page.click('#demo');await visible(page.locator('#report'));
+ await hidden(page.locator('#pagination'));
+ await hidden(page.locator('#clearReviewFilters'));
+ await page.fill('#skuSearch','missing');
+ await visible(page.locator('#clearReviewFilters'));
+ assert.match(await page.innerText('#pageInfo'),/No matching records/);
+ await page.click('#clearReviewFilters');
+ assert.equal(await page.locator('#rows tr').count(),5);
+ await page.click('#toExport');
+ await hidden(page.locator('#rollback'));
+ await hidden(page.locator('#downloadManifest'));
+ assert.match(await page.innerText('#sampleContext'),/Never import/);
+ await page.check('#confirm');
+ const download=page.waitForEvent('download');
+ await page.click('#download');await download;
+ await visible(page.locator('#rollback'));
+ await hidden(page.locator('#downloadManifest'));
+ await checkWidth(page);
+}));
+
+test('tablet keeps row decisions and carried variants within the workspace',async()=>withPage(820,940,async page=>{
+ await page.goto(base);
+ await page.click('#demo');
+ await visible(page.locator('#rows tr').first());
+ const assertFits=async selector=>{
+  const region=page.locator(selector);
+  assert.ok(await region.evaluate(el=>el.scrollWidth<=el.clientWidth+1),selector);
+ };
+ await assertFits('#report .review-table');
+ await page.getByRole('checkbox',{name:'Apply price for 001'}).check();
+ await page.click('#toExport');
+ await visible(page.locator('#exportFootprint'));
+ await assertFits('#exportFootprint .table-wrap');
+ assert.match(await page.innerText('#exportFootprint'),/Carried forward/);
+}));
+
+for(const [width,height] of [[320,780],[390,844],[820,940],[1280,800],[1440,900]]){
+ test('responsive workspace at '+width+'px keeps navigation and first actions in view',async()=>withPage(width,height,async page=>{
+  await page.goto(base);
+  await visible(page.locator('#analyticsChoice'));
+  await checkWidth(page);
+  const phone=width<=760;
+  assert.equal(await page.locator('.app-nav').getAttribute('aria-orientation'),phone?'horizontal':'vertical');
+  const tabs=page.locator('.app-nav [role=tab]');
+  assert.equal(await tabs.count(),5);
+  for(const control of [...await tabs.all(),page.locator('#demo'),page.locator('#startCheck')]){
+   const box=await control.boundingBox();
+   assert.ok(box && box.x>=0 && box.x+box.width<=width && box.y>=0 && box.y+box.height<=height);
+   if(phone)assert.ok(box.width>=44 && box.height>=44);
+   assert.ok(await control.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   }),'control is unobstructed');
+  }
+  const copy=await page.locator('.landing-copy').boundingBox();
+  const preview=await page.locator('.proof-card').boundingBox();
+  if(width>=1280)assert.ok(preview.x>=copy.x+copy.width && preview.y<copy.y+copy.height);
+  else assert.ok(preview.y>=copy.y+copy.height);
+  await page.locator('#demo').focus();
+  await page.keyboard.press('Tab');
+  assert.ok(await page.locator('#startCheck').evaluate(el=>el.matches(':focus-visible') && parseFloat(getComputedStyle(el).outlineWidth)>=2));
+  await page.locator('#demo').click();
+  await visible(page.locator('#rows'));
+  assert.match(await page.locator('#rows td').first().evaluate(el=>getComputedStyle(el).fontVariantNumeric),/tabular-nums/);
+  await checkWidth(page);
+ }));
+}
+
+for(const width of [320,1440]){
+ test('optional login at '+width+'px supports Skip and Escape without redirecting',async()=>withPage(width,844,async page=>{
+  await page.goto(base);
+  const login=page.getByRole('button',{name:'Log in',exact:true});
+  await visible(login);
+  await hidden(page.locator('#loginDialog'));
+  const home=page.url();
+  await login.press('Enter');
+  const dialog=page.getByRole('dialog',{name:'Log in to SafePrice'});
+  await visible(dialog);
+  assert.equal(await dialog.getByRole('link',{name:'Continue with Google'}).getAttribute('href'),'/auth/google');
+  assert.equal(await page.locator('#googleLogin').getAttribute('target'),'_self');
+  assert.ok((await page.locator('#skipLogin').boundingBox()).height>=44);
+  await checkWidth(page);
+  await page.click('#skipLogin');
+  await hidden(dialog);
+  assert.equal(page.url(),home);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'headerSignIn');
+  await login.click();await page.keyboard.press('Escape');await hidden(dialog);
+  await page.click('#demo');await visible(page.locator('#report'));
+  await page.fill('#skuSearch','003');
+  await login.click();await page.click('#skipLogin');
+  assert.equal(await page.inputValue('#skuSearch'),'003');
+  await visible(page.locator('#report'));
+ }));
+}
+
+test('closed upload resumes both files and login preserves a quota-limited review',async()=>withPage(390,844,async page=>{
+ let signedIn=false;
+ await page.route('**/api/account',r=>r.fulfill({json:{signedIn,authEnabled:true,betaOne:false,freeExport:signedIn,insightsAvailable:true}}));
+ await page.context().route('**/auth/google',r=>r.fulfill({contentType:'text/html',body:'Fixture login'}));
+ const csv=body=>({name:'products.csv',mimeType:'text/csv',buffer:Buffer.from(body)});
+ const file=csv('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,Test,Size,S,001,10.00\n');
+ await page.goto(base);await visible(page.locator('#headerSignIn'));
+ await page.click('#startCheck');await page.locator('#catalog').setInputFiles(file);
+ await visible(page.locator('#catalogState.loaded'));
+ await page.keyboard.press('Escape');
+ assert.match(await page.innerText('#resumeHint'),/supplier/);
+ await page.click('#openUploadDialog');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'supplier');
+ await page.locator('#supplier').setInputFiles(csv('SKU,Price\n001,11.00\n'));
+ await visible(page.locator('#supplierState.loaded'));
+ await page.keyboard.press('Escape');await page.click('#resumeFiles');
+ await page.click('#scan');await page.click('#toExport');
+ await page.locator('#freshFile').setInputFiles(file);
+ await visible(page.locator('#exportFootprint'));await page.check('#confirm');
+ await page.click('#signIn');await page.click('#skipLogin');
+ assert.ok(await page.isDisabled('#download'));
+ await page.click('#signIn');
+ const opened=page.context().waitForEvent('page');
+ await page.click('#googleLogin');
+ const other=await opened;
+ signedIn=true;
+ await other.close();
+ await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await visible(page.locator('#logout'));await hidden(page.locator('#headerSignIn'));
+ assert.ok(await page.isChecked('#confirm'));
+ await enabled(page.locator('#download'));
+ await visible(page.locator('#exportFootprint'));await checkWidth(page);
+}));
+
+test('login is absent when the provider is unavailable',async()=>withPage(390,844,async page=>{
+ await page.route('**/api/account',r=>r.fulfill({json:{signedIn:false,authEnabled:false,betaOne:true,insightsAvailable:true}}));
+ await page.goto(base);await visible(page.locator('#analyticsChoice'));
+ await hidden(page.locator('#headerSignIn'));await hidden(page.locator('#loginDialog'));
+ await page.click('#startCheck');await visible(page.locator('#catalog'));
 }));

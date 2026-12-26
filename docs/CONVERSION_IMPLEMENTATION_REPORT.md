@@ -38,3 +38,25 @@ Use distinct consenting sessions, ordered by event time. Deduplicate repeated vi
 Node 24, npm ci, npm run build, npm run ci (74 core, 15 integration, production build and syntax checks), npm run test:angular (5), npx tsc --noEmit -p tsconfig.app.json and git diff --check passed. Initial Angular bundle 263.80 kB raw. No dedicated lint or formatting scripts. npm run test:browser used PLAYWRIGHT_CHROMIUM_EXECUTABLE pointing to temporary Chromium because the system launcher lacked its binary. 29 passed. All inputs synthetic. Local API fixtures include guest access, analytics and claim responses. Separate Worker tests use SQLite. Local axe-core checks used WCAG 2 A, AA and 2.1 AA tags on landing, upload, sample results and export at 390 and 1440 px. No new runtime dependencies.
 
 Production was inspected before implementation. No post-deploy check is possible until a separate release. No real Shopify import, authentication, merchant study, cross-browser or assistive-technology certification. Test on a development store with sibling edits before relying on recovery. Reset discards in-memory work. Save the matching manifest and previous values first.
+
+## Follow-up verification · streamlined merchant flow
+
+Base 884cef2a17edda30323b9b2a12af10f3b9684ee7 includes PR #36. The following results supersede its client measurements. Landing, workspace, sidebar, samples, pricing, tutorial and the four stage templates now prioritise the active decision. public/app.js, review-view.js, workflow.js and style.css control compact copy, conditional controls and tablet layouts. No change to the engine, export rules, Worker, consent, retention or event payloads. Planned prices remain available under Planned options. The production artifact test requires clear future-plan labelling.
+
+npm run ci passed 74 core and 15 integration tests, production compilation and syntax checks. The initial Angular payload was 251.10 kB raw. npm run test:angular passed 5 checks. npx tsc --noEmit -p tsconfig.app.json passed. With the built Cloudflare output and temporary Chromium, node --test test/browser.e2e.mjs passed 31 tests, including two new checks for conditional controls and tablet row visibility. A temporary axe-core harness found no violations for WCAG 2 A, AA and 2.1 AA tags in five states at each of three widths. The earlier test and deployment limitations still apply. No merchant conversion or Shopify import outcome was measured.
+
+## Current verification · merchant theme
+
+The Angular theme, header, navigation and sample preview follow the updated [design system](../design-system/safeprice/MASTER.md). The static guides and operator console retain their own layouts. No new runtime dependencies. The initial Angular build measured 267.63 kB raw, 64.63 kB estimated transfer.
+
+The production build, syntax checks, 74 core tests and 15 integration tests passed via npm run ci. Five Angular checks, TypeScript compilation and 36 browser tests passed. Five new viewport cases check navigation orientation, pointer access, first actions, preview placement, focus visibility, tabular numerals and page width. A failing 40px dismiss target was corrected and retested.
+
+A separate temporary Chromium check covered 320, 390, 768, 820, 1280 and 1440px. Home, upload, review, export, mapping, samples, tutorial, pricing and privacy passed document-width checks. Axe-core reported no violations for the wcag2a, wcag2aa and wcag21aa tags across those 54 snapshots. See the [visual audit](CONVERSION_UX_AUDIT.md#current-merchant-theme--desktop-and-mobile). These local guest checks do not establish accessibility conformance, cross-browser parity, conversion lift or live Shopify behaviour.
+
+## Guest flow verification
+
+The client now opens a native login dialog only on request. It uses the existing provider in the same tab for an empty workspace and a separate tab during work. For up to five minutes after opening that tab, returning to the workspace refreshes the account and policy until signed in. Keep the original tab open. No spreadsheet persistence or server authorization changes.
+
+The Cloudflare build, syntax checks, 74 core, 15 integration, 5 Angular and 40 browser tests passed, along with TypeScript compilation. New browser cases cover Skip, Escape, focus restoration, login unavailable, resuming partial uploads and the quota gate before and after simulated login. The provider and account transition were mocked. Live Google sign-in and Shopify import were not exercised.
+
+The temporary Chromium walkthrough checked 11 views at 320, 390, 768, 820, 1280 and 1440px. All 66 passed document-width checks and returned no axe-core violations for wcag2a, wcag2aa and wcag21aa. This is limited automated coverage. See the [guest walkthrough](CONVERSION_UX_AUDIT.md#guest-flow-and-optional-login).
