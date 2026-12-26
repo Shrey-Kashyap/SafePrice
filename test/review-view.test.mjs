@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {visibleReviewRows,changeLabel} from '../public/review-view.js';
+import {visibleReviewRows,changeLabel,reviewHint} from '../public/review-view.js';
 const data=[{sku:'001',status:'review',old:'129.00',newPrice:'12.90'},{sku:'AB002',status:'ready',old:'20.00',newPrice:'22.00'},{sku:'003',status:'blocked',old:'20.00',newPrice:'0.00'}];
 test('search composes with status, preserves leading zeros and never mutates the report',()=>{
  const before=structuredClone(data);
@@ -16,4 +16,12 @@ test('change labels show significant changes without mistaking blocked rows or z
  assert.equal(changeLabel({status:'review',old:'0',newPrice:'20'}),'From zero');
  assert.equal(changeLabel({status:'same',old:'0',newPrice:'0'}),'0%');
  assert.equal(changeLabel({status:'review',old:'bad',newPrice:'20'}),'—');
+});
+
+test('review hints distinguish both zero directions, threshold and blocked matches',()=>{
+ assert.match(reviewHint(data[0],15),/15%/);
+ assert.match(reviewHint({...data[0],old:'0'},15),/Starting from zero/);
+ assert.match(reviewHint({...data[0],newPrice:'0.00'},15),/Proposed zero/);
+ assert.match(reviewHint({...data[2],reason:'Duplicate SKU'},15),/both files/);
+ assert.equal(reviewHint(data[1],15),'');
 });

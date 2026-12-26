@@ -35,7 +35,7 @@ export function challengeQuestions(){
   {id:'price',prompt:'Which change needs an extra review?',options:[
    {label:'001: '+risky.old+' → '+risky.newPrice,correct:risky.status==='review'},
    {label:'003: '+ready.old+' → '+ready.newPrice,correct:ready.status==='review'}
-  ],explanation:'SKU 001 would drop by 90%. The checker flags it for review rather than automatically selecting it.'},
+  ],explanation:'SKU 001 would drop by 90%. Check the decimal point and confirm any discount. A flag calls for review, even when the change is intentional.'},
   {id:'sku',prompt:'SKU 005 exists in the supplier file but not your catalogue. What should happen?',options:[
    {label:'Block it and check the identifier',correct:unmatched.status==='blocked'},
    {label:'Create a new product automatically',correct:unmatched.status!=='blocked'}

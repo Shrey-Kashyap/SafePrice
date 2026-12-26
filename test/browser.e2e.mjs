@@ -20,7 +20,7 @@ const result={
  activity:[{id:'test-session',started_at:now,last_seen:now,source:'reddit',events:2}],
  importOutcomes:[],feedback:[{id:'test-feedback',category:'feature',message:'Please support additional supplier formats.',reply_email:'fixture@example.test',created_at:now,status:'pending',attempts:0}]
 };
-const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
+const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'text/javascript','.css':'text/css'};
 const json=(res,data)=>{res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify(data));};
 before(async()=>{
  const productionResponse=await worker.fetch(new Request('https://safeprice.retailops.workers.dev/'),{ASSETS:{fetch:async()=>new Response('fixture')}});
@@ -339,6 +339,7 @@ test('landing actions stay disabled until the workspace script has bound them',a
  await visible(page.locator('#startCheck'));
  assert.equal(await page.locator('#startCheck').isDisabled(),true);
  assert.equal(await page.locator('#demo').isDisabled(),true);
+ assert.ok(await page.isDisabled('#challengeOpen'));
  release();
  await page.locator('#startCheck').click();await visible(page.locator('#uploadDialog'));
 }));
@@ -391,4 +392,71 @@ test('merchant tutorial explains five steps and recovery compares a saved manife
  assert.match(await page.locator('#recoveryStatus').textContent(),/1 variant rows can be restored/);await enabled(page.locator('#downloadRecovery'));
  const download=page.waitForEvent('download');await page.locator('#downloadRecovery').click();const file=await download,path=await file.path(),csv=await readFile(path,'utf8');
  assert.ok(csv.includes('001,10.00'));await checkWidth(page);
+}));
+
+test('phone: keyboard practice, actionable review and non-destructive upload re-entry',async()=>withPage(390,844,async page=>{
+ await page.goto(base);
+ await page.locator('#challengeOpen:enabled').press('Enter');
+ await page.keyboard.press('Tab');
+ await page.keyboard.press('Enter');
+ await visible(page.locator('#challengeExplanation'));
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'challengeExplanation');
+ assert.match(await page.locator('#challengeExplanation').innerText(),/intentional/);
+ await page.keyboard.press('Escape');
+ await page.locator('#demo').press('Enter');
+ await visible(page.locator('#report'));
+ const first=page.locator('#rows tr').first();
+ assert.match(await first.innerText(),/Beyond 30%/);
+ assert.match(await page.locator('#rows tr').nth(1).innerText(),/Proposed zero/);
+ assert.equal(await first.evaluate(el=>getComputedStyle(el).animationName),'none');
+ assert.ok((await first.boundingBox()).y<844);
+ await page.locator('#openUploadDialog').click();
+ await visible(page.locator('#uploadStage'));
+ await page.keyboard.press('Escape');
+ await visible(page.locator('#report'));
+ await page.locator('#toExport').click();
+ await page.goBack();await visible(page.locator('#report'));
+ await page.goForward();await visible(page.locator('#exportStage'));
+ const footprint=page.locator('#exportFootprint .table-wrap');
+ assert.ok(await footprint.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ assert.equal(await page.locator('#exportFootprint tbody td').nth(4).getAttribute('data-label'),'File price');
+ await checkWidth(page);
+}));
+
+test('real workflow: retry in dialog, optional metrics and recovery invalidation',async()=>withPage(820,940,async page=>{
+ const events=[];
+ page.on('request',r=>{if(r.url().endsWith('/api/insights/events'))events.push(r.postDataJSON());});
+ const file=body=>({name:'private-supplier.csv',mimeType:'text/csv',buffer:Buffer.from(body)});
+ const catalog=file('Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price\nshirt,SecretProduct,Size,S,PrivateSKU,17.78\n');
+ await page.goto(base);
+ assert.match(await page.locator('.fresh-note').innerText(),/two files.*fresh Shopify export/);
+ await page.click('#analyticsAccept');
+ await page.click('#startCheck');
+ await page.click('#filePrivacy summary');
+ assert.match(await page.locator('#filePrivacy').innerText(),/Optional metrics/);
+ await page.locator('#catalog').setInputFiles(file('header only'));
+ await page.waitForFunction(()=>document.querySelector('#catalogState').textContent.includes('replacement'));
+ await visible(page.locator('#uploadDialog #catalogState'));
+ assert.ok(await page.isDisabled('#toMap'));
+ await page.locator('#catalog').setInputFiles(catalog);
+ await page.locator('#supplier').setInputFiles(file('SKU,Price\nPrivateSKU,18.02\n'));
+ await page.click('#toMap');await page.click('#scan');await visible(page.locator('#report'));
+ await page.click('#toExport');await page.locator('#freshFile').setInputFiles(catalog);
+ await page.check('#confirm');
+ const update=page.waitForEvent('download');await page.click('#download');await update;
+ await visible(page.locator('#newReview'));
+ const manifest=page.waitForEvent('download');await page.click('#downloadManifest');
+ const saved=JSON.parse(await readFile(await (await manifest).path(),'utf8'));
+ assert.equal(saved.previous.rows[0].at(-1),'17.78');
+ assert.equal(saved.update.rows[0].at(-1),'18.02');
+ await page.click('#openUploadDialog');await page.locator('#supplier').setInputFiles(file('header only'));
+ await page.waitForFunction(()=>document.querySelector('#supplierState').textContent.includes('replacement'));
+ assert.ok(await page.isDisabled('#downloadManifest'));
+ assert.ok(await page.isDisabled('#rollback'));
+ await hidden(page.locator('#repeatReview'));
+ assert.equal(events.filter(e=>e.event==='operation_start').length,1);
+ assert.ok(events.some(e=>e.event==='landing_view'));
+ assert.ok(events.some(e=>e.event==='export_manifest'));
+ assert.doesNotMatch(JSON.stringify(events),/PrivateSKU|SecretProduct|private-supplier|17\.78|18\.02/);
+ await checkWidth(page);
 }));
