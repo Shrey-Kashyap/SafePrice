@@ -38,11 +38,11 @@ app-root :is(button,.secondary,.quiet,#signIn,#headerSignIn){
 }
 app-root button:enabled:hover{transform:none;box-shadow:none}
 app-root :is(.secondary,#signIn,.task-options .task-choice,.option-button){
- background:white!important;border:1px solid #cecece!important;color:var(--ink)!important;
+ background:white;border:1px solid #cecece;color:var(--ink);
  box-shadow:0 1px 1px #0001;
 }
 app-root :is(.secondary,#signIn,.task-options .task-choice,.option-button):hover{
- background:var(--surface-hover)!important;border-color:#999!important;color:var(--brand-dark)!important;
+ background:var(--surface-hover);border-color:#999;color:var(--brand-dark);
 }
 app-root button.quiet,app-root .icon-button{color:#454545;background:transparent}
 app-root button.quiet:enabled:hover,app-root .icon-button:hover{background:#ededed;color:var(--ink)}
@@ -55,12 +55,12 @@ app-root .app-header{background:#1a1a1a;border:0;min-height:72px;padding:var(--s
 .app-header .brand{display:inline-flex;align-items:center;gap:0;color:white;line-height:0}
 .app-header .brand-logo{display:block;width:56px;height:56px;max-width:100%;object-fit:contain;position:static;clip-path:none;border-radius:0}
 .app-header .header-actions :is(.secondary,#headerSignIn){
- background:#303030!important;border:1px solid #545454!important;color:white!important;
+ background:#303030;border:1px solid #545454;color:white;
  min-height:36px;font-size:13px;padding:7px 12px;box-shadow:none;
 }
-.app-header .header-actions :is(.secondary,#headerSignIn):hover{background:#454545!important}
+.app-header .header-actions :is(.secondary,#headerSignIn):hover{background:#454545}
 .app-header :focus-visible{outline-color:#a3c9ff}
-.app-header #feedbackNav{background:transparent!important;border-color:transparent!important}
+.app-header #feedbackNav{background:transparent;border-color:transparent}
 app-root .app-shell{max-width:none;grid-template-columns:216px minmax(0,1fr)}
 app-root .sidebar{background:#ebebeb;border:0;padding:24px 12px;min-height:100%}
 .app-shell .sidebar-inner{position:sticky;top:20px}
@@ -92,10 +92,10 @@ app-root #landing{
 #landing .landing-lead{max-width:50ch;margin:18px 0 24px;font-size:16px;color:#535353;line-height:1.5}
 #landing .landing-actions{gap:10px}
 #landing .landing-actions button{font-size:14px;min-height:44px;padding:10px 16px;border-radius:9px}
-#landing #demo{background:var(--brand)!important;border:1px solid #161616!important;color:white!important;box-shadow:inset 0 1px 0 #ffffff42,0 1px 2px #0001}
-#landing #demo:hover{background:#161616!important;transform:none}
-#landing #startCheck{border-color:#c9c9c9!important;color:var(--ink)!important;background:white!important}
-#landing #startCheck:hover{background:var(--subtle)!important}
+#landing #demo{background:var(--brand);border:1px solid #161616;color:white;box-shadow:inset 0 1px 0 #ffffff42,0 1px 2px #0001}
+#landing #demo:hover{background:#161616;transform:none}
+#landing #startCheck{border-color:#c9c9c9;color:var(--ink);background:white}
+#landing #startCheck:hover{background:var(--subtle)}
 #landing #landingAccess{font-weight:500}
 #landing .fresh-note{max-width:52ch}
 #landing .proof-table,#landing .proof-stats{font-variant-numeric:tabular-nums}
@@ -119,17 +119,17 @@ app-root #landing{
 #landing .proof-status.blocked{color:var(--danger);background:#fed1d7}
 #landing #challengeOpen{margin:10px 0 -8px;padding-inline:0;color:#414141;font-size:14px;font-weight:550}
 #landing #taskPrompt{border-color:#d9d9d9;margin-top:10px;padding-top:20px}
-#landing #taskPrompt .task-options button{color:var(--ink)!important;background:white!important;border:1px solid #d5d5d5!important;font-size:13px!important}
-#landing #taskPrompt .task-options button:is(:hover,[aria-pressed=true]){border-color:#444!important;background:#f7f7f7!important}
-#landing #taskPrompt .task-skip,#landing .guide-links summary{color:#505050!important}
+#landing #taskPrompt .task-options button{color:var(--ink);background:white;border:1px solid #d5d5d5;font-size:13px}
+#landing #taskPrompt .task-options button:is(:hover,[aria-pressed=true]){border-color:#444;background:#f7f7f7}
+#landing #taskPrompt .task-skip,#landing .guide-links summary{color:#505050}
 #landing .guide-links{margin-top:-18px}
 #landing .guide-link-grid a{border-color:var(--line);color:#404040;background:white}
 
 /* Shared workspace and supporting views. */
 #workbench .stepper{background:white;padding-inline:12px;border-color:var(--line)}
-#workbench .stepper button{min-height:48px;color:#595959!important;border-radius:0;font-size:14px}
-#workbench .stepper button[aria-current=step]{background:transparent!important;color:#181818!important;border-color:#303030}
-#workbench .stepper button:enabled:hover{background:#f6f6f6!important}
+#workbench .stepper button{min-height:48px;color:#595959;border-radius:0;font-size:14px}
+#workbench .stepper button[aria-current=step]{background:transparent;color:#181818;border-color:#303030}
+#workbench .stepper button:enabled:hover{background:#f6f6f6}
 #workbench .stepper button span{background:#eee;color:#555}
 #workbench .stepper .complete span{color:var(--verified);background:#c8f5db}
 #workbench .stepper [aria-current=step] span{color:white;background:#303030}
@@ -149,11 +149,11 @@ app-root #landing{
 #workbench .upload-card.upload-complete{background:#f1fcf6;border-color:#4d9877}
 #workbench .file-state.file-error{color:var(--danger)}
 #workbench .mapping-examples>div{background:white;color:var(--ink);border-color:var(--line)}
-#report .review-filter-card{border:1px solid #ddd!important;border-radius:10px;color:var(--ink)!important;box-shadow:0 1px 0 #0000000a!important}
+#report .review-filter-card{border:1px solid #ddd;border-radius:10px;color:var(--ink);box-shadow:0 1px 0 #0000000a}
 #report .review-filter-card strong{color:var(--ink);font-size:22px;font-weight:580}
-#report .review-filter-card small{color:#555!important;font-size:13px}
-#report .review-filter-card:hover{background:#fafafa!important;border-color:#888!important}
-#report .review-filter-card[aria-pressed=true]{background:#f6f6f6!important;border-color:#303030!important;box-shadow:inset 0 0 0 1px #303030!important}
+#report .review-filter-card small{color:#555;font-size:13px}
+#report .review-filter-card:hover{background:#fafafa;border-color:#888}
+#report .review-filter-card[aria-pressed=true]{background:#f6f6f6;border-color:#303030;box-shadow:inset 0 0 0 1px #303030}
 #workbench .review-selection{padding:var(--space-2) var(--space-3)}
 #workbench .table-wrap,app-root .stage-actions{border-color:var(--line)}
 #workbench table{background:white;font-variant-numeric:tabular-nums}
@@ -177,7 +177,7 @@ app-root .tutorial-intro h1{font:normal 30px/1.2 var(--reading);letter-spacing:-
 app-root .tutorial-kicker,app-root .tutorial-slide h3,app-root .sample-tile h2{color:var(--ink)}
 #view-privacy a{color:var(--focus);text-decoration:underline;text-underline-offset:2px}
 #workbench[hidden]~#pilotFeedback, #workbench:has(#uploadResume:not([hidden]))~#pilotFeedback{display:none}
-#pilotFeedback #pilotFeedbackButton{background:transparent!important;box-shadow:none;border:none!important;font-weight:500}
+#pilotFeedback #pilotFeedbackButton{background:transparent;box-shadow:none;border:none;font-weight:500}
 app-root .tutorial-track,app-root .tutorial-example span:not(.review,.blocked,.ready){
  background:var(--subtle);border-color:var(--line);color:var(--ink);
 }
@@ -278,6 +278,9 @@ app-root [aria-disabled="true"] {
 }
 app-root button[aria-busy="true"] {
  cursor:progress;
+}
+app-root :is(button,.secondary,.quiet,.upload-button,.icon-button):active:not(:disabled) {
+ transform:translateY(1px);
 }
 app-root :is(input,select,textarea):disabled {
  background:#f2f2f2;
