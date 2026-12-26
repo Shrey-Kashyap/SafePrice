@@ -932,7 +932,7 @@ button:not(:disabled):active{transform:translateY(0) scale(.99)}
 .task-art-unsure{background:radial-gradient(circle at 30% 22%,#fff,rgba(255,255,255,.2) 40%,transparent 65%),linear-gradient(145deg,rgba(181,203,238,.72),rgba(104,131,188,.12))}
 .art-orbit{width:43px;height:43px;border:2px solid rgba(83,117,175,.55);border-radius:50%;box-shadow:0 0 0 7px rgba(255,255,255,.32),inset 0 0 12px rgba(83,117,175,.16)}
 .art-question{position:absolute;font-size:1.5rem;font-weight:850;color:#5472a5}
-.task-choice{width:100%;min-height:42px;padding:8px 10px!important;border-radius:9px!important;background:#fff!important;color:#145b43!important;border:1px solid #b9d2c1!important;justify-content:space-between!important;font-size:.75rem!important;box-shadow:0 2px 0 rgba(20,91,67,.05)!important}
+.task-choice{width:100%;min-height:44px;padding:8px 10px!important;border-radius:9px!important;background:#fff!important;color:#145b43!important;border:1px solid #b9d2c1!important;justify-content:space-between!important;font-size:.75rem!important;box-shadow:0 2px 0 rgba(20,91,67,.05)!important}
 .task-choice[aria-pressed=true]{background:#145b43!important;color:#fff!important;border-color:#145b43!important}
 .task-choice:not(:disabled):hover{background:#edf7ef!important;border-color:#6eaa86!important;transform:translateY(-1px)}
 .task-choice[aria-pressed=true]:hover{background:#0d4634!important;color:#fff!important}
