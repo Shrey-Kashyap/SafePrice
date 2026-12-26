@@ -90,7 +90,7 @@ test('footer retains the official SafePrice LinkedIn destination and accessible 
  assert.ok(html.includes('https://www.linkedin.com/company/safeprice-retailops'));
  assert.ok(html.includes('target="_blank" rel="noopener noreferrer"'));
  assert.ok(html.includes('aria-label="Follow SafePrice on LinkedIn"'));
- assert.ok(html.includes('title="Follow SafePrice on LinkedIn"'));
+ assert.ok(html.includes('data-tooltip="Follow SafePrice on LinkedIn"'));
  assert.ok(html.includes('viewBox="0 0 24 24"'));
  assert.ok(css.includes('.linkedin-link:focus-visible'));
  assert.ok(css.includes('prefers-reduced-motion:reduce'));
