@@ -67,7 +67,19 @@ jobs:
 
       - name: Run browser end-to-end tests
         if: matrix.suite == 'browser'
-        run: npm run test:browser
+        env:
+          SAFEPRICE_SCREENSHOTS: artifacts/screenshots
+        run: |
+          mkdir -p "$SAFEPRICE_SCREENSHOTS"
+          npm run test:browser
+      - name: Upload responsive browser screenshots
+        if: always() && matrix.suite == 'browser'
+        uses: actions/upload-artifact@v4
+        with:
+          name: safeprice-responsive-screenshots
+          path: artifacts/screenshots/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Run Angular architecture and production artifact tests
         if: matrix.suite == 'angular'
