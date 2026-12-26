@@ -1,3 +1,17 @@
+test('footer retains the official SafePrice LinkedIn destination and accessible brand icon',async()=>{
+ const html=await read('src/app/components/footer/footer.component.html');
+ const css=await read('src/styles.css');
+ assert.match(html,/© <span id="currentYear"><\\/span> SafePrice/);
+ assert.match(html,/href="https:\\/\\/www\\.linkedin\\.com\\/company\\/safeprice-retailops"/);
+ assert.match(html,/target="_blank" rel="noopener noreferrer"/);
+ assert.match(html,/aria-label="Follow SafePrice on LinkedIn"/);
+ assert.match(html,/title="Follow SafePrice on LinkedIn"/);
+ assert.match(html,/<svg[\\s\\S]*?viewBox="0 0 24 24"/);
+ assert.match(css,/\.linkedin-link:focus-visible/);
+ assert.match(css,/prefers-reduced-motion:reduce/);
+ assert.match(css,/min-width:44px/);
+});
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,access} from 'node:fs/promises';
