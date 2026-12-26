@@ -785,8 +785,8 @@ button:not(:disabled):active{transform:translateY(0) scale(.99)}
 .sp-feedback-launcher:hover{transform:scale(1.04);background:#066b4d;box-shadow:0 7px 18px rgba(8,91,65,.25)}
 .sp-feedback-launcher:active{transform:scale(.96)}
 .sp-feedback-launcher:focus-visible{outline:3px solid #69b994;outline-offset:4px}
-.sp-feedback-launcher.attention{animation:sp-feedback-bob 2.2s ease-in-out 2}
-.sp-feedback-launcher.attention:before,.sp-feedback-launcher.attention:after{content:"";position:absolute;inset:-6px;border:1.5px solid rgba(8,127,91,.34);border-radius:50%;pointer-events:none;animation:sp-feedback-wave 2.1s ease-out 2}
+.sp-feedback-launcher.attention{animation:sp-feedback-bob 2.2s ease-in-out 1}
+.sp-feedback-launcher.attention:before,.sp-feedback-launcher.attention:after{content:"";position:absolute;inset:-6px;border:1.5px solid rgba(8,127,91,.34);border-radius:50%;pointer-events:none;animation:sp-feedback-wave 2.1s ease-out 1}
 .sp-feedback-launcher.attention:after{animation-delay:.7s}
 @keyframes sp-feedback-wave{0%{transform:scale(.86);opacity:0}18%{opacity:.5}100%{transform:scale(1.48);opacity:0}}
 @keyframes sp-feedback-bob{0%,100%{transform:translateY(0)}25%{transform:translateY(-2px)}50%{transform:translateY(0)}}
