@@ -96,3 +96,32 @@ test('footer retains the official SafePrice LinkedIn destination and accessible 
  assert.ok(css.includes('prefers-reduced-motion:reduce'));
  assert.ok(css.includes('min-width:44px'));
 });
+
+
+test('merchant workflow stages use clear editorial context and preserve functional hooks',async()=>{
+ const upload=await read('src/app/components/upload-stage/upload-stage.component.html');
+ const mapping=await read('src/app/components/mapping-stage/mapping-stage.component.html');
+ const review=await read('src/app/components/review-stage/review-stage.component.html');
+ const exportStage=await read('src/app/components/export-stage/export-stage.component.html');
+ const overlays=await read('src/app/components/overlays/overlays.component.html');
+ const app=await read('public/app.js');
+ assert.ok(upload.includes('Start with your files.'));
+ assert.ok(upload.includes('Shopify catalogue CSV and supplier CSV or Excel'));
+ for(const id of ['catalog','supplier','toMap'])assert.ok(upload.includes('id="'+id+'"'));
+ assert.ok(mapping.includes('Connect the right columns.'));
+ for(const id of ['mappingCurrentSummary','sku','price','scan'])assert.ok(mapping.includes('id="'+id+'"'));
+ for(const label of ['Price rules','Supplier mappings','View source data'])assert.ok(mapping.includes(label));
+ assert.ok(review.includes('Know what will change.'));
+ assert.ok(review.includes('id="activeSettingsSummary"'));
+ assert.ok(review.includes('id="toExport"'));
+ assert.ok(exportStage.includes('Ready for your next update.'));
+ assert.ok(exportStage.includes('Downloading creates a CSV file. It does not update your Shopify store.'));
+ assert.ok(exportStage.includes('id="download"'));
+ assert.ok(overlays.includes('id="mappingDialogCurrent"'));
+ assert.ok(overlays.includes('placeholder="Acme supplier"'));
+ assert.ok(overlays.includes('id="saveTemplate"'));
+ assert.ok(overlays.includes('id="useTemplate"'));
+ assert.ok(app.includes('mappingCurrentSummary'));
+ assert.ok(app.includes('A mapping with this name already exists'));
+ assert.ok(app.includes('supplierIdentifier'));
+});

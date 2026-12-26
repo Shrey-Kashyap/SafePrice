@@ -305,3 +305,47 @@ app-root .linkedin-link:hover:before,app-root .linkedin-link:focus-visible:befor
 /* Keep the Spot the Risk card at its designed height over the shared button target size. */
 app-root #challengeOpen.risk-scan-action{min-height:112px}
 @media(max-width:760px){app-root #challengeOpen.risk-scan-action{min-height:92px}}
+
+
+/* Merchant-first workflow: editorial context, clear relationships and calm operational controls. */
+app-root .stage-heading{align-items:flex-start;margin-bottom:20px}
+app-root .stage-heading h2{font:normal clamp(25px,2.5vw,32px)/1.18 var(--reading);letter-spacing:-.025em;color:#242321}
+app-root .stage-description{max-width:66ch;margin:8px 0 0;color:#55534f;font-size:14px;line-height:1.55}
+app-root .upload-instruction{display:grid;gap:3px;margin:0 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:9px;background:var(--subtle)}
+app-root .upload-instruction strong{font-size:14px;font-weight:650}
+app-root .upload-instruction span{font-size:13px;color:var(--muted)}
+app-root .upload-card{min-height:190px;align-content:start;gap:9px}
+app-root .upload-card b{font-size:14px}
+app-root .upload-card .upload-button{min-height:40px}
+app-root .mapping-section-intro{margin:0 0 18px;padding:14px 16px;border-left:3px solid #303030;background:#f7f7f7}
+app-root .mapping-section-intro strong{display:block;margin-bottom:4px;font-size:14px}
+app-root .mapping-section-intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+app-root .mapping-fields label small{display:block;margin-top:5px;line-height:1.4}
+app-root .mapping-preview-labels{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 6px;color:#616161;font-size:12px;font-weight:650}
+app-root .mapping-examples>div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+app-root .mapping-examples>div>*{min-width:0;overflow-wrap:anywhere}
+app-root .mapping-current-summary{margin:16px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fafafa;color:#484848;font-size:13px;line-height:1.5}
+app-root .mapping-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+app-root .mapping-dialog-content{display:grid;gap:18px}
+app-root .mapping-dialog-section{display:grid;gap:9px;padding:0 0 16px;border-bottom:1px solid var(--line)}
+app-root .mapping-dialog-section:last-of-type{padding-bottom:0;border-bottom:0}
+app-root .mapping-dialog-section h3{font-size:14px}
+app-root .mapping-dialog-section p{margin:0;font-size:13px;line-height:1.5}
+app-root .mapping-dialog-section label{display:grid;gap:6px;font-size:13px;font-weight:600}
+app-root .mapping-dialog-section input,app-root .mapping-dialog-section select{width:100%;min-width:0}
+app-root .mapping-dialog-section button{justify-self:start;min-width:140px}
+app-root #mappingDialog #saveTemplate{background:#303030!important;color:white!important;border:1px solid #303030!important}
+app-root #mappingDialog #saveTemplate:hover{background:#1a1a1a!important}
+app-root .export-expectation{max-width:68ch;margin:12px 0;color:var(--muted);font-size:13px;line-height:1.55}
+app-root #download{min-width:170px}
+app-root #download:disabled{opacity:.48}
+app-root #progressLabel{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+app-root .workspace-head #openUploadDialog[hidden]{display:none!important}
+@media(max-width:760px){
+ app-root .stage-heading h2{font-size:26px}
+ app-root .upload-card{min-height:0}
+ app-root .mapping-options{display:grid;grid-template-columns:1fr}
+ app-root .mapping-options button{width:100%;justify-content:flex-start}
+ app-root .mapping-dialog-section button{width:100%}
+ app-root .export-expectation{margin-top:10px}
+}
