@@ -1,7 +1,7 @@
 // Run independent Chromium E2E batches concurrently after the browser has been prepared.
 import { spawn } from 'node:child_process';
 
-const shardCount = Number(process.env.SAFEPRICE_BROWSER_SHARDS || 4);
+const shardCount = Number(process.env.SAFEPRICE_BROWSER_SHARDS || 2);
 if (!Number.isInteger(shardCount) || shardCount < 1 || shardCount > 8) {
  throw new Error('SAFEPRICE_BROWSER_SHARDS must be an integer between 1 and 8');
 }
