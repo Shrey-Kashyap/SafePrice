@@ -52,3 +52,10 @@ Use locally available Georgia or a fallback serif for the main promise, page hea
 - [ ] Existing P0 export tests remain green.
 - [ ] No remote fonts/assets that violate CSP.
 - [ ] Production deployment and real Shopify dev-store import remain separate release gates.
+
+
+## Header identity and control states
+
+Render the complete approved `SafePrice.svg` artwork in the account bar. The artwork contains both the mark and the SafePrice wordmark; do not crop it to an icon, duplicate the wordmark beside it, or substitute the earlier shield concept. Keep the square artwork at a legible size on desktop and mobile.
+
+Use the shared control tokens in `src/styles.css` for control corners, spacing, minimum heights, focus, disabled, invalid, busy and destructive states. Keep the existing Georgia-led heading treatment and system sans-serif interface typography unchanged. Polaris is a component and interaction reference, not a replacement brand or type system.
