@@ -37,6 +37,7 @@ export function initChallenge({onSample,onReal,onEvent}){
  }
  function restart(){index=0;revealed=false;completed=false;render();onEvent('challenge_start');$('challengeQuestion').focus();}
  $('challengeOpen').onclick=()=>{openDialog(dialog);restart();};
+ $('challengeOpen').disabled=false;
  $('challengeRestart').onclick=restart;
  $('challengeShow').onclick=()=>reveal(null);
  $('challengeNext').onclick=()=>{index++;revealed=false;render();$('challengeQuestion').focus();};

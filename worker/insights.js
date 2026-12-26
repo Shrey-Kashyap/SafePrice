@@ -10,6 +10,7 @@ const sources = enumOf('direct','reddit','x','google','linkedin','shopify','chat
 const campaigns = enumOf('none','x_safety','x_productivity','x_margin','x_free_service','reddit','linkedin','other');
 const devices = enumOf('mobile','desktop','tablet','other');
 const schemas = {
+ landing_view:{}, operation_start:{}, export_manifest:{}, export_recovery:{},
  page_view:{}, landing_upload_click:{}, landing_demo_click:{}, workspace_open:{}, demo_start:{}, pricing_view:{}, tutorial_open:{},
  import_outcome:details=>exact(details,{tested:enumOf('yes','no','not_yet'),result:enumOf('matched','not_matched','unsure','not_asked'),reason:enumOf('none','wrong_values','missing_products','shopify_rejected','other')})&&(details.tested==='yes'?details.result!=='not_asked'&&(details.result==='not_matched'?details.reason!=='none':details.reason==='none'):details.result==='not_asked'&&details.reason==='none'),
  nav_click:{from:enumOf('workspace','templates','tutorial','pricing','privacy','step_1','step_2','step_3','step_4'),to:enumOf('workspace','templates','tutorial','pricing','privacy','step_1','step_2','step_3','step_4'),control:enumOf('tab','step','tutorial_next','tutorial_back'),sequence:count,elapsedMs:count,clientAt:x=>Number.isSafeInteger(x)&&x>0},

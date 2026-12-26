@@ -919,3 +919,63 @@ button:not(:disabled):active{transform:translateY(0) scale(.99)}
 .brand-logo{display:block;flex:none;width:68px;height:68px;object-fit:contain;border-radius:0;background:transparent}
 .brand .brand-divider{height:24px;width:1px;background:var(--line);margin-inline:2px}
 @media(max-width:760px){.app-header{padding-top:6px;padding-bottom:6px;min-height:64px}.brand-logo{width:56px;height:56px}.brand .brand-divider{height:20px}}
+
+/* Keep the file contract, review decisions and retry guidance close to the controls. */
+.fresh-note,.review-key p,#filePrivacy p,#repeatReview p{font-size:.88rem;line-height:1.5;color:#40564b;margin:8px 0}
+.review-key summary,#filePrivacy summary{cursor:pointer;display:flex;align-items:center;min-height:44px;color:#145b43;font-weight:650;font-size:.88rem}
+.review-key summary:before,#filePrivacy summary:before{content:"+";margin-right:8px}
+.review-key[open] summary:before,#filePrivacy[open] summary:before{content:"−"}
+.file-state.file-error{color:#942d20;white-space:normal;overflow-wrap:anywhere}
+.upload-dialog .upload-card{scroll-margin-block:16px 128px}
+#rows td small{display:block;margin-top:4px;font-size:.82rem;line-height:1.4;font-weight:500;color:#3d5048}
+#reviewScope,.file-state,#rows td{overflow-wrap:anywhere}
+#rows input{width:22px;height:22px}
+#repeatReview{padding:12px 16px;background:#edf5ef;border-radius:12px;margin-top:12px}
+#repeatReview[hidden]{display:none}
+#report :focus-visible,.upload-dialog :focus-visible,.landing :focus-visible{outline:3px solid #075ac6;outline-offset:3px}
+@media(max-width:760px){
+ .upload-dialog .panel.stage{padding:10px 14px}
+ .upload-dialog .upload-card{padding:12px;gap:6px;min-height:0}
+ .upload-dialog .upload-card svg{display:none}
+ .upload-dialog .section-title,.upload-dialog .file-help{margin-bottom:4px}
+ .upload-dialog .stage-actions{position:static;margin:0;padding:10px 0}
+ .workspace-head{padding:10px 12px}
+ .workspace-head h2{font-size:1rem}
+ .workspace-head .workspace-actions{gap:4px}
+ .workspace-head button,.sample-context button{min-height:44px;padding:7px 10px}
+ .stepper button{flex-direction:row;gap:4px;padding:8px 2px;min-height:44px}
+ .sample-context{padding:8px 12px;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px}
+ .sample-context>div{flex:1 1 145px}
+ #report{padding:12px}
+ #report .section-title{margin-bottom:8px}
+ #report h2{font-size:1.1rem}
+ #report .stats{margin:6px 0;gap:5px}
+ #report .review-filter-card{min-height:48px;padding:6px 8px;display:flex;align-items:center;gap:6px}
+ #report .review-filter-card strong{font-size:1.12rem}
+ #report .review-filter-card small{font-size:.76rem;margin:0}
+ #report .review-selection{flex-direction:row;align-items:center;padding:7px;gap:5px;flex-wrap:wrap;margin:4px 0}
+ #report .review-selection>div{flex:1 1 135px}
+ #report .review-selection button{width:auto;min-height:44px;padding:6px}
+ #report .review-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+ #report .review-toolbar #clearReviewFilters{grid-column:1/-1;min-height:44px}
+ #rows td:nth-child(n+3):nth-child(-n+5){white-space:normal}
+ #rows input{margin:0;width:26px;height:26px}
+ #workbench{scroll-margin-top:0}
+ .landing-actions button{min-height:48px}
+ .landing .landing-lead{line-height:1.48;margin:12px 0}
+}
+@media(max-width:360px){.stepper button{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){#workbench *,#uploadDialog *{animation:none!important;transition:none!important}}
+/* Use the header feedback link while working and keep the second entry below content. */
+@media(max-width:1000px){
+ #feedbackLauncher{position:static;margin:12px auto 20px;animation:none}
+ #feedbackLauncher:before,#feedbackLauncher:after{display:none}
+}
+@media(max-width:760px){
+ #exportFootprint table,#exportFootprint tbody{display:block;width:100%;min-width:0}
+ #exportFootprint thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ #exportFootprint tr{display:block;border-bottom:1px solid var(--line);padding:8px}
+ #exportFootprint td{display:grid;grid-template-columns:42% minmax(0,1fr);gap:8px;padding:5px 2px;white-space:normal;overflow-wrap:anywhere;border:0}
+ #exportFootprint td:before{content:attr(data-label);font-size:.8rem;font-weight:600;color:#46594f}
+}
+sp-footer footer{color:#495a54}
