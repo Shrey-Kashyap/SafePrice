@@ -2,7 +2,7 @@
 
 ## What ships
 
-The Worker serves the landing page at / and four static guides listed in worker/seo.js. Workspace, sample, pricing and privacy views share the landing URL through fragments. Never put file contents or account identifiers in those URLs. The sitemap omits fragments, campaigns, admin, APIs, authentication, verification files and duplicate index.html. Preview asset responses and the index.html alias carry noindex. Admin authorization stays separate from indexing policy.
+The Worker serves the landing page at / and four static guides listed in worker/seo.js. Workspace, sample, tutorial and privacy views share the landing URL through fragments. Never put file contents or account identifiers in those URLs. The sitemap omits fragments, campaigns, admin, APIs, authentication, verification files and duplicate index.html. Preview asset responses and the index.html alias carry noindex. Admin authorization stays separate from indexing policy.
 
 The hosted beta reads BETA_ONE at runtime. Sample access and real export limits must be checked again after configuration changes. The UI no longer advertises a checkout. No billing integration ships here.
 
@@ -28,6 +28,8 @@ Use page_view, step_view, upload_ok and scan summaries to measure progress. Trea
 4. Roll back by restoring the previous Worker and matching assets together. No database migration is required by these changes.
 
 ## Outreach
+
+The [merchant acquisition experiments](merchant-acquisition.md) connect the calculator, review guidance and consented measurement.
 
 See the [search and answer visibility plan](search-and-answer-visibility.md) for query targets, agent checks and measurement.
 
