@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {tabFromHash,nextTab} from '../public/ui.js';
 test('navigation resolves direct links and legal aliases without accepting unknown tabs',()=>{
- const keys=['workspace','tutorial','pricing','privacy'];
- assert.equal(tabFromHash('#pricing',keys),'pricing');
+ const keys=['workspace','templates','tutorial','privacy'];
+ assert.equal(tabFromHash('#pricing',keys),'workspace');
  assert.equal(tabFromHash('#terms',keys,{terms:'privacy'}),'privacy');
  assert.equal(tabFromHash('#unknown',keys),'workspace');
 });
 test('tab keyboard navigation supports arrows, wrapping, Home and End',()=>{
- const keys=['workspace','tutorial','pricing','privacy'];
+ const keys=['workspace','templates','tutorial','privacy'];
  assert.equal(nextTab(keys,'workspace','ArrowLeft'),'privacy');
  assert.equal(nextTab(keys,'privacy','ArrowDown'),'workspace');
- assert.equal(nextTab(keys,'pricing','Home'),'workspace');
+ assert.equal(nextTab(keys,'tutorial','Home'),'workspace');
  assert.equal(nextTab(keys,'workspace','End'),'privacy');
  assert.equal(nextTab(keys,'workspace','Tab'),null);
 });
