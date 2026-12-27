@@ -127,6 +127,10 @@
   },
   "x-merchant-guides": [
     {
+      "topic": "Learn to map supplier SKUs, review price changes, check a fresh Shopify export and verify an import before preparing a recovery CSV.",
+      "url": "https://safeprice.retailops.workers.dev/guides/shopify-csv-tutorial.html"
+    },
+    {
       "topic": "Unit costs, supplier case packs and gross margin",
       "url": "https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html"
     },
