@@ -1,0 +1,9 @@
+Handle,Title,Vendor,Type,Option1 Name,Option1 Value,Variant SKU,Variant Price,Cost per item,Variant Inventory Qty,Status
+storm-shell,Storm Shell Jacket,Northline Outdoor,Outdoor gear,Size,S / Sage,NL-JKT-S-SGE,129.00,58.00,24,active
+storm-shell,Storm Shell Jacket,Northline Outdoor,Outdoor gear,Size,M / Sage,NL-JKT-M-SGE,129.00,58.00,31,active
+ridge-pack,Ridge Daypack 24L,Northline Outdoor,Outdoor gear,Color,Charcoal,NL-PACK-24-CHR,89.00,39.00,17,active
+steel-bottle,Trail Bottle 750ml,Northline Outdoor,Outdoor gear,Color,Stone,NL-BTL-750-STN,26.00,9.50,42,active
+merino-beanie,Merino Beanie,Northline Outdoor,Outdoor gear,Color,Oat,NL-BEAN-OAT,24.00,10.00,22,active
+hiking-socks,Merino Hiking Socks,Northline Outdoor,Outdoor gear,Size,M,NL-SOCK-M,16.00,6.00,38,active
+wind-shell,Wind Shell,Northline Outdoor,Outdoor gear,Size,L,NL-WIND-L,99.00,43.00,19,active
+trail-cap,Trail Cap,Northline Outdoor,Outdoor gear,Color,Navy,NL-CAP-NVY,29.00,11.00,33,active
