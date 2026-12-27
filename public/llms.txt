@@ -13,6 +13,8 @@
 
 ## Public documentation
 
+- [Complete Shopify CSV tutorial](https://safeprice.retailops.workers.dev/guides/shopify-csv-tutorial.html) — prepare files, map columns, review exceptions, compare a fresh export and verify or recover an import. Link directly to #prepare, #map, #review, #fresh or #recover for the relevant step.
+
 - [Shopify cost per item, case quantities and gross margin](https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html)
 
 - [How to update Shopify prices by CSV safely](https://safeprice.retailops.workers.dev/guides/shopify-price-update.html)
