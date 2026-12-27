@@ -14,6 +14,7 @@ export function seoHead(){
   '<meta property="og:title" content="'+attr(title)+'">',
   '<meta property="og:description" content="'+attr(description)+'">',
   '<meta property="og:url" content="'+home+'">',
+  '<meta property="og:image" content="https://safeprice.retailops.workers.dev/SafePrice.svg"><meta property="og:image:alt" content="SafePrice logo"><meta name="twitter:image" content="https://safeprice.retailops.workers.dev/SafePrice.svg"><meta name="twitter:image:alt" content="SafePrice logo">',
   '<meta name="twitter:card" content="summary">',
   '<meta name="twitter:title" content="'+attr(title)+'">',
   '<meta name="twitter:description" content="'+attr(description)+'">',
@@ -57,4 +58,13 @@ export function verificationResponse(request,configuredFile){
  const headers={'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex, nofollow','x-content-type-options':'nosniff'};
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{...headers,allow:'GET, HEAD'}});
  return new Response(request.method==='HEAD'?null:'google-site-verification: '+configuredFile,{headers});
+}
+
+export function bingVerification(request, code){
+ const url=new URL(request.url);
+ if(url.origin!==PUBLIC_ORIGIN || url.pathname!=='/BingSiteAuth.xml' ||
+    typeof code!=='string' || !/^[a-fA-F0-9]{32}$/.test(code))return null;
+ const headers={'content-type':'application/xml; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex, nofollow'};
+ if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{...headers,allow:'GET, HEAD'}});
+ return new Response(request.method==='HEAD'?null:'<?xml version="1.0"?><users><user>'+code+'</user></users>',{headers});
 }
