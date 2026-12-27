@@ -51,3 +51,25 @@ test('LLM discovery index describes actual product boundaries and public docs',a
  assert.match(llms,/openapi\.json/);
  assert.match(llms,/No public tool accepts/);
 });
+
+test('agent references, sitemap, schema and merchant links agree on every guide',async()=>{
+ const {seoHead,sitemapXml,GUIDE_PATHS}=await import('../worker/seo.js');
+ const spec=JSON.parse(await readFile('public/openapi.json','utf8'));
+ const llms=await readFile('public/llms.txt','utf8');
+ const landing=await readFile('src/app/components/landing/landing.component.html','utf8');
+ const graph=JSON.parse(seoHead().match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+ const urls=GUIDE_PATHS.map(path=>origin+path).sort();
+ assert.deepEqual(graph.find(n=>n['@type']==='WebSite').hasPart.map(n=>n.url).sort(),urls);
+ assert.deepEqual(spec['x-merchant-guides'].map(g=>g.url).sort(),urls);
+ for(const path of Object.keys(spec.paths))assert.ok(llms.includes(origin+path));
+ for(const path of GUIDE_PATHS){
+  const html=await readFile('public'+path,'utf8');
+  assert.ok(landing.includes('href="'+path+'"'));
+  assert.ok(llms.includes(origin+path));
+  assert.ok(sitemapXml().includes('<loc>'+origin+path+'</loc>'));
+  assert.ok(html.includes('rel="canonical" href="'+origin+path+'"'));
+  assert.equal(html.match(/<h1>/g)?.length,1);
+  assert.match(html,/class="guide-answer"/);
+  for(const other of GUIDE_PATHS.filter(p=>p!==path))assert.ok(html.includes('href="'+other+'"'));
+ }
+});
