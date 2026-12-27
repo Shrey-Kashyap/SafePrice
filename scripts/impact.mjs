@@ -2,9 +2,10 @@
 // exact button names, docs, workflow files and assertions missed by AST edges.
 import {spawnSync} from 'node:child_process';
 import {existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {repositoryIndex} from './reference-index.mjs';
 import {parseArgs} from 'node:util';
 
-const {values,positionals:terms}=parseArgs({options:{ci:{type:'boolean'}}});
+const {values,positionals:terms}=parseArgs({allowPositionals:true,options:{ci:{type:'boolean'}}});
 if(!terms.length||terms.some(term=>!term.trim()||term.startsWith('-')||term.includes('\n'))){
  console.error('Usage: npm run impact -- reviewHint "Explore sample files"');
  process.exit(2);
@@ -34,7 +35,14 @@ if(built){
  }
 }
 
-const references={};
+const index=repositoryIndex();
+console.log('Indexed',index.files.length,'tracked paths and',index.entities.length,'literal entities.');
+for(const entity of index.entities){
+ if(entity.kind==='table'||terms.includes(entity.name)){
+  console.log(entity.kind,entity.name,entity.definitions.join(', '),'->',entity.references.join(', '));
+ }
+}
+const references=Object.create(null);
 for(const term of terms){
  const result=spawnSync('git',['grep','-n','-I','-i','-F','-e',term,'--','.',
   ':!graphify-out/**',':!**/vendor/**',':!package-lock.json',':!*.min.js'],
@@ -51,7 +59,7 @@ for(const term of terms){
  references[term]=hits;
 }
 if(values.ci&&built){
- writeFileSync('graphify-out/references.json',JSON.stringify(references,null,2)+'\n');
+ writeFileSync('graphify-out/references.json',JSON.stringify({...index,lookups:references},null,2)+'\n');
  for(const file of ['graph.html','GRAPH_REPORT.md']){
   if(!existsSync('graphify-out/'+file))throw Error('Missing graph artifact: '+file);
  }
