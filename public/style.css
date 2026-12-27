@@ -988,3 +988,10 @@ sp-footer footer{color:#495a54}
 .guide-page .guide-header>*{min-width:0}
 .guide-page .guide-article :where(h1,h2,h3,p,li,a){overflow-wrap:anywhere}
 .guide-page .guide-table{max-width:100%;min-width:0;overflow-x:auto}
+
+#packCalculator:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:16px;margin:18px 0}
+#packCalculator label{display:grid;align-content:space-between;gap:6px;font-weight:600;min-width:0}
+#packCalculator input{box-sizing:border-box;width:100%;min-width:0;padding:10px;border:1px solid #57736a;border-radius:6px;background:white;color:#172e26;font-size:16px}
+#packCalculator input:focus-visible{outline:3px solid #14674f;outline-offset:2px}
+#packCalculator output,#packCalculator p{grid-column:1/-1;margin:0}
+#packCalculator output{display:block;padding:14px;border-radius:6px;background:#e2f3ea;color:#113f31;font-weight:600;overflow-wrap:anywhere}
