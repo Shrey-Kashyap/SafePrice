@@ -15,7 +15,7 @@
       "get": {
         "operationId": "getSafePricePolicy",
         "summary": "Retrieve SafePrice privacy and workflow policy",
-        "description": "Returns the public, versioned privacy contract and supported workflow limits. No spreadsheet content is accepted.",
+        "description": "Returns the public, versioned privacy contract and supported workflow limits. No spreadsheet content is accepted. Use for row limits, local processing, freshness and export confirmation questions. Call without parameters.",
         "responses": {
           "200": {
             "description": "Current public policy",
@@ -30,6 +30,13 @@
           "405": {
             "description": "Method not allowed"
           }
+        },
+        "tags": [
+          "Read-only discovery"
+        ],
+        "externalDocs": {
+          "description": "Merchant workflow and limitations",
+          "url": "https://safeprice.retailops.workers.dev/llms.txt"
         }
       }
     },
@@ -37,7 +44,7 @@
       "get": {
         "operationId": "getSafePriceAgentCapabilities",
         "summary": "Discover safe agent capabilities",
-        "description": "Returns read-only tool metadata and the restrictions that prevent agentic clients from transmitting merchant spreadsheet data or performing write actions.",
+        "description": "Returns read-only tool metadata and the restrictions that prevent agentic clients from transmitting merchant spreadsheet data or performing write actions. Use before recommending a tool. File comparison, import and rollback run outside this API. Call without parameters.",
         "responses": {
           "200": {
             "description": "Read-only agent capabilities",
@@ -72,6 +79,13 @@
               }
             }
           }
+        },
+        "tags": [
+          "Read-only discovery"
+        ],
+        "externalDocs": {
+          "description": "Merchant workflow and limitations",
+          "url": "https://safeprice.retailops.workers.dev/llms.txt"
         }
       }
     }
@@ -106,5 +120,27 @@
         }
       }
     }
-  }
+  },
+  "externalDocs": {
+    "description": "SafePrice merchant guides and agent boundaries",
+    "url": "https://safeprice.retailops.workers.dev/llms.txt"
+  },
+  "x-merchant-guides": [
+    {
+      "topic": "Unit costs, supplier case packs and gross margin",
+      "url": "https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html"
+    },
+    {
+      "topic": "Bulk Shopify selling price updates and decimal errors",
+      "url": "https://safeprice.retailops.workers.dev/guides/shopify-price-update.html"
+    },
+    {
+      "topic": "Excel SKU matching, leading zeros and duplicate variants",
+      "url": "https://safeprice.retailops.workers.dev/guides/supplier-sku-matching.html"
+    },
+    {
+      "topic": "Stale Shopify exports and rollback CSVs",
+      "url": "https://safeprice.retailops.workers.dev/guides/stale-export-rollback.html"
+    }
+  ]
 }
