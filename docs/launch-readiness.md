@@ -2,7 +2,7 @@
 
 ## What ships
 
-The Worker serves the landing page at / and four static guides listed in worker/seo.js. Workspace, sample, tutorial and privacy views share the landing URL through fragments. Never put file contents or account identifiers in those URLs. The sitemap omits fragments, campaigns, admin, APIs, authentication, verification files and duplicate index.html. Preview asset responses and the index.html alias carry noindex. Admin authorization stays separate from indexing policy.
+The Worker serves the landing page at / and five guides listed in worker/seo.js. Workspace, sample, tutorial and privacy views share the landing URL through fragments. Never put file contents or account identifiers in those URLs. The sitemap omits fragments, campaigns, admin, APIs, authentication, verification files and duplicate index.html. Preview asset responses and the index.html alias carry noindex. Admin authorization stays separate from indexing policy.
 
 The hosted beta reads BETA_ONE at runtime. Sample access and real export limits must be checked again after configuration changes. The UI no longer advertises a checkout. No billing integration ships here.
 
