@@ -8,7 +8,7 @@ const mode = enumOf('sample','real','unknown');
 const stages = enumOf('upload','map','review','export');
 const errors = enumOf('parse','size','mapping','engine','freshness','download','network','unsupported','unknown');
 const sources = enumOf('direct','reddit','x','google','linkedin','shopify','chatgpt','perplexity','guide','other');
-const campaigns = enumOf('none','x_safety','x_productivity','x_margin','x_free_service','reddit','linkedin','other');
+const campaigns = enumOf('none','x_safety','x_productivity','x_margin','x_free_service','cost_calculator','reddit','linkedin','other');
 const devices = enumOf('mobile','desktop','tablet','other');
 const schemas = {
  landing_view:{}, operation_start:{}, export_manifest:{}, export_recovery:{},
