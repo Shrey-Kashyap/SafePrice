@@ -25,3 +25,11 @@ test('review hints distinguish both zero directions, threshold and blocked match
  assert.match(reviewHint({...data[2],reason:'Duplicate SKU'},15),/both files/);
  assert.equal(reviewHint(data[1],15),'');
 });
+
+test('blocked SKU guidance distinguishes blank, unmatched and scientific notation',()=>{
+ const hint=(reason,sku)=>reviewHint({status:'blocked',reason,sku},15);
+ assert.match(hint('Missing SKU',''),/mapped SKU/);
+ assert.match(hint('SKU not found in catalogue','1.23E+12'),/Excel conversion/);
+ assert.match(hint('SKU not found in catalogue','42'),/leading zeros/);
+ assert.match(hint('SKU not found in catalogue','BLUE-1E5'),/variant suffixes/);
+});
