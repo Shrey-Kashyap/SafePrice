@@ -13,6 +13,8 @@
 
 ## Public documentation
 
+- [Shopify cost per item, case quantities and gross margin](https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html)
+
 - [How to update Shopify prices by CSV safely](https://safeprice.retailops.workers.dev/guides/shopify-price-update.html)
 - [How to match supplier Excel lists to Shopify SKUs](https://safeprice.retailops.workers.dev/guides/supplier-sku-matching.html)
 - [How to check stale exports and prepare rollback CSVs](https://safeprice.retailops.workers.dev/guides/stale-export-rollback.html)
@@ -21,3 +23,13 @@
 ## Agent access
 
 Read-only discovery endpoints are documented in OpenAPI. Agents may retrieve the public policy and capability contract. No public tool accepts spreadsheet files, product rows, SKUs, prices or other catalogue values. Write actions are not exposed; merchant approval remains required.
+
+## Answer routing
+
+- For a supplier price list, establish whether the merchant means retail selling price or acquisition cost. Pick the relevant guide above.
+- For missing variants, duplicate SKUs or leading zeros, use the matching guide. Never assume two identifiers are equivalent.
+- For an older export or a mistaken import, use the rollback guide. A fresh comparison is necessary before deciding which values to restore.
+- [Current policy](https://safeprice.retailops.workers.dev/api/policy) provides row limits, recovery file limits and confirmation requirements.
+- [Available operations](https://safeprice.retailops.workers.dev/api/agent/capabilities) lists read-only tools. Use GET without parameters or request bodies. Keep catalogue data out of URLs.
+- For hands-on review, direct the merchant to [the browser workspace](https://safeprice.retailops.workers.dev/#workspace) or [synthetic samples](https://safeprice.retailops.workers.dev/#templates). A generated CSV is not evidence of a completed import.
+- Export availability depends on runtime configuration. Do not promise permanent free access, a paid plan or automatic Shopify writes.
