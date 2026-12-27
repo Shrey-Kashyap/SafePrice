@@ -16,7 +16,7 @@ A lookup can miss dynamic selectors, generated HTML or text-only dependencies. R
 
 ## Inspect a CI graph
 
-Open Actions → SafePrice code graph → the run for the PR revision or main commit → Artifacts. Download the ZIP, extract it and open graph.html locally. GRAPH_REPORT.md summarizes communities. graph.json supports graph queries. references.json lists paths and lines for the workflow's example terms. Pull request artifacts represent the tested merge checkout. Retention is 14 days. Rebuild for a different commit or local edits.
+Open Actions → SafePrice code graph → the run for the PR revision or main commit → Artifacts. Download the ZIP, extract it and open graph.html locally. GRAPH_REPORT.md summarizes communities. graph.json supports graph queries. references.json contains a tracked file inventory, literal relationships for SQL tables, DOM IDs and simple link/button labels, plus line numbers for the example lookups. Repeated definitions in a file can indicate duplicate controls. Literal matches are candidates for review. Binary files, docs and unsupported languages may appear only in the inventory. SQL parsing in Graphify can be incomplete, so review migrations directly. Pull request artifacts represent the tested merge checkout. Retention is 14 days. Rebuild for a different commit or local edits.
 
 To reproduce the full artifact locally in an isolated Python 3.12 environment:
 
