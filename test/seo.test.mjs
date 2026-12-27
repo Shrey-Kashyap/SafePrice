@@ -105,3 +105,37 @@ test('built pages load the content-addressed Angular bundle and preserve the bro
  check('legacy/app.js');check('legacy/admin.js');
  for(const file of ['legacy/workflow.js','legacy/samples.js','legacy/challenge.js','legacy/engine.js','legacy/ui.js'])assert.ok(seen.has(file),file);
 });
+
+test('Bing verification is configured only on the canonical host',async()=>{
+ const code='AB12'.repeat(8);
+ const get=(origin=home,token=code,method='GET')=>app.fetch(new Request(origin+'BingSiteAuth.xml',{method}),{BING_SITE_AUTH:token,ASSETS:{fetch:async()=>new Response(null,{status:404})}});
+ const res=await get();
+ assert.equal(await res.text(),'<?xml version="1.0"?><users><user>'+code+'</user></users>');
+ assert.match(res.headers.get('x-robots-tag'),/noindex/);
+ assert.equal(await (await get(home,code,'HEAD')).text(),'');
+ assert.equal((await get(home,code,'POST')).status,405);
+ assert.equal((await get(home,'invalid')).status,404);
+ assert.equal((await get('https://preview.example/')).status,404);
+});
+
+test('only canonical production pages are indexable among HTML aliases and previews',async()=>{
+ const env={ASSETS:{fetch:async()=>new Response('page')}};
+ for(const url of [home,home+'index.html','https://preview.example/']){
+  const res=await app.fetch(new Request(url),env);
+  assert.equal(res.status,200);
+  assert.equal(res.headers.has('x-robots-tag'),url!==home);
+ }
+});
+
+test('public pages have distinct metadata and consistent beta pricing',()=>{
+ const titles=new Set(),descriptions=new Set();
+ for(const file of ['index.html',...GUIDE_PATHS.map(p=>p.slice(1))]){
+  const html=read(file);
+  titles.add(html.match(/<title>([^<]+)<\/title>/)[1]);
+  descriptions.add(html.match(/name="description" content="([^"]+)"/)[1]);
+  assert.match(html,/property="og:image:alt" content="SafePrice logo"/);
+  assert.doesNotMatch(html,/Buy an export|\$9 planned/);
+ }
+ assert.equal(titles.size,GUIDE_PATHS.length+1);
+ assert.equal(descriptions.size,titles.size);
+});
