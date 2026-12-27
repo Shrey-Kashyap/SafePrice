@@ -1,5 +1,12 @@
 # AGENTS.md — SafePrice
 
+## Start every code change with the graph
+Before editing, run `npm run impact -- reviewHint "Explore sample files" "future-plan"` from the checkout, replacing the example terms with the affected symbol first, then actual selectors, labels, routes and previous names. Use Node 24 and uv (uvx installs the pinned Graphify tool in isolation). This refreshes the code-only graph, queries it and searches tracked files including integration and browser tests. Repeat for distinct entry points. Read the relevant callers and tests before choosing changes.
+
+If local Graphify is unavailable, inspect the SafePrice code graph workflow artifact for the matching revision, then search source and tests for exact strings. If no matching graph is accessible, report that limitation and use direct source, import and test searches until a fresh graph is available. Never rely on graph coverage alone. Check both public/ and src/app/ templates, Worker, scripts, docs and test/ as relevant. Include old strings in removal searches. See docs/code-graph.md.
+
+After editing, check both intended presence and absence, and ambiguous accessible names. Run targeted tests plus npm run ci, npm run test:angular and npm run test:browser for UI changes. Verify latest GitHub checks on the final commit. Treat skipped, cancelled and pending checks as unverified. Report any gaps.
+
 ## Purpose and scope
 SafePrice is a Shopify price/cost CSV pre-import safety checker. Keep the original merchant workflow simple: upload, map, scan/review, confirm freshness, export update and rollback CSV. Shopify performs the actual import. Work on the production paths in public/, worker/, scripts/, drizzle/, test/ and docs/. development/ contains earlier experimental work, not the released AI/Rust feature set.
 

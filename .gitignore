@@ -8,3 +8,5 @@ dist/
 target/
 playwright-report/
 test-results/
+graphify-out/
+.graphify-cache/
