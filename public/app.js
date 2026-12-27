@@ -142,8 +142,6 @@ let account=null,policy=null,claimId=null,claimReport=null,busy=false;
 async function refreshAccount(reload=false){try{const bootstrap=!reload&&window.__SAFEPRICE_BOOTSTRAP__;if(bootstrap){account=bootstrap.account;policy=bootstrap.policy;}else{const [r,p]=await Promise.all([fetch('/api/account',{cache:'no-store'}),fetch('/api/policy',{cache:'no-store'})]);if(!r.ok||!p.ok)throw Error();const [accountData,policyData]=await Promise.all([r.json(),p.json()]);if(policyData.version!==1||policyData.privacy?.spreadsheetProcessing!=='browser-only'||policyData.privacy?.rawSpreadsheetUploads!==false)throw Error('Unsupported privacy policy');account=accountData;policy=policyData;}
  $('landingAccess').hidden=account.betaOne||account.signedIn;
  $('landingAccess').textContent=account.authEnabled?'Free preview. Log in to export.':'Free preview';
- $('freeDescription').textContent=account.betaOne?'Unlimited previews and exports':account.authEnabled?'Unlimited previews · One export per account':'Unlimited previews';
- $('pricingIntro').hidden=account.betaOne;
  $('adminLink').hidden=!account.admin;
  if(account.adminSetupId){$('adminSetup').textContent='Your admin setup ID: '+account.adminSetupId;$('adminSetup').hidden=false;}
  $('feedbackNav').hidden=$('feedbackLauncher').hidden=$('analyticsPreference').hidden=$('exportFeedback').hidden=$('pilotFeedback').hidden=!account.insightsAvailable;if(account.insightsAvailable&&location.hash==='#feedback')openDialog($('feedback'));updateFeedbackLauncherVisibility();
@@ -550,7 +548,6 @@ $('tutorialDemo').onclick=()=>void loadDemo();
 tabs=initTabs(document.querySelector('.app-nav'),{aliases:{terms:'privacy',refunds:'privacy'},onChange:key=>{
  if(key==='workspace')recordLanding();
  if(key==='tutorial'){ $('tutorial').scrollIntoView({block:'start'});event('tutorial_open'); }
- if(key==='pricing'){ $('pricing').querySelector('details').open=true;event('pricing_view'); }
  if(key==='privacy'&&['#terms','#refunds'].includes(location.hash))document.querySelector(location.hash+' details').open=true;
 }});
 document.querySelectorAll('a[href="#tutorial"]:not([data-tab])').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();closeUploadDialog();tabs.select('tutorial');}));
