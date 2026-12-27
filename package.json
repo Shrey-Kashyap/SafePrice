@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "impact": "node scripts/impact.mjs",
     "test": "node scripts/build.mjs && node scripts/build-cloudflare.mjs && npm run test:unit",
     "build": "node scripts/build-cloudflare.mjs",
     "build:sites": "node scripts/build.mjs",
