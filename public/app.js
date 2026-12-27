@@ -495,9 +495,6 @@ $('feedbackForm').addEventListener('submit',async e=>{
  $('feedbackForm').reset();feedbackId=null;feedbackPayload=null;event('feedback_sent');
  }catch{$('feedbackStatus').textContent='Unable to confirm feedback was saved. Please retry.';}finally{$('feedbackSubmit').disabled=false;}
 });
-$('buy').onclick=()=>{$('creditStatus').textContent='Checkout is unavailable.';};
-
-
 let recoveryManifest=null,recoveryCatalogue=null,recoveryResult=null;
 function updateRecoveryControls(){$('prepareRecovery').disabled=!(recoveryManifest&&recoveryCatalogue);$('downloadRecovery').disabled=!(recoveryResult&&recoveryResult.file.rows.length);}
 $('downloadManifest').onclick=()=>{
