@@ -78,7 +78,12 @@ test('GEO guide pages are static, individually canonical, linked and actionable 
   assert.match(guide,/<meta name="robots" content="index,follow">/);
   assert.match(guide,/help\.shopify\.com/);
   assert.match(guide,/href="\/?\?utm_source=guide#templates"/);
-  const scripts=guide.match(/<script\b[^>]*>/g)||[];
+  const metadata=Array.from(guide.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g));
+  assert.equal(metadata.length,1);
+  const [article,crumbs]=JSON.parse(metadata[0][1])['@graph'];
+  assert.equal(article.url,PUBLIC_ORIGIN+path);
+  assert.equal(crumbs.itemListElement.at(-1).item,article.url);
+  const scripts=guide.replace(metadata[0][0],'').match(/<script\b[^>]*>/g)||[];
   if(path.endsWith('/shopify-cost-per-item.html')){
    assert.equal(scripts.length,1);
    assert.match(scripts[0],/^<script type="module" src="\/assets\/[a-f0-9]{20}\/legacy\/cost-calculator\.js">$/);
