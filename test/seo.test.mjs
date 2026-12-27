@@ -68,7 +68,7 @@ test('owner-provided verification file is built and served even when runtime var
  for(const suffix of ['', '?utm_source=chatgpt.com']){const response=await app.fetch(new Request(home+file+suffix),env);assert.equal(response.status,200);assert.equal(await response.text(),expected);assert.match(response.headers.get('x-robots-tag'),/noindex/);assert.equal(response.headers.get('cache-control'),'no-store');}
 });
 
-test('GEO guide pages are static, individually canonical, linked and actionable without scripts',()=>{
+test('GEO guide pages are static, individually canonical, linked and actionable without JavaScript',()=>{
  const html=read('index.html');
  for(const path of GUIDE_PATHS){
   const guide=read(path.slice(1));
@@ -78,7 +78,12 @@ test('GEO guide pages are static, individually canonical, linked and actionable 
   assert.match(guide,/<meta name="robots" content="index,follow">/);
   assert.match(guide,/help\.shopify\.com/);
   assert.match(guide,/href="\/?\?utm_source=guide#templates"/);
-  assert.doesNotMatch(guide,/<script\b/);
+  const scripts=guide.match(/<script\b[^>]*>/g)||[];
+  if(path.endsWith('/shopify-cost-per-item.html')){
+   assert.equal(scripts.length,1);
+   assert.match(scripts[0],/^<script type="module" src="\/assets\/[a-f0-9]{20}\/legacy\/cost-calculator\.js">$/);
+   assert.match(guide,/<noscript>Divide pack cost/);
+  }else assert.equal(scripts.length,0);
   for(const other of GUIDE_PATHS.filter(p=>p!==path))assert.ok(guide.includes('href="'+other+'"'));
  }
 });
@@ -138,4 +143,13 @@ test('public pages have distinct metadata and consistent beta pricing',()=>{
  }
  assert.equal(titles.size,GUIDE_PATHS.length+1);
  assert.equal(descriptions.size,titles.size);
+});
+
+test('unit cost calculator handles fractional costs, losses and invalid amounts',async()=>{
+ const {calculatePackCost:calc}=await import('../public/cost-calculator.js');
+ assert.deepEqual(calc('144.00','12','20'),{unit:12,profit:8,margin:40});
+ assert.equal(calc('0','1','10').margin,100);
+ assert.equal(calc('24','2','10').margin,-20);
+ assert.ok(Math.abs(calc('10','3','5').margin-100/3)<1e-10);
+ for(const args of [['','1','10'],['10','0','5'],['1','1.5','2'],['-1','2','10'],['1','1','0'],['1e3','1','1'],['1.234','1','2']])assert.equal(calc(...args),null);
 });
