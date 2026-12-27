@@ -7,6 +7,7 @@ These are candidate queries derived from merchant tasks. No search volume, diffi
 | Destination | Primary query | Related language to test | Evidence a reader can check |
 | --- | --- | --- | --- |
 | [Home](https://safeprice.retailops.workers.dev/) | Shopify CSV price checker | Shopify bulk price editor preview, Shopify import checker, supplier spreadsheet comparison, browser based price audit | Open a synthetic sample and review flagged rows |
+| [Complete tutorial](https://safeprice.retailops.workers.dev/guides/shopify-csv-tutorial.html) | Shopify CSV import tutorial | map supplier columns, review flagged variants, verify a price import, recover from a manifest | Follow SKU 0042 through all five steps |
 | [Selling prices](https://safeprice.retailops.workers.dev/guides/shopify-price-update.html) | how to bulk update Shopify prices with CSV | variant price update, price-only CSV, prevent accidental price drops, compare product export to price list | Recalculate $129 to $12.90 and inspect unaffected columns |
 | [Supplier costs](https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html) | Shopify cost per item bulk update | wholesale cost vs retail price, vendor cost spreadsheet, carton to unit cost, supplier cost increase gross margin | Divide $144 by 12 and compare $10 and $12 costs at $20 retail |
 | [Matching](https://safeprice.retailops.workers.dev/guides/supplier-sku-matching.html) | match Excel supplier list to Shopify SKU | XLSX SKU reconciliation, preserve leading zeros, duplicate variant SKU, missing product identifiers | Compare 0042 and 42 without coercion |
@@ -39,7 +40,7 @@ Start a fresh session for each question. Record date, engine, model if shown, lo
 
 ### Contract and crawl checks
 
-1. Fetch /robots.txt and /sitemap.xml after release. Confirm five canonical URLs with no redirects. Inspect the rendered and initial HTML for each. Check the canonical, title, main answer, related links and sample navigation.
+1. Fetch /robots.txt and /sitemap.xml after release. Confirm six canonical URLs with no redirects. Inspect the rendered and initial HTML for each. Check the canonical, title, main answer, related links and sample navigation.
 2. Keep OAI-SearchBot discovery separate from GPTBot training preference. Verify the actual production response from the edge. Do not relax API, admin or auth restrictions to attract crawlers.
 3. Verify /llms.txt and /openapi.json resolve anonymously. The custom x-merchant-guides list is optional metadata for clients. It has no assumed ranking benefit. Keep the public HTML usable without it.
 4. Compare GET /api/policy and GET /api/agent/capabilities with the documented methods. No parameters, spreadsheet data, credentials or write scopes are needed. Use the live policy for limits.
