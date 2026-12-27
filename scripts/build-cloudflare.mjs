@@ -1,7 +1,8 @@
 import {cp,mkdir,readFile,writeFile,rm,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {seoHead,robotsTxt,sitemapXml} from '../worker/seo.js';
+import {describeGuide} from './guide-metadata.mjs';
+import {GUIDE_PATHS,seoHead,robotsTxt,sitemapXml} from '../worker/seo.js';
 
 const out='dist/cloudflare';
 await rm(out,{recursive:true,force:true});
@@ -54,7 +55,13 @@ const css=[...angularHtml.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)
 const mainTag=angularHtml.match(/<script\b[^>]*type="module"[^>]*><\/script>/)?.[0];
 const main=mainTag?.match(/\bsrc="([^"]+)"/)?.[1];
 if(!main)throw new Error('Angular entry bundle missing from production output');
-html=html.replace('</head>',css.map(href=>'<link rel="stylesheet" href="'+href+'">').join('')+seoHead()+'</head>');
+const guides=[];
+for(const path of GUIDE_PATHS){
+ const guide=describeGuide(path,await readFile(out+path,'utf8'));
+ await writeFile(out+path,guide.html);
+ guides.push(guide.page);
+}
+html=html.replace('</head>',css.map(href=>'<link rel="stylesheet" href="'+href+'">').join('')+seoHead(guides)+'</head>');
 html=html.replace(/<body([^>]*)>[\s\S]*?<\/body>/,'<body$1><app-root>'+staticApp+'</app-root><script type="module" src="'+main+'"></script></body>');
 await writeFile(out+'/index.html',html);
 const adminPath=out+'/admin.html';

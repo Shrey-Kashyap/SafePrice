@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Shopify CSV tutorial: from supplier file to verified update | SafePrice</title><meta name="description" content="Learn to map supplier SKUs, review price changes, check a fresh Shopify export and verify an import before preparing a recovery CSV."><meta name="robots" content="index,follow"><link rel="canonical" href="https://safeprice.retailops.workers.dev/guides/shopify-csv-tutorial.html"><meta property="og:type" content="article"><meta property="og:title" content="Shopify CSV tutorial: from supplier file to verified update"><meta property="og:description" content="Learn to map supplier SKUs, review price changes, check a fresh Shopify export and verify an import before preparing a recovery CSV."><meta property="og:url" content="https://safeprice.retailops.workers.dev/guides/shopify-csv-tutorial.html"><link rel="stylesheet" href="/style.css"><meta property="og:image" content="https://safeprice.retailops.workers.dev/SafePrice.svg"><meta property="og:image:alt" content="SafePrice logo"><meta name="twitter:image" content="https://safeprice.retailops.workers.dev/SafePrice.svg"><meta name="twitter:image:alt" content="SafePrice logo"><meta name="twitter:card" content="summary"></head>
+<body class="guide-page">
+<header class="guide-header"><a class="brand" href="/">SafePrice</a><a class="primary" href="/?utm_source=guide#workspace">Open checker</a></header>
+<main class="guide-main">
+<nav aria-label="Breadcrumb"><a href="/">Home</a> / Shopify CSV tutorial</nav>
+<article class="guide-article">
+<h1>Shopify CSV tutorial: from supplier file to verified update</h1>
+<p class="guide-answer">Start with a Shopify product CSV and a supplier CSV or Excel workbook. Match the variants, approve the intended prices and compare a fresh export before importing. Afterward, export again to verify the result.</p>
+<p>Follow one example through all five steps. A supplier proposes a new selling price of $36 for a blue mug with SKU 0042. Your store currently lists it at $40.</p>
+<nav aria-label="Tutorial steps"><ol>
+<li><a href="#prepare">Prepare the two files</a></li>
+<li><a href="#map">Map SKUs and prices</a></li>
+<li><a href="#review">Resolve flagged rows</a></li>
+<li><a href="#fresh">Check for newer edits</a></li>
+<li><a href="#recover">Verify the import and recover safely</a></li>
+</ol></nav>
+<h2 id="prepare">1. How do I prepare a Shopify CSV and supplier workbook?</h2>
+<p>In Shopify, open Products and select Export. Keep an untouched backup. Ask for the supplier’s current item codes and values, then open the correct sheet. Keep item codes as text so 0042 stays intact. If the workbook already shows 42, confirm the original code before continuing.</p>
+<p><a href="/?utm_source=guide#templates">Try the sample files</a> if you want to practise without store data.</p>
+<h2 id="map">2. Which columns should I map for a price update?</h2>
+<p>Map the supplier’s Item Code to the Shopify variant SKU. Select New Price as the source and Selling price as the destination. Check the currency, decimal separator and sample rows. If $36 is what you pay the supplier, stop and choose Cost per item instead. Use markup only when deriving a selling price from cost.</p>
+<h2 id="review">3. What do Ready, Review and Blocked mean?</h2>
+<ul><li><strong>Ready</strong> means the row is eligible. Check that the blue mug moves from $40 to $36, a 10% decrease.</li>
+<li><strong>Review</strong> means you need to check the change. A misplaced decimal could turn $36 into $3.60, a 91% decrease. Confirm the intended value against the source.</li>
+<li><strong>Blocked</strong> means the row cannot be exported. Resolve missing or duplicate identifiers in the original files and scan again.</li></ul>
+<p>Filters preserve selections. Clear the filters and check every selected variant, including other rows for the same product, before approval.</p>
+<h2 id="fresh">4. Why does SafePrice ask for a fresh Shopify export?</h2>
+<p>Another person could have changed the mug to $38 while you were reviewing $40. Export the catalogue again and compare affected variants. If the baseline changed, confirm the new value and repeat the review from the current file. A matching file alone cannot establish which store it came from or when you downloaded it.</p>
+<p>Save the approved update CSV and the recovery manifest together. Test a small batch in a development store and inspect the <a href="https://help.shopify.com/en/manual/products/import-export/import-products">Shopify import preview</a> before proceeding.</p>
+<h2 id="recover">5. How do I verify a Shopify import or undo a price change?</h2>
+<p>SafePrice prepares files. You perform the import in Shopify. Export the catalogue after importing and check whether 0042 now shows $36. A download alone cannot tell you that.</p>
+<p>If the approved baseline was $40 and the mug still shows the expected $36, compare the saved JSON manifest with the current CSV in the recovery tool. If someone later set the mug to $39, hold the product for review. A conflicting variant can hold back the entire product. Inspect the recovery CSV before importing it.</p>
+<div class="guide-invitation"><h2>Practise the workflow</h2><a class="primary" href="/?utm_source=guide#tutorial">Open the interactive Quick Guide</a> <a class="secondary" href="/?utm_source=guide#workspace">Check my files</a></div>
+</article><aside class="guide-links"><h2>Related guides</h2><a href="/guides/shopify-cost-per-item.html">How to update Shopify cost per item from a supplier price list</a>
+<a href="/guides/shopify-price-update.html">How to update Shopify prices by CSV without overwriting unrelated fields</a>
+<a href="/guides/supplier-sku-matching.html">How to match a supplier Excel price list to Shopify SKUs</a>
+<a href="/guides/stale-export-rollback.html">How to check a stale Shopify export and prepare a rollback CSV</a></aside></main>
+<footer><span>SafePrice</span><a href="/#privacy">Privacy</a><a href="/#feedback">Send feedback</a></footer></body></html>

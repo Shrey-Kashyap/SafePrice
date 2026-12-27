@@ -1,6 +1,6 @@
 import {sameOriginWrite,isJSON} from './write-policy.js';
 import {betaOne,isAdmin,insightRoute,purge} from './insights.js';
-import {PUBLIC_ORIGIN as ORIGIN,verificationResponse} from './seo.js';
+import {PUBLIC_ORIGIN as ORIGIN,bingVerification,verificationResponse} from './seo.js';
 import {publicPolicy} from './policy.js';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow'}});
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
@@ -56,6 +56,8 @@ async function auth(request,env,url){
 }
 export async function handle(request,env){
  const url=new URL(request.url),path=url.pathname;
+ const bing=bingVerification(request,env.BING_SITE_AUTH);
+ if(bing)return bing;
  const verification=verificationResponse(request,env.GOOGLE_SITE_VERIFICATION_FILE);if(verification)return verification;
  if(path.startsWith('/auth/'))return auth(request,env,url);
  if(path.startsWith('/api/insights/')||path.startsWith('/api/admin/'))return insightRoute(request,env,path.startsWith('/api/admin/')?await identity(request,env):null,ORIGIN);
@@ -94,6 +96,9 @@ export async function handle(request,env){
  const assetPath=path==='/'?'/index.html':(['/admin','/admin/'].includes(path)?'/admin.html':path);
  const response=await env.ASSETS.fetch(assetPath!==path?new Request(new URL(assetPath,url),{method:request.method,headers:request.headers}):request);const headers=new Headers(response.headers);
  headers.set('content-security-policy',CSP);headers.set('x-content-type-options','nosniff');headers.set('referrer-policy','no-referrer');if(assetPath==='/admin.html'||/^\/google[A-Za-z0-9_-]{8,128}\.html$/.test(assetPath)){headers.set('cache-control','no-store');headers.set('x-robots-tag','noindex, nofollow');}
+ if(url.origin!==ORIGIN || path==='/index.html' || response.status>=400){
+  headers.set('x-robots-tag','noindex, follow');
+ }
  return new Response(response.body,{status:response.status,headers});
 }
 export default {async scheduled(_controller,env,ctx){ctx.waitUntil(purge(env.DB));},async fetch(request,env){try{return secureResponse(await handle(request,env));}catch{return secureResponse(json({error:'Service temporarily unavailable'},503));}}};

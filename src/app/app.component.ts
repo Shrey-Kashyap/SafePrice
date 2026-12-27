@@ -5,11 +5,11 @@ import { SidebarComponent } from './components/sidebar/sidebar.component';
 import { WorkspaceComponent } from './components/workspace/workspace.component';
 import { SamplesComponent } from './components/samples/samples.component';
 import { TutorialComponent } from './components/tutorial/tutorial.component';
-import { PricingComponent } from './components/pricing/pricing.component';
+
 import { PrivacyComponent } from './components/privacy/privacy.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { OverlaysComponent } from './components/overlays/overlays.component';
-@Component({selector:'app-root',standalone:true,imports:[HeaderComponent,SidebarComponent,WorkspaceComponent,SamplesComponent,TutorialComponent,PricingComponent,PrivacyComponent,FooterComponent,OverlaysComponent],templateUrl:'./app.component.html',styles:[':host { display: contents; }'],changeDetection:ChangeDetectionStrategy.OnPush})
+@Component({selector:'app-root',standalone:true,imports:[HeaderComponent,SidebarComponent,WorkspaceComponent,SamplesComponent,TutorialComponent,PrivacyComponent,FooterComponent,OverlaysComponent],templateUrl:'./app.component.html',styles:[':host { display: contents; }'],changeDetection:ChangeDetectionStrategy.OnPush})
 export class AppComponent implements AfterViewInit {
  private readonly bootstrap=inject(BootstrapService);
  async ngAfterViewInit():Promise<void>{

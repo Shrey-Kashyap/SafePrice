@@ -73,13 +73,13 @@ async function withPage(width,height,fn){
 }
 async function checkWidth(page){const sizes=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));assert.ok(sizes.content<=sizes.viewport+1,JSON.stringify(sizes));}
 browserTest('desktop: focused workspace tabs, keyboard navigation, dialogs and feedback',async()=>withPage(1366,900,async page=>{
- await gotoReady(page);await visible(page.locator('sp-header .app-header'));await visible(page.locator('sp-sidebar .sidebar'));await visible(page.locator('sp-workspace-view #view-workspace'));for(const selector of ['sp-samples-view #view-templates','sp-tutorial-view #view-tutorial','sp-pricing-view #view-pricing','sp-privacy-view #view-privacy'])assert.equal(await page.locator(selector).count(),1,selector+' should be mounted by Angular even while its tab is inactive');await page.waitForFunction(()=>Boolean(window.__SAFEPRICE_BOOTSTRAP__));await visible(page.locator('#headerSignIn'));await hidden(page.locator('#uploadDialog'));await hidden(page.locator('#uploadStage'));
+ await gotoReady(page);await visible(page.locator('sp-header .app-header'));await visible(page.locator('sp-sidebar .sidebar'));await visible(page.locator('sp-workspace-view #view-workspace'));for(const selector of ['sp-samples-view #view-templates','sp-tutorial-view #view-tutorial','sp-privacy-view #view-privacy'])assert.equal(await page.locator(selector).count(),1,selector+' should be mounted by Angular even while its tab is inactive');await page.waitForFunction(()=>Boolean(window.__SAFEPRICE_BOOTSTRAP__));await visible(page.locator('#headerSignIn'));await hidden(page.locator('#uploadDialog'));await hidden(page.locator('#uploadStage'));
  await hidden(page.locator('#workbench'));
  await visible(page.locator('#taskPrompt'));await page.locator('[data-task-skip]').click();await hidden(page.locator('#taskPrompt'));
- await hidden(page.locator('#view-pricing'));await hidden(page.locator('#view-privacy'));
+ assert.equal(await page.locator('#nav-pricing, #view-pricing, #buy, .future-plan').count(),0);await hidden(page.locator('#view-privacy'));
  await page.locator('#analyticsDecline').click();await hidden(page.locator('#analyticsChoice'));
- await page.getByRole('tab',{name:'Pricing'}).click();await visible(page.locator('#view-pricing'));await hidden(page.locator('#view-workspace'));assert.equal(await page.locator('#freeTitle').textContent(),'Free');
- await page.getByRole('tab',{name:'Pricing'}).press('ArrowRight');await visible(page.locator('#view-privacy'));
+ await page.locator('#nav-tutorial').click();await visible(page.locator('#view-tutorial'));await hidden(page.locator('#view-workspace'));
+ await page.locator('#nav-tutorial').press('ArrowRight');await visible(page.locator('#view-privacy'));
  await page.getByRole('tab',{name:'Privacy'}).press('Home');await visible(page.locator('#view-workspace'));
  await visible(page.locator('#feedbackLauncher'));await page.locator('#feedbackLauncher').click();await visible(page.locator('#feedback'));await page.locator('#feedback [data-close]').click();await hidden(page.locator('#feedback'));await page.locator('#feedbackNav').click();await visible(page.locator('#feedback'));await page.locator('#feedbackMessage').fill('A synthetic beta test suggestion.');
  await page.locator('#feedbackSubmit').click();
@@ -212,7 +212,7 @@ browserTest('mobile: tabs reachable, independent dialog, no document overflow, w
  await page.goto(base+'/#tutorial');await visible(page.locator('#view-tutorial'));await checkWidth(page);
  await page.locator('#tutorialNext').click();assert.equal(await page.locator('#tutorialProgress').textContent(),'Step 2 of 5');
  await page.locator('#tutorialDemo').click();await visible(page.locator('#report'));await checkWidth(page);
- await page.getByRole('tab',{name:'Pricing'}).click();await visible(page.locator('#view-pricing'));await checkWidth(page);
+ await page.getByRole('tab',{name:'Privacy'}).click();await visible(page.locator('#view-privacy'));await checkWidth(page);
  await page.getByRole('tab',{name:'Workspace'}).click();await visible(page.locator('#report'));await checkWidth(page);
  if(process.env.SAFEPRICE_SCREENSHOTS)await page.screenshot({path:process.env.SAFEPRICE_SCREENSHOTS+'/review-mobile.png'});
  await hidden(page.locator('#feedbackLauncher'));await page.locator('#feedbackNav').click();await visible(page.locator('#feedback'));await checkWidth(page);await page.locator('#feedback [data-close]').click();
@@ -629,10 +629,7 @@ browserTest('short workflow reveals secondary controls only when relevant',async
  await hidden(page.locator('#landing .guide-link-grid'));
  await page.locator('#landing .guide-links summary').press('Enter');
  await visible(page.locator('#landing .guide-link-grid'));
- await page.getByRole('tab',{name:'Pricing'}).click();
- await hidden(page.locator('.future-plan').first());
- await page.locator('.planned-options summary').click();
- await visible(page.locator('.future-plan').first());
+ assert.equal(await page.locator('#landing .guide-link-grid a').count(),4);
  await page.getByRole('tab',{name:'Workspace'}).click();
  await page.click('#demo');await visible(page.locator('#report'));
  await hidden(page.locator('#pagination'));
@@ -678,7 +675,7 @@ for(const [width,height] of [[320,780],[390,844],[820,940],[1280,800],[1440,900]
   const phone=width<=760;
   assert.equal(await page.locator('.app-nav').getAttribute('aria-orientation'),phone?'horizontal':'vertical');
   const tabs=page.locator('.app-nav [role=tab]');
-  assert.equal(await tabs.count(),5);
+  assert.equal(await tabs.count(),4);
   for(const control of [...await tabs.all(),page.locator('#demo'),page.locator('#startCheck')]){
    const box=await control.boundingBox();
    assert.ok(box && box.x>=0 && box.x+box.width<=width && box.y>=0 && box.y+box.height<=height);
@@ -924,4 +921,21 @@ browserTest('desktop feedback launcher respects reduced motion and hides while a
  await hidden(page.locator('#feedbackLauncher'));
  await page.keyboard.press('Escape');
  await hidden(page.locator('#feedback'));
+}));
+
+browserTest('mobile cost calculator keeps amounts local and links to the checker',async()=>withPage(390,844,async page=>{
+ await gotoReady(page);
+ await page.locator('a[href$="#calculator"]').click();
+ await visible(page.locator('#packCalculator'));
+ const requests=[];
+ page.on('request',r=>requests.push(r.url()));
+ await page.fill('#packTotal','300.00');
+ assert.match(await page.locator('#packCalculator output').textContent(),/Gross margin: -25.00%/);
+ await page.fill('#packUnits','0');
+ assert.match(await page.locator('#packCalculator output').textContent(),/whole pack quantity/);
+ await checkWidth(page);
+ assert.ok(requests.every(url=>!url.includes('300.00')));
+ await page.locator('#calculator a.primary').click();
+ await visible(page.locator('#view-workspace'));
+ assert.equal(new URL(page.url()).hash,'#workspace');
 }));

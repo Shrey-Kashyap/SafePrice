@@ -2,10 +2,10 @@
 export const PUBLIC_ORIGIN='https://safeprice.retailops.workers.dev';
 const home=PUBLIC_ORIGIN+'/';
 const title='Shopify CSV Price & Cost Checker | SafePrice';
-const description='Preview Shopify CSV and Excel supplier price or cost updates. Flag risky changes and missing SKUs, check stale exports, and generate rollback CSVs.';
+const description='Preview Shopify CSV and Excel supplier price or cost updates. Follow tutorials on SKU matching, margin, price checks and rollback.';
 const attr=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-export function seoHead(){
- const schema={'@context':'https://schema.org','@graph':[{'@type':'Organization','@id':home+'#organization',name:'SafePrice',url:home,sameAs:['https://www.linkedin.com/company/safeprice-retailops']},{'@type':'SoftwareApplication','@id':home+'#software','name':'SafePrice','url':home,'description':description,'applicationCategory':'BusinessApplication','operatingSystem':'Web browser','browserRequirements':'Modern browser with JavaScript','featureList':['Browser-only Shopify CSV and Excel review','Exact SKU and variant matching','Price and cost update previews','Fresh-export conflict checks','Local recovery CSV preparation']} ]};
+export function seoHead(guides=GUIDE_PATHS.map(path=>({url:PUBLIC_ORIGIN+path}))){
+ const schema={'@context':'https://schema.org','@graph':[{'@type':'Organization','@id':home+'#organization',name:'SafePrice',url:home,sameAs:['https://www.linkedin.com/company/safeprice-retailops']},{'@type':'SoftwareApplication','@id':home+'#software','name':'SafePrice','url':home,'description':description,'applicationCategory':'BusinessApplication','operatingSystem':'Web browser','browserRequirements':'Modern browser with JavaScript','isPartOf':{'@id':home+'#website'},'publisher':{'@id':home+'#organization'},'featureList':['Browser-only Shopify CSV and Excel review','Exact SKU and variant matching','Price and cost update previews','Fresh-export conflict checks','Local recovery CSV preparation']}, {'@type':'WebSite','@id':home+'#website',name:'SafePrice',url:home,inLanguage:'en',publisher:{'@id':home+'#organization'},hasPart:guides.map(guide=>({'@type':'WebPage',...guide}))} ]};
  return [
   '<link rel="canonical" href="'+home+'">',
   '<meta name="robots" content="index,follow">',
@@ -14,6 +14,7 @@ export function seoHead(){
   '<meta property="og:title" content="'+attr(title)+'">',
   '<meta property="og:description" content="'+attr(description)+'">',
   '<meta property="og:url" content="'+home+'">',
+  '<meta property="og:image" content="https://safeprice.retailops.workers.dev/SafePrice.svg"><meta property="og:image:alt" content="SafePrice logo"><meta name="twitter:image" content="https://safeprice.retailops.workers.dev/SafePrice.svg"><meta name="twitter:image:alt" content="SafePrice logo">',
   '<meta name="twitter:card" content="summary">',
   '<meta name="twitter:title" content="'+attr(title)+'">',
   '<meta name="twitter:description" content="'+attr(description)+'">',
@@ -40,7 +41,7 @@ export const robotsTxt=()=>[
 ].join('\n');
 // Only list real public content URLs (not hash tabs, UTM variants, or admin).
 // The wildcard robots group permits OAI-SearchBot and other search crawlers on public pages.
-export const GUIDE_PATHS=['/guides/shopify-price-update.html','/guides/supplier-sku-matching.html','/guides/stale-export-rollback.html'];
+export const GUIDE_PATHS=['/guides/shopify-csv-tutorial.html','/guides/shopify-cost-per-item.html','/guides/shopify-price-update.html','/guides/supplier-sku-matching.html','/guides/stale-export-rollback.html'];
 export const sitemapXml=()=>`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${home}</loc></url>
@@ -57,4 +58,13 @@ export function verificationResponse(request,configuredFile){
  const headers={'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex, nofollow','x-content-type-options':'nosniff'};
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{...headers,allow:'GET, HEAD'}});
  return new Response(request.method==='HEAD'?null:'google-site-verification: '+configuredFile,{headers});
+}
+
+export function bingVerification(request, code){
+ const url=new URL(request.url);
+ if(url.origin!==PUBLIC_ORIGIN || url.pathname!=='/BingSiteAuth.xml' ||
+    typeof code!=='string' || !/^[a-fA-F0-9]{32}$/.test(code))return null;
+ const headers={'content-type':'application/xml; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex, nofollow'};
+ if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{...headers,allow:'GET, HEAD'}});
+ return new Response(request.method==='HEAD'?null:'<?xml version="1.0"?><users><user>'+code+'</user></users>',{headers});
 }

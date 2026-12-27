@@ -30,3 +30,44 @@ test('navigation telemetry records an ordered, timestamped journey without arbit
  assert(!validEvent({...base(),event:'nav_click',details:{...details,to:'private page'}}));
  assert(!validEvent({...base(),event:'nav_click',details:{...details,sequence:-1}}));
 });
+
+test('metrics respect denial, reload and withdrawal across workflow steps',async t=>{
+ const storage=()=>{
+  const data=new Map();
+  return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+ };
+ const sent=[];
+ const mocks={window:{crypto,localStorage:storage(),sessionStorage:storage()},location:{search:''},document:{referrer:''},matchMedia:()=>({matches:false}),fetch:async(url,opts)=>sent.push([url,JSON.parse(opts.body).event])};
+ for(const [key,value] of Object.entries(mocks)){
+  const descriptor=Object.getOwnPropertyDescriptor(globalThis,key);
+  t.after(()=>{if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];});
+  Object.defineProperty(globalThis,key,{value,configurable:true});
+ }
+ const metrics=await import('../public/telemetry.js?consent');
+ metrics.initAnalytics(true);
+ metrics.setAnalyticsConsent(false);
+ metrics.track('step_view',{stage:'upload'});
+ assert.deepEqual(sent,[]);
+ metrics.setAnalyticsConsent(true);
+ const reload=await import('../public/telemetry.js?reload');
+ assert.equal(reload.initAnalytics(true),true);
+ reload.track('step_view',{stage:'map'});
+ assert.deepEqual(sent.map(x=>x[1]),['page_view','page_view','step_view']);
+ assert.ok(sent.every(x=>x[0]==='/api/insights/events'));
+ reload.setAnalyticsConsent(false);
+ assert.equal(window.sessionStorage.getItem('sp.analytics.session.v1'),null);
+ reload.track('step_view',{stage:'review'});
+ assert.equal(reload.initAnalytics(true),false);
+ assert.equal(sent.length,3);
+});
+
+test('calculator handoff allows only the fixed campaign, never entered amounts',()=>{
+ const query=new URLSearchParams('utm_source=guide&utm_campaign=cost_calculator');
+ const event={...base(),source:sourceFor('',query),campaign:campaignFor(query)};
+ assert.equal(event.source,'guide');
+ assert.equal(event.campaign,'cost_calculator');
+ assert.ok(validEvent(event));
+ query.set('utm_campaign','cost_calculator_123.45');
+ assert.equal(campaignFor(query),'other');
+ assert.ok(!validEvent({...event,campaign:query.get('utm_campaign')}));
+});

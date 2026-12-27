@@ -8,7 +8,7 @@ const components=[
  ['header','sp-header'],['sidebar','sp-sidebar'],['workspace','sp-workspace-view'],
  ['landing','sp-landing'],['upload-stage','sp-upload-stage'],['mapping-stage','sp-mapping-stage'],
  ['review-stage','sp-review-stage'],['export-stage','sp-export-stage'],['samples','sp-samples-view'],
- ['tutorial','sp-tutorial-view'],['pricing','sp-pricing-view'],['privacy','sp-privacy-view'],
+ ['tutorial','sp-tutorial-view'],['privacy','sp-privacy-view'],
  ['footer','sp-footer'],['overlays','sp-overlays']
 ];
 
@@ -45,12 +45,13 @@ test('Angular strict template and TypeScript checks are enabled',async()=>{
 
 test('production artifact statically composes Angular templates and references the Angular bundle',async()=>{
  const html=await read('dist/cloudflare/index.html');
+ assert.doesNotMatch(html,/id="(?:nav-pricing|view-pricing|buy)"|\$9 planned/);
  const rootStart=html.indexOf('<app-root>');
  const header=html.indexOf('<header class="app-header"');
  const workspace=html.indexOf('<section id="view-workspace"');
  const rootEnd=html.indexOf('</app-root>');
  assert.ok(rootStart>=0&&header>rootStart&&workspace>header&&rootEnd>workspace,'production HTML must contain statically composed Angular templates in application order');
- for(const id of ['view-templates','view-tutorial','view-pricing','view-privacy','feedback'])assert.ok(html.includes('id="'+id+'"'),id+' must be present in the production HTML');
+ for(const id of ['view-templates','view-tutorial','view-privacy','feedback'])assert.ok(html.includes('id="'+id+'"'),id+' must be present in the production HTML');
  for(const [,selector] of components)assert.ok(!html.includes('<'+selector),selector+' must be expanded during static template composition');
  const scripts=[...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m=>m[1]);
  assert.ok(scripts.some(path=>path.includes('/assets/')),'hashed Angular entry bundle must be referenced');
