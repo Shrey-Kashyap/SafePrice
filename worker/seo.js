@@ -2,10 +2,10 @@
 export const PUBLIC_ORIGIN='https://safeprice.retailops.workers.dev';
 const home=PUBLIC_ORIGIN+'/';
 const title='Shopify CSV Price & Cost Checker | SafePrice';
-const description='Preview Shopify CSV and Excel supplier price or cost updates. Flag risky changes and missing SKUs, check stale exports, and generate rollback CSVs.';
+const description='Preview Shopify CSV and Excel supplier price or cost updates. Follow tutorials on SKU matching, margin, price checks and rollback.';
 const attr=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-export function seoHead(){
- const schema={'@context':'https://schema.org','@graph':[{'@type':'Organization','@id':home+'#organization',name:'SafePrice',url:home,sameAs:['https://www.linkedin.com/company/safeprice-retailops']},{'@type':'SoftwareApplication','@id':home+'#software','name':'SafePrice','url':home,'description':description,'applicationCategory':'BusinessApplication','operatingSystem':'Web browser','browserRequirements':'Modern browser with JavaScript','isPartOf':{'@id':home+'#website'},'publisher':{'@id':home+'#organization'},'featureList':['Browser-only Shopify CSV and Excel review','Exact SKU and variant matching','Price and cost update previews','Fresh-export conflict checks','Local recovery CSV preparation']}, {'@type':'WebSite','@id':home+'#website',name:'SafePrice',url:home,inLanguage:'en',publisher:{'@id':home+'#organization'},hasPart:GUIDE_PATHS.map(path=>({'@type':'WebPage',url:PUBLIC_ORIGIN+path}))} ]};
+export function seoHead(guides=GUIDE_PATHS.map(path=>({url:PUBLIC_ORIGIN+path}))){
+ const schema={'@context':'https://schema.org','@graph':[{'@type':'Organization','@id':home+'#organization',name:'SafePrice',url:home,sameAs:['https://www.linkedin.com/company/safeprice-retailops']},{'@type':'SoftwareApplication','@id':home+'#software','name':'SafePrice','url':home,'description':description,'applicationCategory':'BusinessApplication','operatingSystem':'Web browser','browserRequirements':'Modern browser with JavaScript','isPartOf':{'@id':home+'#website'},'publisher':{'@id':home+'#organization'},'featureList':['Browser-only Shopify CSV and Excel review','Exact SKU and variant matching','Price and cost update previews','Fresh-export conflict checks','Local recovery CSV preparation']}, {'@type':'WebSite','@id':home+'#website',name:'SafePrice',url:home,inLanguage:'en',publisher:{'@id':home+'#organization'},hasPart:guides.map(guide=>({'@type':'WebPage',...guide}))} ]};
  return [
   '<link rel="canonical" href="'+home+'">',
   '<meta name="robots" content="index,follow">',
@@ -41,7 +41,7 @@ export const robotsTxt=()=>[
 ].join('\n');
 // Only list real public content URLs (not hash tabs, UTM variants, or admin).
 // The wildcard robots group permits OAI-SearchBot and other search crawlers on public pages.
-export const GUIDE_PATHS=['/guides/shopify-cost-per-item.html','/guides/shopify-price-update.html','/guides/supplier-sku-matching.html','/guides/stale-export-rollback.html'];
+export const GUIDE_PATHS=['/guides/shopify-csv-tutorial.html','/guides/shopify-cost-per-item.html','/guides/shopify-price-update.html','/guides/supplier-sku-matching.html','/guides/stale-export-rollback.html'];
 export const sitemapXml=()=>`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${home}</loc></url>
