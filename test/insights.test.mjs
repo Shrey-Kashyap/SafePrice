@@ -60,3 +60,14 @@ test('metrics respect denial, reload and withdrawal across workflow steps',async
  assert.equal(reload.initAnalytics(true),false);
  assert.equal(sent.length,3);
 });
+
+test('calculator handoff allows only the fixed campaign, never entered amounts',()=>{
+ const query=new URLSearchParams('utm_source=guide&utm_campaign=cost_calculator');
+ const event={...base(),source:sourceFor('',query),campaign:campaignFor(query)};
+ assert.equal(event.source,'guide');
+ assert.equal(event.campaign,'cost_calculator');
+ assert.ok(validEvent(event));
+ query.set('utm_campaign','cost_calculator_123.45');
+ assert.equal(campaignFor(query),'other');
+ assert.ok(!validEvent({...event,campaign:query.get('utm_campaign')}));
+});
