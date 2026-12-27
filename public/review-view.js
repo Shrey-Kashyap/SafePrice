@@ -28,7 +28,13 @@ export function reviewHint(row, threshold) {
   return 'Beyond ' + threshold + '%. Check decimals and currency.';
  }
  if (row.status !== 'blocked') return '';
- if (row.reason === 'Duplicate SKU') return 'Keep one match in both files.';
+ if (row.reason === 'Duplicate SKU') return 'Find this SKU in both files. Confirm the variant before removing duplicate rows.';
+ if (row.reason === 'Missing SKU') return 'Check the mapped SKU column. Fill the blank from the original variant record, then rescan.';
+ if (row.reason === 'SKU not found in catalogue') {
+  return /^\d+(?:\.\d+)?e[+-]?\d+$/i.test(String(row.sku).trim())
+   ? 'Possible Excel conversion. Reopen the original file with SKU set to Text and verify the full identifier.'
+   : 'Compare the original SKU in both files. Check leading zeros and variant suffixes before remapping.';
+ }
  if (row.reason.includes('SKU')) return 'Check both files for leading zeros.';
  if (row.reason.includes('handle')) return 'Check the product handle in your Shopify export.';
  if (row.reason.startsWith('Unsupported Excel')) return 'Use plain values for the mapped cells and choose the sheet again.';
