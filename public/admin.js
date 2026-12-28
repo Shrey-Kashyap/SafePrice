@@ -21,6 +21,15 @@ async function timeline(id){
  const version=++timelineVersion;$('timeline').textContent='Loading session…';openDialog($('timelineDialog'));
  try{const data=await get('/api/admin/session?id='+encodeURIComponent(id));if(version!==timelineVersion)return;table('timeline',['Time','Event','Mode','Metadata'],data.events.map(e=>[date(e.occurred_at),readable(e.event),readable(e.mode),e.details]));}catch(e){if(version===timelineVersion)$('timeline').textContent=e.message;}
 }
+function exportEnquiry(f){
+ const payload={schema:'safeprice-enquiry-v1',id:f.id.toLowerCase(),category:f.category,email:f.reply_email,message:f.message};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));
+ const link=make('a');
+ link.href=url;
+ link.download='safeprice-enquiry-'+payload.id+'.json';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
 function renderFeedback(){
  if(!report)return;
  const root=$('feedbackList');root.replaceChildren();const filter=$('feedbackFilter').value;
@@ -32,6 +41,14 @@ function renderFeedback(){
   a.className='feedback-item';heading.className='feedback-heading';status.className='delivery-status';status.dataset.status=f.status;heading.append(make('strong',categoryLabels[f.category]||readable(f.category)),status);
   meta.className='feedback-meta';meta.append(make('small',date(f.created_at)),make('small',f.reply_email?'Reply: '+f.reply_email:'No reply email'),make('small',f.attempts+' delivery attempts'));
   a.append(heading,make('p',f.message),meta);
+  if(f.reply_email&&f.reply_email.length<=200&&/^[^@\s,;<>]+@[a-z0-9.-]+\.[a-z]{2,63}$/i.test(f.reply_email)){
+   const action=make('button','Export for Sellbird');
+   action.type='button';
+   action.className='secondary';
+   action.title='Download this enquiry and reply email for local follow-up. No message is sent.';
+   action.onclick=()=>exportEnquiry(f);
+   a.append(action);
+  }
   if(f.status!=='sent'&&f.attempts<5){const b=make('button','Retry delivery');b.className='secondary';b.onclick=async()=>{b.disabled=true;try{const r=await fetch('/api/admin/retry-feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:f.id})});if(!r.ok)throw Error();await load();}catch{$('status').textContent='Retry unavailable';b.disabled=false;}};a.append(b);}root.append(a);
  }
 }

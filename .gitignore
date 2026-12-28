@@ -10,3 +10,7 @@ playwright-report/
 test-results/
 graphify-out/
 .graphify-cache/
+
+# Private Sellbird handoffs
+safeprice-enquiry-*.json
+integrations/sellbird/__pycache__/
