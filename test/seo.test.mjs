@@ -8,8 +8,8 @@ const read=file=>readFileSync('dist/cloudflare/'+file,'utf8');
 
 test('public homepage has static meaningful content and a single canonical without campaign tracking',()=>{
  const html=read('index.html');
- assert.match(html,/<title>Shopify CSV Price &amp; Cost Checker \| SafePrice<\/title>/);
- assert.match(html,/<meta name="description" content="Preview Shopify CSV and Excel supplier price or cost updates\./);
+ assert.match(html,/<title>SafePrice \| Shopify CSV Price &amp; Cost Checker<\/title>/);
+ assert.match(html,/<meta name="description" content="Compare a Shopify product CSV with a supplier Excel or CSV file\./);
  assert.equal(Array.from(html.matchAll(/rel="canonical" href="([^"]+)"/g),m=>m[1]).join(),home);
  assert.match(html,/<meta name="robots" content="index,follow">/);
  assert.match(html,/Catch risky price changes/);
@@ -157,4 +157,118 @@ test('unit cost calculator handles fractional costs, losses and invalid amounts'
  assert.equal(calc('24','2','10').margin,-20);
  assert.ok(Math.abs(calc('10','3','5').margin-100/3)<1e-10);
  for(const args of [['','1','10'],['10','0','5'],['1','1.5','2'],['-1','2','10'],['1','1','0'],['1e3','1','1'],['1.234','1','2']])assert.equal(calc(...args),null);
+});
+
+test('search and sharing tags agree and structured sections resolve to visible headings',()=>{
+ for(const path of ['/',...GUIDE_PATHS]){
+  const html=read(path==='/'?'index.html':path.slice(1));
+  const one=pattern=>{
+   const matches=[...html.matchAll(pattern)];
+   assert.equal(matches.length,1,path+' '+pattern);
+   return matches[0][1];
+  };
+  const title=one(/<title>([^<]+)<\/title>/g);
+  const description=one(/<meta name="description" content="([^"]+)"/g);
+  for(const [key,value] of Object.entries({title,description})){
+   for(const prefix of ['property="og:','name="twitter:']){
+    assert.equal(one(new RegExp('<meta '+prefix+key+'" content="([^"]+)"','g')),value,path);
+   }
+  }
+  const url=PUBLIC_ORIGIN+path;
+  assert.equal(one(/<meta property="og:url" content="([^"]+)"/g),url);
+  const graph=JSON.parse(one(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))['@graph'];
+  const page=graph.find(node=>node['@id']===url+'#page');
+  const entity=graph.find(node=>node['@id']===page.mainEntity['@id']);
+  assert.equal(entity.url,url);
+  assert.equal(entity.description,description.replaceAll('&amp;','&'));
+  if(path==='/')continue;
+  assert.equal(entity.mainEntityOfPage['@id'],page['@id']);
+  assert.ok(entity.hasPart.length>0);
+  for(const section of entity.hasPart){
+   assert.ok(section.url.startsWith(url+'#'));
+   const id=section.url.split('#')[1];
+   assert.equal(html.split('id="'+id+'"').length,2,id);
+   assert.ok(html.includes('<h2 id="'+id+'">'));
+  }
+ }
+});
+
+test('built tabs and share cards use packaged SafePrice icons',()=>{
+ for(const path of ['index.html','admin.html',...GUIDE_PATHS.map(p=>p.slice(1))]){
+  const html=read(path);
+  assert.equal(html.match(/<link rel="icon"[^>]*>/g)?.length,1,path);
+  assert.ok(html.includes('rel="icon" type="image/png" sizes="96x96" href="/favicon.png"'),path);
+  assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"'),path);
+  if(path==='admin.html')continue;
+  for(const tag of ['property="og:image"','name="twitter:image"']){
+   assert.ok(html.includes(tag+' content="'+home+'safeprice-logo.png"'),path);
+  }
+ }
+ for(const [file,size] of [['favicon.png',96],['apple-touch-icon.png',180],['safeprice-logo.png',512]]){
+  const bytes=readFileSync('dist/cloudflare/'+file);
+  assert.equal(bytes.readUInt32BE(0),0x89504e47);
+  assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[size,size]);
+ }
+ assert.equal(readFileSync('dist/cloudflare/favicon.ico').readUInt32LE(0),65536);
+});
+
+test('guide attribution, answers, breadcrumbs and citations agree with visible content',()=>{
+ const graph=html=>JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+ const app=graph(read('index.html')).find(node=>node['@type']==='SoftwareApplication');
+ assert.deepEqual(app.subjectOf.map(ref=>ref['@id']),GUIDE_PATHS.map(path=>PUBLIC_ORIGIN+path+'#article'));
+ const answers=[...read('llms.txt').matchAll(/^- \[([^\]]+\?)\]\((https:[^)]+\.html#[^)]+)\)$/gm)];
+ for(const path of GUIDE_PATHS){
+  const html=read(path.slice(1));
+  const [article,crumbs]=graph(html);
+  assert.ok(html.includes('By SafePrice'));
+  assert.equal(article.author['@id'],article.publisher['@id']);
+  assert.equal(article.abstract,html.match(/<p class="guide-answer">([^]*?)<\/p>/)[1].replace(/<[^>]+>/g,'').replaceAll('&amp;','&'));
+  assert.ok(article.citation.length);
+  for(const source of article.citation){
+   assert.equal(new URL(source).hostname,'help.shopify.com');
+   assert.ok(html.includes('href="'+source+'"'));
+  }
+  const trail=html.match(/<nav aria-label="Breadcrumb">([^]*?)<\/nav>/)[1];
+  const items=crumbs.itemListElement;
+  assert.deepEqual(items.map(i=>i.name),trail.replace(/<[^>]+>/g,'').split(' / '));
+  assert.deepEqual(items.map(i=>i.item),[home,...(path.endsWith('shopify-csv-tutorial.html')?[]:[home+'guides/shopify-csv-tutorial.html']),PUBLIC_ORIGIN+path]);
+  assert.equal(article.about.name,items.at(-1).name);
+  assert.ok(html.includes('property="article:section" content="'+article.about.name+'"'));
+  const matches=answers.filter(([,q,href])=>href.startsWith(PUBLIC_ORIGIN+path+'#'));
+  assert.ok(matches.length,path);
+  for(const [,question,href] of matches){
+   const anchor='id="'+new URL(href).hash.slice(1)+'"';
+   assert.equal(html.split(anchor).length,2,href);
+   assert.ok(html.includes(anchor+'>'+question+'<'),href);
+  }
+ }
+});
+
+test('public keyword labels are page-specific and agree with structured data',()=>{
+ const seen=new Set();
+ for(const path of ['/',...GUIDE_PATHS]){
+  const html=read(path==='/'?'index.html':path.slice(1));
+  const tags=[...html.matchAll(/<meta name="keywords" content="([^"]+)">/g)];
+  assert.equal(tags.length,1,path);
+  const graph=JSON.parse(html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1])['@graph'];
+  const node=graph.find(item=>item['@id']===PUBLIC_ORIGIN+path+(path==='/'?'#page':'#article'));
+  assert.equal(node.keywords.join(', '),tags[0][1].replaceAll('&amp;','&'));
+  assert.equal(new Set(node.keywords).size,node.keywords.length);
+  assert.ok(!seen.has(tags[0][1]),path);
+  seen.add(tags[0][1]);
+ }
+});
+
+test('OpenAPI and the discovery index point to the same visible guide sections',()=>{
+ const spec=JSON.parse(read('openapi.json'));
+ const index=read('llms.txt');
+ for(const guide of spec['x-merchant-guides']){
+  const path=new URL(guide.url).pathname;
+  const html=read(path.slice(1));
+  const expected=Array.from(html.matchAll(/<h[23] id="([^"]+)">([^<]+)<\/h[23]>/g),([,id,title])=>({
+   title:title.replaceAll('&amp;','&'),url:guide.url+'#'+id
+  }));
+  assert.deepEqual(guide.sections,expected,path);
+  for(const section of expected)assert.ok(index.includes('['+section.title+']('+section.url+')'),section.url);
+ }
 });
