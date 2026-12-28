@@ -939,3 +939,42 @@ browserTest('mobile cost calculator keeps amounts local and links to the checker
  await visible(page.locator('#view-workspace'));
  assert.equal(new URL(page.url()).hash,'#workspace');
 }));
+
+browserTest('SEO: crawl public guides and section links without site JavaScript',async()=>{
+ const {GUIDE_PATHS,PUBLIC_ORIGIN}=await import('../worker/seo.js');
+ const context=await browser.newContext({javaScriptEnabled:false});
+ try{
+  const page=await context.newPage();
+  const ids=new Map(),links=[];
+  for(const path of ['/',...GUIDE_PATHS]){
+   const response=await page.goto(base+path);
+   assert.equal(response.status(),200,path);
+   assert.equal(await page.locator('link[rel="canonical"]').count(),1,path);
+   assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),PUBLIC_ORIGIN+path);
+   if(path!=='/'){
+    assert.equal(await page.locator('h1').count(),1,path);
+    assert.ok(await page.locator('.guide-answer').isVisible(),path);
+    assert.ok(await page.locator('article a[href*="/guides/"][href*="#"]').count(),path);
+   }
+   ids.set(path,await page.locator('[id]').evaluateAll(nodes=>nodes.map(n=>n.id)));
+   const hrefs=await page.locator('a[href]').evaluateAll(nodes=>nodes.map(n=>n.href));
+   for(const href of hrefs){
+    const target=new URL(href);
+    if(![base,PUBLIC_ORIGIN].includes(target.origin))continue;
+    // Workspace fragments are app routes, not article section IDs.
+    if(target.pathname.startsWith('/guides/'))links.push({path,target});
+   }
+  }
+  for(const guide of GUIDE_PATHS){
+   assert.ok(links.some(({path,target})=>path==='/'&&target.pathname===guide),'Orphan guide '+guide);
+  }
+  for(const {path,target} of links){
+   const label=path+' links to '+target.href;
+   assert.ok(ids.has(target.pathname),label);
+   if(target.hash){
+    const id=decodeURIComponent(target.hash.slice(1));
+    assert.equal(ids.get(target.pathname).filter(value=>value===id).length,1,label);
+   }
+  }
+ }finally{await context.close();}
+});

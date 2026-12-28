@@ -19,7 +19,7 @@
 <p>In Shopify, open Products and select Export. Keep an untouched backup. Ask for the supplier’s current item codes and values, then open the correct sheet. Keep item codes as text so 0042 stays intact. If the workbook already shows 42, confirm the original code before continuing.</p>
 <p><a href="/?utm_source=guide#templates">Try the sample files</a> if you want to practise without store data.</p>
 <h2 id="map">2. Which columns should I map for a price update?</h2>
-<p>Map the supplier’s Item Code to the Shopify variant SKU. Select New Price as the source and Selling price as the destination. Check the currency, decimal separator and sample rows. If $36 is what you pay the supplier, stop and choose Cost per item instead. Use markup only when deriving a selling price from cost.</p>
+<p>Map the supplier’s Item Code to the Shopify variant SKU. Select New Price as the source and Selling price as the destination. Check the currency, decimal separator and sample rows. If $36 is what you pay the supplier, stop and choose Cost per item instead. Use markup only when deriving a selling price from cost. Check the <a href="/guides/shopify-cost-per-item.html#margin-vs-markup">difference between margin and markup</a> before setting a target.</p>
 <h2 id="review">3. What do Ready, Review and Blocked mean?</h2>
 <ul><li><strong>Ready</strong> means the row is eligible. Check that the blue mug moves from $40 to $36, a 10% decrease.</li>
 <li><strong>Review</strong> means you need to check the change. A misplaced decimal could turn $36 into $3.60, a 91% decrease. Confirm the intended value against the source.</li>
@@ -30,7 +30,7 @@
 <p>Save the approved update CSV and the recovery manifest together. Test a small batch in a development store and inspect the <a href="https://help.shopify.com/en/manual/products/import-export/import-products">Shopify import preview</a> before proceeding.</p>
 <h2 id="recover">5. How do I verify a Shopify import or undo a price change?</h2>
 <p>SafePrice prepares files. You perform the import in Shopify. Export the catalogue after importing and check whether 0042 now shows $36. A download alone cannot tell you that.</p>
-<p>If the approved baseline was $40 and the mug still shows the expected $36, compare the saved JSON manifest with the current CSV in the recovery tool. If someone later set the mug to $39, hold the product for review. A conflicting variant can hold back the entire product. Inspect the recovery CSV before importing it.</p>
+<p>If the approved baseline was $40 and the mug still shows the expected $36, compare the saved JSON manifest with the current CSV in the recovery tool. If someone later set the mug to $39, hold the product for review. A conflicting variant can hold back the entire product. See <a href="/guides/stale-export-rollback.html#three-prices">which prices to compare before a rollback</a>. Inspect the recovery CSV before importing it.</p>
 <h3 id="trial-batch">Which rows should I test first?</h3>
 <p>Choose one single-variant product and one product with several sizes. Keep one size unchanged as a control. After the trial import, export both products again. Check the two intended prices, the untouched size and the variant options before expanding the batch.</p>
 <div class="guide-invitation"><h2>Practise the workflow</h2><a class="primary" href="/?utm_source=guide#tutorial">Open the interactive Quick Guide</a> <a class="secondary" href="/?utm_source=guide#workspace">Check my files</a></div>
