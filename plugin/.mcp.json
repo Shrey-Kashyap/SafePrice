@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "safeprice": {
+      "url": "https://safeprice-chatgpt.retailops.workers.dev/mcp",
+      "extensions": {"com.openai": {"auth": {"type": "none"}}}
+    }
+  }
+}
