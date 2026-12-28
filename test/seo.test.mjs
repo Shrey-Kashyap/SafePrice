@@ -258,3 +258,17 @@ test('public keyword labels are page-specific and agree with structured data',()
   seen.add(tags[0][1]);
  }
 });
+
+test('OpenAPI and the discovery index point to the same visible guide sections',()=>{
+ const spec=JSON.parse(read('openapi.json'));
+ const index=read('llms.txt');
+ for(const guide of spec['x-merchant-guides']){
+  const path=new URL(guide.url).pathname;
+  const html=read(path.slice(1));
+  const expected=Array.from(html.matchAll(/<h[23] id="([^"]+)">([^<]+)<\/h[23]>/g),([,id,title])=>({
+   title:title.replaceAll('&amp;','&'),url:guide.url+'#'+id
+  }));
+  assert.deepEqual(guide.sections,expected,path);
+  for(const section of expected)assert.ok(index.includes('['+section.title+']('+section.url+')'),section.url);
+ }
+});

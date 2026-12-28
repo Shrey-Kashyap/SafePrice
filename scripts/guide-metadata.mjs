@@ -1,11 +1,66 @@
 import {PUBLIC_ORIGIN} from '../worker/seo.js';
 
 const guideKeywords={
- '/guides/shopify-csv-tutorial.html':['Shopify CSV import tutorial','supplier Excel to Shopify CSV','Shopify variant mapping','test product import','verify Shopify price changes'],
- '/guides/shopify-price-update.html':['bulk update Shopify prices','Shopify price-only CSV','Shopify CSV overwrite rules','blank CSV columns','reverse a price discount'],
- '/guides/shopify-cost-per-item.html':['Shopify cost per item','case pack unit cost calculator','gross margin calculator','margin versus markup','target margin selling price'],
- '/guides/supplier-sku-matching.html':['match supplier SKUs in Excel','Shopify variant SKU lookup','duplicate SKU check','preserve leading zeros','supplier price list reconciliation'],
- '/guides/stale-export-rollback.html':['Shopify price rollback CSV','undo Shopify price import','stale product export','partial import recovery','compare recovery manifest']
+ '/guides/shopify-csv-tutorial.html':[
+  'Shopify CSV import tutorial',
+  'supplier Excel to Shopify CSV',
+  'Shopify variant mapping',
+  'test product import',
+  'verify Shopify price changes',
+  'Shopify product export CSV',
+  'map supplier item codes',
+  'Shopify import preview',
+  'review blocked variants',
+  'fresh catalogue check'
+ ],
+ '/guides/shopify-price-update.html':[
+  'bulk update Shopify prices',
+  'Shopify price-only CSV',
+  'Shopify CSV overwrite rules',
+  'blank CSV columns',
+  'reverse a price discount',
+  'Shopify decimal price error',
+  'change variant prices by CSV',
+  'preserve Shopify product images',
+  'supplier selling price update',
+  'price drop percentage'
+ ],
+ '/guides/shopify-cost-per-item.html':[
+  'Shopify cost per item',
+  'case pack unit cost calculator',
+  'gross margin calculator',
+  'margin versus markup',
+  'target margin selling price',
+  'cost per unit from carton price',
+  'wholesale cost per SKU',
+  'profit per unit',
+  'bulk cost update',
+  'supplier cost increase'
+ ],
+ '/guides/supplier-sku-matching.html':[
+  'match supplier SKUs in Excel',
+  'Shopify variant SKU lookup',
+  'duplicate SKU check',
+  'preserve leading zeros',
+  'supplier price list reconciliation',
+  'Excel EXACT formula',
+  'SKU match count',
+  'missing supplier SKU',
+  'duplicate Excel lookup',
+  'saved supplier column mapping'
+ ],
+ '/guides/stale-export-rollback.html':[
+  'Shopify price rollback CSV',
+  'undo Shopify price import',
+  'stale product export',
+  'partial import recovery',
+  'compare recovery manifest',
+  'Shopify recovery JSON',
+  'restore previous variant prices',
+  'post-import conflict check',
+  'fresh catalogue comparison',
+  'recover Shopify product prices'
+ ],
 };
 
 const text=value=>value.replaceAll('&amp;','&').replaceAll('&#39;',"'").replaceAll('&quot;','"');

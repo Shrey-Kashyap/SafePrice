@@ -3,7 +3,8 @@
   "info": {
     "title": "SafePrice Public Read-only Agent API",
     "version": "1.0.0",
-    "description": "Read-only discovery endpoints for assistants and agentic clients. This API deliberately does not accept spreadsheet uploads, product rows, SKUs, prices, or write commands."
+    "description": "Read-only discovery endpoints for assistants and agentic clients. This API deliberately does not accept spreadsheet uploads, product rows, SKUs, prices, or write commands.",
+    "summary": "Discover SafePrice file requirements, merchant guides and recovery limits for Shopify CSV price and cost checks."
   },
   "servers": [
     {
@@ -128,23 +129,121 @@
   "x-merchant-guides": [
     {
       "topic": "Learn to map supplier SKUs, review price changes, check a fresh Shopify export and verify an import before preparing a recovery CSV.",
-      "url": "https://safeprice.retailops.workers.dev/guides/shopify-csv-tutorial.html"
+      "url": "https://safeprice.retailops.workers.dev/guides/shopify-csv-tutorial.html",
+      "sections": [
+        {
+          "title": "1. How do I prepare a Shopify CSV and supplier workbook?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-csv-tutorial.html#prepare"
+        },
+        {
+          "title": "Can I import my supplier’s Excel file directly into Shopify?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-csv-tutorial.html#supplier-file"
+        },
+        {
+          "title": "2. Which columns should I map for a price update?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-csv-tutorial.html#map"
+        },
+        {
+          "title": "3. What do Ready, Review and Blocked mean?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-csv-tutorial.html#review"
+        },
+        {
+          "title": "4. Why does SafePrice ask for a fresh Shopify export?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-csv-tutorial.html#fresh"
+        },
+        {
+          "title": "5. How do I verify a Shopify import or undo a price change?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-csv-tutorial.html#recover"
+        },
+        {
+          "title": "Which rows should I test first?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-csv-tutorial.html#trial-batch"
+        }
+      ]
     },
     {
       "topic": "Unit costs, supplier case packs and gross margin",
-      "url": "https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html"
+      "url": "https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html",
+      "sections": [
+        {
+          "title": "Free unit cost and gross margin calculator",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html#calculatorHeading"
+        },
+        {
+          "title": "Is the supplier price a selling price or a cost?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html#price-or-cost"
+        },
+        {
+          "title": "How do I convert a case price into a unit cost?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html#case-pack"
+        },
+        {
+          "title": "What happens to gross margin when a supplier raises costs?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html#margin"
+        },
+        {
+          "title": "What selling price gives me a 30% gross margin?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html#target-margin"
+        },
+        {
+          "title": "How can I check a bulk cost update?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html#checklist"
+        },
+        {
+          "title": "How do I verify a Shopify cost import?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html#verify"
+        },
+        {
+          "title": "Why is a 40% margin different from a 40% markup?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html#margin-vs-markup"
+        }
+      ]
     },
     {
       "topic": "Bulk Shopify selling price updates and decimal errors",
-      "url": "https://safeprice.retailops.workers.dev/guides/shopify-price-update.html"
+      "url": "https://safeprice.retailops.workers.dev/guides/shopify-price-update.html",
+      "sections": [
+        {
+          "title": "Is a 20% price cut reversed by a 20% increase?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-price-update.html#price-vs-discount"
+        },
+        {
+          "title": "Is a blank column the same as an omitted column?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-price-update.html#blank-columns"
+        },
+        {
+          "title": "Will a Shopify price import overwrite images or variants?",
+          "url": "https://safeprice.retailops.workers.dev/guides/shopify-price-update.html#overwrite"
+        }
+      ]
     },
     {
       "topic": "Excel SKU matching, leading zeros and duplicate variants",
-      "url": "https://safeprice.retailops.workers.dev/guides/supplier-sku-matching.html"
+      "url": "https://safeprice.retailops.workers.dev/guides/supplier-sku-matching.html",
+      "sections": [
+        {
+          "title": "Can Excel recover a missing zero in a Shopify SKU?",
+          "url": "https://safeprice.retailops.workers.dev/guides/supplier-sku-matching.html#leading-zeros"
+        },
+        {
+          "title": "What if Excel returns a price for a duplicate SKU?",
+          "url": "https://safeprice.retailops.workers.dev/guides/supplier-sku-matching.html#duplicate-lookup"
+        }
+      ]
     },
     {
       "topic": "Stale Shopify exports and rollback CSVs",
-      "url": "https://safeprice.retailops.workers.dev/guides/stale-export-rollback.html"
+      "url": "https://safeprice.retailops.workers.dev/guides/stale-export-rollback.html",
+      "sections": [
+        {
+          "title": "What if only some Shopify prices changed after import?",
+          "url": "https://safeprice.retailops.workers.dev/guides/stale-export-rollback.html#partial-import"
+        },
+        {
+          "title": "Which price should I compare before restoring a row?",
+          "url": "https://safeprice.retailops.workers.dev/guides/stale-export-rollback.html#three-prices"
+        }
+      ]
     }
   ]
 }

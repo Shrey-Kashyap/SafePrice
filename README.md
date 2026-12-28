@@ -39,6 +39,16 @@ Download the two files above using GitHub’s **Download raw file** control. Kee
 
 **Why are there five preview rows for four changes?** The small sage jacket shares a product with another size. SafePrice carries its original $129 price forward while the medium changes to $135. Count approved changes separately from rows in the file.
 
+## Shopify CSV troubleshooting
+
+| Merchant question | Worked example |
+| --- | --- |
+| [Which rows should I test first?](https://safeprice.retailops.workers.dev/guides/shopify-csv-tutorial.html#trial-batch) | Test two products and keep one size unchanged. |
+| [What selling price gives me a 30% gross margin?](https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html#target-margin) | Calculate a $20 selling price from a $14 cost. |
+| [Is a 20% price cut reversed by a 20% increase?](https://safeprice.retailops.workers.dev/guides/shopify-price-update.html#price-vs-discount) | See why a 20% increase leaves a discounted $50 item at $48. |
+| [What if Excel returns a price for a duplicate SKU?](https://safeprice.retailops.workers.dev/guides/supplier-sku-matching.html#duplicate-lookup) | Count exact matches before accepting a lookup result. |
+| [What if only some Shopify prices changed after import?](https://safeprice.retailops.workers.dev/guides/stale-export-rollback.html#partial-import) | Separate original prices from later edits before restoring a product. |
+
 ## When to use it
 
 - **Merchants** can review a seasonal price list for unusual discounts, zeroes and missing SKUs.
