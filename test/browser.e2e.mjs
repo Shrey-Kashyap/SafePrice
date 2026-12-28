@@ -33,7 +33,7 @@ const result={
  acquisition:[{source:'reddit',campaign:'reddit',device:'mobile',sessions:3}],
  issues:[{event:'upload_error',code:'parse',total:2,sessions:1}],blockers:[{stage:'export',reason:'fresh_catalog_missing',total:1,sessions:1}],attempts:[{mode:'real',action:'upload_catalog',total:1,sessions:1}],failures:[{mode:'real',action:'upload_supplier',code:'parse',total:1,sessions:1}],recoveries:[{mode:'real',stage:'review',action:'scan',total:1,sessions:1}],findings:[{severity:'blocked',reason:'duplicate_sku',rows:2,scans:1,sessions:1}],abandonment:[{stage:'map',sessions:2}],
  activity:[{id:'test-session',started_at:now,last_seen:now,source:'reddit',events:2}],
- importOutcomes:[],feedback:[{id:'test-feedback',category:'feature',message:'Please support additional supplier formats.',reply_email:'fixture@example.test',created_at:now,status:'pending',attempts:0}]
+ importOutcomes:[],feedback:[{id:'d69815f3-8959-4d46-afbe-07c7b5745c17',category:'feature',message:'Please support additional supplier formats.',reply_email:'fixture@example.test',created_at:now,status:'pending',attempts:0},{id:'69dde29a-65b2-490c-88bb-1e9d785572b4',category:'general',message:'Anonymous feedback',reply_email:null,created_at:now,status:'sent',attempts:1}]
 };
 const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'text/javascript','.css':'text/css'};
 const json=(res,data)=>{res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify(data));};
@@ -225,7 +225,19 @@ browserTest('admin: separate overview, traffic, workflow, timeline modal and fee
  await page.getByRole('tab',{name:'Traffic'}).click();await visible(page.locator('#acquisition table'));await hidden(page.locator('#view-overview'));
  await page.getByRole('tab',{name:'Workflow'}).click();await visible(page.locator('#issues table'));
  await page.getByRole('tab',{name:'Sessions'}).click();await page.getByRole('button',{name:'View timeline'}).click();await visible(page.locator('#timelineDialog table'));await page.keyboard.press('Escape');await hidden(page.locator('#timelineDialog'));
- await page.getByRole('tab',{name:/Feedback/}).click();await visible(page.locator('#feedbackList .feedback-item'));await page.locator('#feedbackFilter').selectOption('bug');await visible(page.locator('#feedbackList .empty-state'));await page.locator('#feedbackFilter').selectOption('feature');await visible(page.locator('#feedbackList .feedback-item'));
+ await page.getByRole('tab',{name:/Feedback/}).click();await visible(page.locator('#feedbackList .feedback-item').first());
+ const exportAction=page.getByRole('button',{name:'Export for Sellbird'});
+ await page.locator('#feedbackFilter').selectOption('general');
+ assert.equal(await exportAction.count(),0);
+ await page.locator('#feedbackFilter').selectOption('bug');await visible(page.locator('#feedbackList .empty-state'));await page.locator('#feedbackFilter').selectOption('feature');await visible(page.locator('#feedbackList .feedback-item'));
+ const waiting=page.waitForEvent('download');
+ await exportAction.click();
+ const file=await waiting;
+ assert.equal(file.suggestedFilename(),'safeprice-enquiry-d69815f3-8959-4d46-afbe-07c7b5745c17.json');
+ assert.deepEqual(JSON.parse(await readFile(await file.path(),'utf8')),{
+  schema:'safeprice-enquiry-v1',id:'d69815f3-8959-4d46-afbe-07c7b5745c17',category:'feature',
+  email:'fixture@example.test',message:'Please support additional supplier formats.'
+ });
 }));
 browserTest('admin mobile: all tabs, scrollable table, filter and modal fit',async()=>withPage(360,800,async page=>{
  await page.goto(base+'/admin#sessions');await visible(page.locator('#activity table'));await page.locator('#nav-workflow').click();await page.waitForFunction(()=>document.querySelector('#nav-workflow')?.getAttribute('aria-selected')==='true'&&!document.querySelector('#view-workflow')?.hidden);await visible(page.locator('#blockers'));await visible(page.locator('#attempts'));await visible(page.locator('#failures'));await visible(page.locator('#recoveries'));await visible(page.locator('#findings'));await checkWidth(page);await page.locator('#nav-sessions').click();await page.waitForFunction(()=>document.querySelector('#nav-sessions')?.getAttribute('aria-selected')==='true'&&!document.querySelector('#view-sessions')?.hidden);await visible(page.locator('#activity table'));

@@ -71,6 +71,10 @@ These are proposed milestones. Each one needs merchant testing before release.
 
 [Product decisions, alternatives and self-service launch plan](docs/product-and-launch.md)
 
+## Admin integrations
+
+[Import a requested follow-up into self-hosted Sellbird](integrations/sellbird/README.md) from the admin Feedback tab. This optional workflow runs locally and sends no messages.
+
 ## Run locally
 
 Use Node.js 24 and npm.

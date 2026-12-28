@@ -1,0 +1,37 @@
+persona:
+  name: SafePrice
+  company: SafePrice
+  role: Merchant support
+  email: ""
+  linkedin: https://www.linkedin.com/company/safeprice-retailops
+  tone: Practical, concise and precise. Never request a merchant spreadsheet.
+product:
+  name: SafePrice
+  description: Compare a Shopify product CSV with a supplier CSV or XLSX in the browser. The merchant reviews changes and performs the Shopify import.
+  pricing: Check current availability before quoting. Never promise unlimited exports.
+  key_benefits:
+    - Flag missing or duplicate SKUs and unexpected price changes
+    - Check unit costs and compare a fresh export
+    - Prepare an update CSV and review recovery files locally
+  objection_responses:
+    "Do you update my store?": "No. You review the files and import them in Shopify."
+  offer:
+    primary: Review supplier price and cost changes before import
+    entry: Try the synthetic examples at https://safeprice.retailops.workers.dev/#templates
+    goal: get_reply
+icp:
+  industries: [Ecommerce, Retail, Shopify agencies]
+  company_size: Any team managing supplier price lists
+  titles: [Store owner, Ecommerce manager, Catalog manager, Merchandising lead]
+  geography: []
+channels:
+  email:
+    enabled: false
+    require_approval: true
+  linkedin:
+    enabled: false
+inbound:
+  known_form_tools: false
+  draft_answers: false
+  answers_wait_for_approval: true
+webhooks: []
