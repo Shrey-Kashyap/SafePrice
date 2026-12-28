@@ -1,5 +1,13 @@
 import {PUBLIC_ORIGIN} from '../worker/seo.js';
 
+const guideKeywords={
+ '/guides/shopify-csv-tutorial.html':['Shopify CSV import tutorial','supplier Excel to Shopify CSV','Shopify variant mapping','test product import','verify Shopify price changes'],
+ '/guides/shopify-price-update.html':['bulk update Shopify prices','Shopify price-only CSV','Shopify CSV overwrite rules','blank CSV columns','reverse a price discount'],
+ '/guides/shopify-cost-per-item.html':['Shopify cost per item','case pack unit cost calculator','gross margin calculator','margin versus markup','target margin selling price'],
+ '/guides/supplier-sku-matching.html':['match supplier SKUs in Excel','Shopify variant SKU lookup','duplicate SKU check','preserve leading zeros','supplier price list reconciliation'],
+ '/guides/stale-export-rollback.html':['Shopify price rollback CSV','undo Shopify price import','stale product export','partial import recovery','compare recovery manifest']
+};
+
 const text=value=>value.replaceAll('&amp;','&').replaceAll('&#39;',"'").replaceAll('&quot;','"');
 const attr=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 const plain=value=>text(value.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim());
@@ -37,10 +45,11 @@ export function describeGuide(path,html){
  if(!sections.length)throw Error('Missing tutorial sections for '+path);
  const name=text(heading),description=text(summary);
  const {abstract,citation,topic,items}=guideContext(html,article,url);
+ const keywords=guideKeywords[path]??[topic];
  const page={name,url,description,inLanguage:'en',hasPart:sections};
  const schema={'@context':'https://schema.org','@graph':[
   {'@type':'TechArticle','@id':url+'#article',headline:name,description,url,inLanguage:'en',
-   abstract,citation,about:{'@type':'Thing',name:topic},
+   abstract,citation,keywords,about:{'@type':'Thing',name:topic},
    author:{'@id':PUBLIC_ORIGIN+'/#organization'},
    audience:{'@type':'BusinessAudience',audienceType:'Shopify merchants and catalog managers'},
    mainEntityOfPage:{'@id':url+'#page'},articleSection:sections.map(s=>s.name),
@@ -55,6 +64,7 @@ export function describeGuide(path,html){
  ]};
  const tags=[
   '<meta name="author" content="SafePrice">',
+  '<meta name="keywords" content="'+attr(keywords.join(', '))+'">',
   '<meta property="article:section" content="'+attr(topic)+'">',
   '<meta name="twitter:title" content="'+attr(text(title))+'">',
   '<meta name="twitter:description" content="'+attr(description)+'">',

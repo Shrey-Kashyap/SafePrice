@@ -243,3 +243,18 @@ test('guide attribution, answers, breadcrumbs and citations agree with visible c
   }
  }
 });
+
+test('public keyword labels are page-specific and agree with structured data',()=>{
+ const seen=new Set();
+ for(const path of ['/',...GUIDE_PATHS]){
+  const html=read(path==='/'?'index.html':path.slice(1));
+  const tags=[...html.matchAll(/<meta name="keywords" content="([^"]+)">/g)];
+  assert.equal(tags.length,1,path);
+  const graph=JSON.parse(html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1])['@graph'];
+  const node=graph.find(item=>item['@id']===PUBLIC_ORIGIN+path+(path==='/'?'#page':'#article'));
+  assert.equal(node.keywords.join(', '),tags[0][1].replaceAll('&amp;','&'));
+  assert.equal(new Set(node.keywords).size,node.keywords.length);
+  assert.ok(!seen.has(tags[0][1]),path);
+  seen.add(tags[0][1]);
+ }
+});
