@@ -21,13 +21,18 @@ export function describeGuide(path,html){
  const page={name,url,description,inLanguage:'en',hasPart:sections};
  const schema={'@context':'https://schema.org','@graph':[
   {'@type':'TechArticle','@id':url+'#article',headline:name,description,url,inLanguage:'en',
-   mainEntityOfPage:url,articleSection:sections.map(s=>s.name),
+   mainEntityOfPage:{'@id':url+'#page'},articleSection:sections.map(s=>s.name),
+   hasPart:sections.filter(section=>section.url),
+   mentions:{'@id':PUBLIC_ORIGIN+'/#software','@type':'SoftwareApplication',name:'SafePrice',url:PUBLIC_ORIGIN+'/'},
    publisher:{'@type':'Organization','@id':PUBLIC_ORIGIN+'/#organization',name:'SafePrice',url:PUBLIC_ORIGIN+'/'},
    isPartOf:{'@type':'WebSite','@id':PUBLIC_ORIGIN+'/#website',name:'SafePrice',url:PUBLIC_ORIGIN+'/'}},
-  {'@type':'BreadcrumbList',itemListElement:[
+  {'@type':'BreadcrumbList','@id':url+'#breadcrumbs',itemListElement:[
    {'@type':'ListItem',position:1,name:'Home',item:PUBLIC_ORIGIN+'/'},
    {'@type':'ListItem',position:2,name,item:url}
-  ]}
+  ]},
+  {'@type':'WebPage','@id':url+'#page',name,description,url,inLanguage:'en',
+   breadcrumb:{'@id':url+'#breadcrumbs'},isPartOf:{'@id':PUBLIC_ORIGIN+'/#website'},
+   mainEntity:{'@id':url+'#article'}}
  ]};
  const tags=[
   '<meta name="twitter:title" content="'+attr(text(title))+'">',

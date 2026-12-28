@@ -8,8 +8,8 @@ const read=file=>readFileSync('dist/cloudflare/'+file,'utf8');
 
 test('public homepage has static meaningful content and a single canonical without campaign tracking',()=>{
  const html=read('index.html');
- assert.match(html,/<title>Shopify CSV Price &amp; Cost Checker \| SafePrice<\/title>/);
- assert.match(html,/<meta name="description" content="Preview Shopify CSV and Excel supplier price or cost updates\./);
+ assert.match(html,/<title>SafePrice \| Shopify CSV Price &amp; Cost Checker<\/title>/);
+ assert.match(html,/<meta name="description" content="Compare a Shopify product CSV with a supplier Excel or CSV file\./);
  assert.equal(Array.from(html.matchAll(/rel="canonical" href="([^"]+)"/g),m=>m[1]).join(),home);
  assert.match(html,/<meta name="robots" content="index,follow">/);
  assert.match(html,/Catch risky price changes/);
@@ -157,4 +157,38 @@ test('unit cost calculator handles fractional costs, losses and invalid amounts'
  assert.equal(calc('24','2','10').margin,-20);
  assert.ok(Math.abs(calc('10','3','5').margin-100/3)<1e-10);
  for(const args of [['','1','10'],['10','0','5'],['1','1.5','2'],['-1','2','10'],['1','1','0'],['1e3','1','1'],['1.234','1','2']])assert.equal(calc(...args),null);
+});
+
+test('search and sharing tags agree and structured sections resolve to visible headings',()=>{
+ for(const path of ['/',...GUIDE_PATHS]){
+  const html=read(path==='/'?'index.html':path.slice(1));
+  const one=pattern=>{
+   const matches=[...html.matchAll(pattern)];
+   assert.equal(matches.length,1,path+' '+pattern);
+   return matches[0][1];
+  };
+  const title=one(/<title>([^<]+)<\/title>/g);
+  const description=one(/<meta name="description" content="([^"]+)"/g);
+  for(const [key,value] of Object.entries({title,description})){
+   for(const prefix of ['property="og:','name="twitter:']){
+    assert.equal(one(new RegExp('<meta '+prefix+key+'" content="([^"]+)"','g')),value,path);
+   }
+  }
+  const url=PUBLIC_ORIGIN+path;
+  assert.equal(one(/<meta property="og:url" content="([^"]+)"/g),url);
+  const graph=JSON.parse(one(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))['@graph'];
+  const page=graph.find(node=>node['@id']===url+'#page');
+  const entity=graph.find(node=>node['@id']===page.mainEntity['@id']);
+  assert.equal(entity.url,url);
+  assert.equal(entity.description,description.replaceAll('&amp;','&'));
+  if(path==='/')continue;
+  assert.equal(entity.mainEntityOfPage['@id'],page['@id']);
+  assert.ok(entity.hasPart.length>0);
+  for(const section of entity.hasPart){
+   assert.ok(section.url.startsWith(url+'#'));
+   const id=section.url.split('#')[1];
+   assert.equal(html.split('id="'+id+'"').length,2,id);
+   assert.ok(html.includes('<h2 id="'+id+'">'));
+  }
+ }
 });
