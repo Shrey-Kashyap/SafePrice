@@ -192,3 +192,22 @@ test('search and sharing tags agree and structured sections resolve to visible h
   }
  }
 });
+
+test('built tabs and share cards use packaged SafePrice icons',()=>{
+ for(const path of ['index.html','admin.html',...GUIDE_PATHS.map(p=>p.slice(1))]){
+  const html=read(path);
+  assert.equal(html.match(/<link rel="icon"[^>]*>/g)?.length,1,path);
+  assert.ok(html.includes('rel="icon" type="image/png" sizes="96x96" href="/favicon.png"'),path);
+  assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"'),path);
+  if(path==='admin.html')continue;
+  for(const tag of ['property="og:image"','name="twitter:image"']){
+   assert.ok(html.includes(tag+' content="'+home+'safeprice-logo.png"'),path);
+  }
+ }
+ for(const [file,size] of [['favicon.png',96],['apple-touch-icon.png',180],['safeprice-logo.png',512]]){
+  const bytes=readFileSync('dist/cloudflare/'+file);
+  assert.equal(bytes.readUInt32BE(0),0x89504e47);
+  assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[size,size]);
+ }
+ assert.equal(readFileSync('dist/cloudflare/favicon.ico').readUInt32LE(0),65536);
+});
