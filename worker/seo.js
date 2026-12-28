@@ -5,11 +5,14 @@ const title='SafePrice | Shopify CSV Price & Cost Checker';
 const description='Compare a Shopify product CSV with a supplier Excel or CSV file. Find duplicate SKUs, unexpected price drops and cost changes before you import.';
 const attr=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export function seoHead(guides=GUIDE_PATHS.map(path=>({url:PUBLIC_ORIGIN+path}))){
- const schema={'@context':'https://schema.org','@graph':[{'@type':'Organization','@id':home+'#organization',name:'SafePrice',url:home,logo:home+'safeprice-logo.png',sameAs:['https://www.linkedin.com/company/safeprice-retailops']},{'@type':'SoftwareApplication','@id':home+'#software','name':'SafePrice','url':home,'image':home+'safeprice-logo.png','description':description,'applicationCategory':'BusinessApplication','operatingSystem':'Web browser','browserRequirements':'Modern browser with JavaScript','isPartOf':{'@id':home+'#website'},'publisher':{'@id':home+'#organization'},'audience':{'@type':'BusinessAudience',audienceType:'Shopify merchants and catalog managers'},'featureList':['Browser-only Shopify CSV and Excel review','Exact SKU and variant matching','Price and cost update previews','Fresh-export conflict checks','Local recovery CSV preparation']},
-  {'@type':'WebPage','@id':home+'#page',url:home,name:title,description,inLanguage:'en',
+ const schema={'@context':'https://schema.org','@graph':[{'@type':'Organization','@id':home+'#organization',name:'SafePrice',url:home,logo:home+'safeprice-logo.png',sameAs:['https://www.linkedin.com/company/safeprice-retailops']},{'@type':'SoftwareApplication','@id':home+'#software','name':'SafePrice','url':home,'image':home+'safeprice-logo.png','description':description,'applicationCategory':'BusinessApplication','applicationSubCategory':'Shopify CSV price and cost review',inLanguage:'en',
+   subjectOf:guides.map(guide=>({'@id':guide.url+'#article','@type':'TechArticle',url:guide.url})),
+   'operatingSystem':'Web browser','browserRequirements':'Modern browser with JavaScript','isPartOf':{'@id':home+'#website'},'publisher':{'@id':home+'#organization'},'audience':{'@type':'BusinessAudience',audienceType:'Shopify merchants and catalog managers'},'featureList':['Browser-only Shopify CSV and Excel review','Exact SKU and variant matching','Price and cost update previews','Fresh-export conflict checks','Local recovery CSV preparation']},
+  {'@type':'WebPage','@id':home+'#page',url:home,name:title,description,inLanguage:'en',about:{'@id':home+'#software'},
    isPartOf:{'@id':home+'#website'},mainEntity:{'@id':home+'#software'}},
   {'@type':'WebSite','@id':home+'#website',name:'SafePrice',url:home,inLanguage:'en',publisher:{'@id':home+'#organization'},hasPart:guides.map(guide=>({'@type':'WebPage','@id':guide.url+'#page',...guide}))} ]};
  return [
+  '<meta name="application-name" content="SafePrice">',
   '<link rel="canonical" href="'+home+'">',
   '<meta name="robots" content="index,follow">',
   '<meta property="og:type" content="website">',

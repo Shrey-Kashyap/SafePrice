@@ -22,6 +22,14 @@
 - [How to check stale exports and prepare rollback CSVs](https://safeprice.retailops.workers.dev/guides/stale-export-rollback.html)
 - [OpenAPI tool contract](https://safeprice.retailops.workers.dev/openapi.json)
 
+## Worked answers
+
+- [Can I import my supplier’s Excel file directly into Shopify?](https://safeprice.retailops.workers.dev/guides/shopify-csv-tutorial.html#supplier-file)
+- [Is a 20% price cut reversed by a 20% increase?](https://safeprice.retailops.workers.dev/guides/shopify-price-update.html#price-vs-discount)
+- [What selling price gives me a 30% gross margin?](https://safeprice.retailops.workers.dev/guides/shopify-cost-per-item.html#target-margin)
+- [Can Excel recover a missing zero in a Shopify SKU?](https://safeprice.retailops.workers.dev/guides/supplier-sku-matching.html#leading-zeros)
+- [What if only some Shopify prices changed after import?](https://safeprice.retailops.workers.dev/guides/stale-export-rollback.html#partial-import)
+
 ## Agent access
 
 Read-only discovery endpoints are documented in OpenAPI. Agents may retrieve the public policy and capability contract. No public tool accepts spreadsheet files, product rows, SKUs, prices or other catalogue values. Write actions are not exposed; merchant approval remains required.

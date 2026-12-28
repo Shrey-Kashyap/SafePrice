@@ -27,3 +27,12 @@ SafePrice is a Shopify price/cost CSV pre-import safety checker. Keep the origin
 
 ## Change and review workflow
 Inspect current code and tests, identify the user-facing behavior and failure modes, implement the smallest coherent change, add regression coverage, then run CI and browser tests for affected flows. Document setup/behavior changes and test limitations. Use feature branches/PRs where practical; avoid changing production configuration for unrelated work. Report command results and remaining risks honestly. Do not invent evidence, telemetry, or customer validation.
+
+## Organic discovery on public pages
+For changes to guides, landing copy, or public metadata, start with the merchant question and check the answer against the current app and Shopify documentation. Use a worked example when it clarifies a decision. Keep import responsibility, file support and recovery limits explicit.
+
+- Maintain one canonical page per task. Keep guide links crawlable in static HTML. Verify links from the homepage, in-article examples, public/llms.txt and public/openapi.json against the built site.
+- Use visible headings, bylines, answers and source links for structured data. Keep the breadcrumb trail and link destinations aligned. Avoid invented dates, pricing, testimonials, keyword lists and duplicate pages for query variations.
+- Run the SEO and agent tests on built output and the Chromium crawl with JavaScript disabled. Separate local checks from production evidence. Use docs/merchant-search-plan.md to track actual query impressions, citations, referrals and sample use.
+
+The review follows [Marketing Skills](https://github.com/coreyhaines31/marketingskills) for audit and schema, [Ramp Stack](https://github.com/rampstackco/claude-skills/tree/main/skills/seo-aeo-geo) for answer structure and [OPC Skills](https://github.com/ReScienceLab/opc-skills/tree/main/.agents/skills/seo-geo) for source checks. Validate suggestions against current search documentation and SafePrice behavior.

@@ -211,3 +211,35 @@ test('built tabs and share cards use packaged SafePrice icons',()=>{
  }
  assert.equal(readFileSync('dist/cloudflare/favicon.ico').readUInt32LE(0),65536);
 });
+
+test('guide attribution, answers, breadcrumbs and citations agree with visible content',()=>{
+ const graph=html=>JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+ const app=graph(read('index.html')).find(node=>node['@type']==='SoftwareApplication');
+ assert.deepEqual(app.subjectOf.map(ref=>ref['@id']),GUIDE_PATHS.map(path=>PUBLIC_ORIGIN+path+'#article'));
+ const answers=[...read('llms.txt').matchAll(/^- \[([^\]]+\?)\]\((https:[^)]+\.html#[^)]+)\)$/gm)];
+ for(const path of GUIDE_PATHS){
+  const html=read(path.slice(1));
+  const [article,crumbs]=graph(html);
+  assert.ok(html.includes('By SafePrice'));
+  assert.equal(article.author['@id'],article.publisher['@id']);
+  assert.equal(article.abstract,html.match(/<p class="guide-answer">([^]*?)<\/p>/)[1].replace(/<[^>]+>/g,'').replaceAll('&amp;','&'));
+  assert.ok(article.citation.length);
+  for(const source of article.citation){
+   assert.equal(new URL(source).hostname,'help.shopify.com');
+   assert.ok(html.includes('href="'+source+'"'));
+  }
+  const trail=html.match(/<nav aria-label="Breadcrumb">([^]*?)<\/nav>/)[1];
+  const items=crumbs.itemListElement;
+  assert.deepEqual(items.map(i=>i.name),trail.replace(/<[^>]+>/g,'').split(' / '));
+  assert.deepEqual(items.map(i=>i.item),[home,...(path.endsWith('shopify-csv-tutorial.html')?[]:[home+'guides/shopify-csv-tutorial.html']),PUBLIC_ORIGIN+path]);
+  assert.equal(article.about.name,items.at(-1).name);
+  assert.ok(html.includes('property="article:section" content="'+article.about.name+'"'));
+  const matches=answers.filter(([,q,href])=>href.startsWith(PUBLIC_ORIGIN+path+'#'));
+  assert.ok(matches.length,path);
+  for(const [,question,href] of matches){
+   const anchor='id="'+new URL(href).hash.slice(1)+'"';
+   assert.equal(html.split(anchor).length,2,href);
+   assert.ok(html.includes(anchor+'>'+question+'<'),href);
+  }
+ }
+});

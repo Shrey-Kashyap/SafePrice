@@ -2,6 +2,24 @@ import {PUBLIC_ORIGIN} from '../worker/seo.js';
 
 const text=value=>value.replaceAll('&amp;','&').replaceAll('&#39;',"'").replaceAll('&quot;','"');
 const attr=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+const plain=value=>text(value.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim());
+
+// These are the fixed templates in public/guides. Fail the build on missing evidence.
+function guideContext(html,article,url){
+ const trail=html.match(/<nav aria-label="Breadcrumb">([\s\S]*?)<\/nav>/)?.[1]||'';
+ const topic=trail.match(/<span aria-current="page">([^<]+)<\/span>/)?.[1];
+ const answer=article.match(/<p class="guide-answer">([\s\S]*?)<\/p>/)?.[1];
+ const citation=[...new Set(Array.from(article.matchAll(/<a href="(https:\/\/help\.shopify\.com\/[^"]+)"/g),m=>text(m[1])))];
+ if(!topic||!answer||!citation.length||!article.includes('<p class="muted">By SafePrice</p>')){
+  throw Error('Missing guide topic, answer, sources or byline for '+url);
+ }
+ const crumbs=Array.from(trail.matchAll(/<a href="(\/[^"]*)">([^<]+)<\/a>/g),m=>({
+  name:text(m[2]),item:PUBLIC_ORIGIN+m[1]
+ }));
+ crumbs.push({name:text(topic),item:url});
+ return {abstract:plain(answer),citation,topic:text(topic),
+  items:crumbs.map((crumb,i)=>({'@type':'ListItem',position:i+1,...crumb}))};
+}
 
 // Use the visible source headings for both the homepage directory and each article.
 export function describeGuide(path,html){
@@ -18,23 +36,26 @@ export function describeGuide(path,html){
  }));
  if(!sections.length)throw Error('Missing tutorial sections for '+path);
  const name=text(heading),description=text(summary);
+ const {abstract,citation,topic,items}=guideContext(html,article,url);
  const page={name,url,description,inLanguage:'en',hasPart:sections};
  const schema={'@context':'https://schema.org','@graph':[
   {'@type':'TechArticle','@id':url+'#article',headline:name,description,url,inLanguage:'en',
+   abstract,citation,about:{'@type':'Thing',name:topic},
+   author:{'@id':PUBLIC_ORIGIN+'/#organization'},
+   audience:{'@type':'BusinessAudience',audienceType:'Shopify merchants and catalog managers'},
    mainEntityOfPage:{'@id':url+'#page'},articleSection:sections.map(s=>s.name),
    hasPart:sections.filter(section=>section.url),
    mentions:{'@id':PUBLIC_ORIGIN+'/#software','@type':'SoftwareApplication',name:'SafePrice',url:PUBLIC_ORIGIN+'/'},
-   publisher:{'@type':'Organization','@id':PUBLIC_ORIGIN+'/#organization',name:'SafePrice',url:PUBLIC_ORIGIN+'/'},
+   publisher:{'@type':'Organization','@id':PUBLIC_ORIGIN+'/#organization',name:'SafePrice',url:PUBLIC_ORIGIN+'/',logo:PUBLIC_ORIGIN+'/safeprice-logo.png'},
    isPartOf:{'@type':'WebSite','@id':PUBLIC_ORIGIN+'/#website',name:'SafePrice',url:PUBLIC_ORIGIN+'/'}},
-  {'@type':'BreadcrumbList','@id':url+'#breadcrumbs',itemListElement:[
-   {'@type':'ListItem',position:1,name:'Home',item:PUBLIC_ORIGIN+'/'},
-   {'@type':'ListItem',position:2,name,item:url}
-  ]},
+  {'@type':'BreadcrumbList','@id':url+'#breadcrumbs',itemListElement:items},
   {'@type':'WebPage','@id':url+'#page',name,description,url,inLanguage:'en',
    breadcrumb:{'@id':url+'#breadcrumbs'},isPartOf:{'@id':PUBLIC_ORIGIN+'/#website'},
    mainEntity:{'@id':url+'#article'}}
  ]};
  const tags=[
+  '<meta name="author" content="SafePrice">',
+  '<meta property="article:section" content="'+attr(topic)+'">',
   '<meta name="twitter:title" content="'+attr(text(title))+'">',
   '<meta name="twitter:description" content="'+attr(description)+'">',
   '<meta property="og:site_name" content="SafePrice">',

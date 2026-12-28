@@ -3,9 +3,10 @@
 <body class="guide-page">
 <header class="guide-header"><a class="brand" href="/">SafePrice</a><a class="primary" href="/?utm_source=guide#workspace">Open checker</a></header>
 <main class="guide-main">
-<nav aria-label="Breadcrumb"><a href="/">Home</a> / Shopify CSV tutorial</nav>
+<nav aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Shopify CSV tutorial</span></nav>
 <article class="guide-article">
 <h1>Shopify CSV tutorial: from supplier file to verified update</h1>
+<p class="muted">By SafePrice</p>
 <p class="guide-answer">Start with a Shopify product CSV and a supplier CSV or Excel workbook. Match the variants, approve the intended prices and compare a fresh export before importing. Afterward, export again to verify the result.</p>
 <p>Follow one example through all five steps. A supplier proposes a new selling price of $36 for a blue mug with SKU 0042. Your store currently lists it at $40.</p>
 <nav aria-label="Tutorial steps"><ol>
@@ -18,6 +19,8 @@
 <h2 id="prepare">1. How do I prepare a Shopify CSV and supplier workbook?</h2>
 <p>In Shopify, open Products and select Export. Keep an untouched backup. Ask for the supplier’s current item codes and values, then open the correct sheet. Keep item codes as text so 0042 stays intact. If the workbook already shows 42, confirm the original code before continuing.</p>
 <p><a href="/?utm_source=guide#templates">Try the sample files</a> if you want to practise without store data.</p>
+<h3 id="supplier-file">Can I import my supplier’s Excel file directly into Shopify?</h3>
+<p>No. Shopify’s product import expects a CSV. Start with a Shopify product export. SafePrice can read the supplier’s XLSX workbook alongside that CSV. Match the supplier codes to existing variants, choose which values to update and review the resulting CSV before importing it in Shopify.</p>
 <h2 id="map">2. Which columns should I map for a price update?</h2>
 <p>Map the supplier’s Item Code to the Shopify variant SKU. Select New Price as the source and Selling price as the destination. Check the currency, decimal separator and sample rows. If $36 is what you pay the supplier, stop and choose Cost per item instead. Use markup only when deriving a selling price from cost. Check the <a href="/guides/shopify-cost-per-item.html#margin-vs-markup">difference between margin and markup</a> before setting a target.</p>
 <h2 id="review">3. What do Ready, Review and Blocked mean?</h2>
