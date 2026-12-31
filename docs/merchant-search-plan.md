@@ -84,3 +84,17 @@ Link to [Shopify's CSV instructions](https://help.shopify.com/en/manual/products
 ## References
 
 [Google snippets](https://developers.google.com/search/docs/appearance/snippet) · [Google AI search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) · [Google spam policies](https://developers.google.com/search/docs/essentials/spam-policies) · [OpenAI crawlers](https://developers.openai.com/api/docs/bots) · [LinkedIn Page name changes](https://www.linkedin.com/help/linkedin/answer/a566295)
+
+## Check unbranded recommendations with Doxa
+
+Use [Doxa preview 1](https://github.com/maximally0/doxa/releases/tag/v0.1.0-preview.1) locally. From the repository root, run `doxa init docs/doxa/safeprice.json` once. Save the workspace ID from `doxa list`. The profile uses US English and three buyer questions. The free-tool question tests buyer wording, without assuming export access is free.
+
+Connect a provider in Doxa or import genuine answer captures. For Codex, replace WORKSPACE_ID below. Review the estimate before confirming usage.
+
+```sh
+doxa scan WORKSPACE_ID --providers codex
+doxa scan WORKSPACE_ID --providers codex --confirm
+doxa answers WORKSPACE_ID
+```
+
+Keep captures private. Record the date, model, search setting, prompt, suggestion and cited URL for each completed answer. Check that the product matches safeprice.retailops.workers.dev. Exclude namesakes and failed requests. Count explicit recommendations separately from mentions and citations. Check any claim of free export or direct store access against the live app. After publication and recrawl, repeat with the same questions, region and provider. Compare only questions completed in both runs.

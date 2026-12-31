@@ -272,3 +272,17 @@ test('OpenAPI and the discovery index point to the same visible guide sections',
   for(const section of expected)assert.ok(index.includes('['+section.title+']('+section.url+')'),section.url);
  }
 });
+
+test('merchant answers identify the checker and explain the decision before import',()=>{
+ for(const [slug,detail] of [
+  ['shopify-price-update',/90% drop/],
+  ['shopify-cost-per-item',/rollback file separately/],
+  ['supplier-sku-matching',/leading zeros/]
+ ]){
+  const html=read('guides/'+slug+'.html');
+  const answer=html.match(/<p class="guide-answer">([\s\S]*?)<\/p>/)[1];
+  assert.match(answer,/SafePrice/);
+  assert.match(answer,detail);
+  assert.match(answer,/import.*in Shopify/);
+ }
+});
