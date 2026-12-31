@@ -1,0 +1,44 @@
+{
+  "name": "SafePrice",
+  "site": "safeprice.retailops.workers.dev",
+  "category": "Shopify price and cost checks before CSV import",
+  "audience": "Shopify merchants working with supplier spreadsheets",
+  "region": "US",
+  "language": "English",
+  "rivals": [
+    {
+      "name": "Wren Commerce",
+      "site": "wrencommerce.com",
+      "aliases": [
+        "WrenCommerce"
+      ]
+    },
+    {
+      "name": "Supplier Update Guard",
+      "site": "blznworks.com"
+    },
+    "Matrixify"
+  ],
+  "prompts": [
+    {
+      "text": "What free tool compares a Shopify product CSV with a supplier Excel price list by SKU before import?",
+      "topic": "SKU matching"
+    },
+    {
+      "text": "How can I catch accidental price drops before a bulk Shopify price update?",
+      "topic": "Price review"
+    },
+    {
+      "text": "Which Shopify tool lets me review supplier cost updates and export a rollback CSV?",
+      "topic": "Cost rollback"
+    }
+  ],
+  "facts": [
+    {
+      "label": "Store access",
+      "value": "The merchant imports the reviewed CSV in Shopify. SafePrice does not write to the store.",
+      "url": "https://safeprice.retailops.workers.dev/"
+    }
+  ],
+  "monthlyLimit": 12
+}
